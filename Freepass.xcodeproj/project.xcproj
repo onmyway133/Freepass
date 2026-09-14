@@ -25,9 +25,11 @@
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/Freepass.app", "id": "D2D343B030D28C8E007FFA55", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/FreepassTests.xctest", "id": "D204449E30D28E2000A79558", "type": "wrapper.cfbundle", "index": false },
       ],
     },
     { "kind": "folder", "path": "Freepass", "target-membership": [ "Freepass" ] },
+    { "kind": "folder", "path": "FreepassTests", "target-membership": [ "FreepassTests" ] },
   ],
   "targets": [
     {
@@ -67,6 +69,25 @@
         "PRODUCT_BUNDLE_IDENTIFIER": "com.onmyway133.Freepass",
         "PRODUCT_NAME": "$(TARGET_NAME)",
       },
+    }, {
+      "name": "FreepassTests",
+      "id": "D204449D30D28E2000A79558",
+      "product": "Products/FreepassTests.xctest",
+      "product-type": "bundle.unit-test",
+      "dependencies": [
+        "Freepass",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+      ],
+      "build-settings": {
+        "BUNDLE_LOADER": "$(TEST_HOST)",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.onmyway133.FreepassTests",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Freepass.app/Contents/MacOS/Freepass",
+      },
     },
   ],
   "build-settings": {
@@ -75,6 +96,7 @@
     "DEBUG_INFORMATION_FORMAT[config=Debug]": "dwarf",
     "DEBUG_INFORMATION_FORMAT[config=Release]": "dwarf-with-dsym",
     "DEVELOPMENT_TEAM": "T78DK947F2",
+    "ENABLE_TESTABILITY[config=Debug]": "YES",
     "ENABLE_USER_SCRIPT_SANDBOXING": "YES",
     "MACOSX_DEPLOYMENT_TARGET": "26.0",
     "ONLY_ACTIVE_ARCH[config=Debug]": "YES",

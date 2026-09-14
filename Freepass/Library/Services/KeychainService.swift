@@ -1,0 +1,120 @@
+//
+//  KeychainService.swift
+//  Freepass
+//
+//  Copyright © 2026 Khoa Pham.
+//
+
+import Foundation
+import Security
+
+actor KeychainService {
+    enum Record: String, Sendable {
+        case item = "com.onmyway133.Freepass.item"
+        case folder = "com.onmyway133.Freepass.folder"
+    }
+
+    enum Failure: LocalizedError {
+        case status(OSStatus)
+
+        var errorDescription: String? {
+            switch self {
+            case .status(let status):
+                let message = SecCopyErrorMessageString(status, nil) as String? ?? "Unknown error"
+                return "Keychain error \(status): \(message)"
+            }
+        }
+    }
+
+    static let shared = KeychainService()
+
+    private(set) var syncsWithICloud = true
+    private(set) var usesDataProtectionKeychain = true
+
+    func setSyncsWithICloud(_ value: Bool) {
+        syncsWithICloud = value
+    }
+
+    func loadAll(_ record: Record) throws -> [Data] {
+        var records: [Data] = []
+        let status = run {
+            var query = self.baseQuery(record)
+            query[kSecAttrSynchronizable] = kSecAttrSynchronizableAny
+            query[kSecMatchLimit] = kSecMatchLimitAll
+            query[kSecReturnData] = true
+            var result: CFTypeRef?
+            let status = SecItemCopyMatching(query as CFDictionary, &result)
+            records = (result as? [Data]) ?? []
+            return status
+        }
+        switch status {
+        case errSecSuccess:
+            return records
+        case errSecItemNotFound:
+            return []
+        default:
+            throw Failure.status(status)
+        }
+    }
+
+    func save(_ data: Data, id: UUID, record: Record) throws {
+        let status = run {
+            var match = self.baseQuery(record)
+            match[kSecAttrAccount] = id.uuidString
+            match[kSecAttrSynchronizable] = kSecAttrSynchronizableAny
+            let update: [CFString: Any] = [
+                kSecValueData: data,
+                kSecAttrSynchronizable: self.syncsWithICloud,
+            ]
+            return SecItemUpdate(match as CFDictionary, update as CFDictionary)
+        }
+        switch status {
+        case errSecSuccess:
+            return
+        case errSecItemNotFound:
+            let addStatus = run {
+                var add = self.baseQuery(record)
+                add[kSecAttrAccount] = id.uuidString
+                add[kSecValueData] = data
+                add[kSecAttrSynchronizable] = self.syncsWithICloud
+                add[kSecAttrAccessible] = kSecAttrAccessibleWhenUnlocked
+                add[kSecAttrLabel] = record == .item ? "Freepass item" : "Freepass folder"
+                return SecItemAdd(add as CFDictionary, nil)
+            }
+            guard addStatus == errSecSuccess else { throw Failure.status(addStatus) }
+        default:
+            throw Failure.status(status)
+        }
+    }
+
+    func delete(id: UUID, record: Record) throws {
+        let status = run {
+            var query = self.baseQuery(record)
+            query[kSecAttrAccount] = id.uuidString
+            query[kSecAttrSynchronizable] = kSecAttrSynchronizableAny
+            return SecItemDelete(query as CFDictionary)
+        }
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw Failure.status(status)
+        }
+    }
+
+    private func baseQuery(_ record: Record) -> [CFString: Any] {
+        var query: [CFString: Any] = [
+            kSecClass: kSecClassGenericPassword,
+            kSecAttrService: record.rawValue,
+        ]
+        if usesDataProtectionKeychain {
+            query[kSecUseDataProtectionKeychain] = true
+        }
+        return query
+    }
+
+    private func run(_ call: () -> OSStatus) -> OSStatus {
+        let status = call()
+        guard status == errSecMissingEntitlement, usesDataProtectionKeychain else { return status }
+        usesDataProtectionKeychain = false
+        syncsWithICloud = false
+        return call()
+    }
+}
