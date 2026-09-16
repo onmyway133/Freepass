@@ -9,7 +9,11 @@ import SFSafeSymbols
 import SwiftUI
 
 struct SettingsView: View {
-    @State private var pane: Pane? = .security
+    @State private var pane: Pane?
+
+    init(initialPane: Pane = .security) {
+        _pane = State(initialValue: initialPane)
+    }
 
     enum Pane: String, CaseIterable, Identifiable {
         case security, clipboard, agents, about

@@ -18,7 +18,6 @@ struct LockView: View {
     @State private var doorSwing: Double = 0
     @State private var doorOpacity: Double = 1
     @State private var backdropOpacity: Double = 1
-    @State private var hasAutoPrompted = false
 
     var body: some View {
         ZStack {
@@ -86,9 +85,14 @@ struct LockView: View {
     }
 
     private func autoPrompt() async {
-        guard !hasAutoPrompted else { return }
-        hasAutoPrompted = true
+        guard lock.consumeLaunchPrompt() else { return }
         try? await Task.sleep(for: .milliseconds(300))
+        #if DEBUG
+        if LockService.isDemoLaunch {
+            lock.unlockDemo()
+            return
+        }
+        #endif
         await lock.unlock()
     }
 

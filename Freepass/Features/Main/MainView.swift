@@ -30,6 +30,9 @@ struct MainView: View {
         }
         .overlay(alignment: .bottom) { CopyToast() }
         .focusedSceneValue(\.mainViewModel, vm)
+        #if DEBUG
+        .task { SnapshotDriver.run(vm: vm) }
+        #endif
     }
 
     @ViewBuilder

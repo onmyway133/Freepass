@@ -26,11 +26,13 @@
       "children": [
         { "path": "<PRODUCTS>/Freepass.app", "id": "D2D343B030D28C8E007FFA55", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/FreepassTests.xctest", "id": "D204449E30D28E2000A79558", "type": "wrapper.cfbundle", "index": false },
+        { "path": "<PRODUCTS>/freepass", "id": "D24296F430D2908100944F74", "type": "compiled.mach-o.executable", "index": false, "target-membership": [ { "build-phase": "Freepass/copy/Embed freepass CLI", "code-sign-on-copy": true } ] },
       ],
     },
     { "kind": "folder", "path": "Freepass", "target-membership": [ "Freepass" ] },
     { "kind": "folder", "path": "FreepassTests", "target-membership": [ "FreepassTests" ] },
-    { "kind": "folder", "path": "Shared", "target-membership": [ "Freepass" ] },
+    { "kind": "folder", "path": "Shared", "target-membership": [ "Freepass", "freepass-cli" ] },
+    { "kind": "folder", "path": "freepass-cli", "target-membership": [ "freepass-cli" ] },
   ],
   "targets": [
     {
@@ -38,10 +40,19 @@
       "id": "D2D343AF30D28C8E007FFA55",
       "product": "Products/Freepass.app",
       "product-type": "application",
+      "dependencies": [
+        "freepass-cli",
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
         "resources",
+        {
+          "kind": "copy",
+          "name": "Embed freepass CLI",
+          "bundle-base-path": "root",
+          "relative-path": "Contents/Helpers",
+        },
       ],
       "package-product-members": [
         {
@@ -88,6 +99,22 @@
         "PRODUCT_BUNDLE_IDENTIFIER": "com.onmyway133.FreepassTests",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Freepass.app/Contents/MacOS/Freepass",
+      },
+    }, {
+      "name": "freepass-cli",
+      "id": "D24296F330D2908100944F74",
+      "product": "Products/freepass",
+      "product-type": "tool",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+      ],
+      "build-settings": {
+        "ENABLE_HARDENED_RUNTIME": "YES",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.onmyway133.Freepass.cli",
+        "PRODUCT_NAME": "freepass",
+        "SKIP_INSTALL": "YES",
+        "SWIFT_DEFAULT_ACTOR_ISOLATION": "nonisolated",
       },
     },
   ],

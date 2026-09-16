@@ -26,6 +26,7 @@ final class LockService {
     var isUnlocked: Bool { phase == .unlocked || phase == .opening }
 
     private let store: VaultStore
+    private var hasPromptedAtLaunch = false
     private var lastActivity = Date()
     private var idleTask: Task<Void, Never>?
     private var observers: [NSObjectProtocol] = []
@@ -50,6 +51,24 @@ final class LockService {
                 errorMessage = error.localizedDescription
             }
         }
+    }
+
+    #if DEBUG
+    func unlockDemo() {
+        guard phase == .locked else { return }
+        store.loadDemo()
+        phase = .opening
+        noteActivity()
+    }
+
+    static var isDemoLaunch: Bool {
+        UserDefaults.standard.bool(forKey: "FreepassDemo")
+    }
+    #endif
+
+    func consumeLaunchPrompt() -> Bool {
+        defer { hasPromptedAtLaunch = true }
+        return !hasPromptedAtLaunch
     }
 
     func finishOpening() {

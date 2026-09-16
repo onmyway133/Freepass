@@ -17,6 +17,8 @@ final class VaultStore {
     private(set) var isLoaded = false
     var errorMessage: String?
 
+    private(set) var isDemo = false
+
     private let keychain: KeychainService
 
     init(keychain: KeychainService = .shared) {
@@ -42,7 +44,18 @@ final class VaultStore {
         items = []
         folders = []
         isLoaded = false
+        isDemo = false
     }
+
+    #if DEBUG
+    func loadDemo() {
+        let sample = DemoData.make()
+        items = sample.items
+        folders = sample.folders
+        isDemo = true
+        isLoaded = true
+    }
+    #endif
 
     func item(id: VaultItem.ID) -> VaultItem? {
         items.first { $0.id == id }
@@ -55,7 +68,7 @@ final class VaultStore {
         item.tags = Self.normalizedTags(item.tags)
         do {
             let data = try VaultCoding.encoder.encode(item)
-            try await keychain.save(data, id: item.id, record: .item)
+            if !isDemo { try await keychain.save(data, id: item.id, record: .item) }
             if let index = items.firstIndex(where: { $0.id == item.id }) {
                 items[index] = item
             } else {
@@ -70,7 +83,7 @@ final class VaultStore {
 
     func delete(_ item: VaultItem) async {
         do {
-            try await keychain.delete(id: item.id, record: .item)
+            if !isDemo { try await keychain.delete(id: item.id, record: .item) }
             items.removeAll { $0.id == item.id }
         } catch {
             errorMessage = error.localizedDescription
@@ -104,7 +117,7 @@ final class VaultStore {
     func saveFolder(_ folder: Folder) async -> Bool {
         do {
             let data = try VaultCoding.encoder.encode(folder)
-            try await keychain.save(data, id: folder.id, record: .folder)
+            if !isDemo { try await keychain.save(data, id: folder.id, record: .folder) }
             if let index = folders.firstIndex(where: { $0.id == folder.id }) {
                 folders[index] = folder
             } else {
@@ -124,7 +137,7 @@ final class VaultStore {
             await save(item)
         }
         do {
-            try await keychain.delete(id: folder.id, record: .folder)
+            if !isDemo { try await keychain.delete(id: folder.id, record: .folder) }
             folders.removeAll { $0.id == folder.id }
         } catch {
             errorMessage = error.localizedDescription

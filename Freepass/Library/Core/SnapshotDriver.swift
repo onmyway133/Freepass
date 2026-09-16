@@ -1,0 +1,102 @@
+//
+//  SnapshotDriver.swift
+//  Freepass
+//
+//  Copyright © 2026 Khoa Pham.
+//
+
+#if DEBUG
+import AppKit
+import SwiftUI
+
+enum SnapshotDriver {
+    static var directory: URL? {
+        UserDefaults.standard.string(forKey: "FreepassSnapshotDir").map { URL(filePath: $0) }
+    }
+
+    static func run(vm: MainViewModel) {
+        guard let directory else { return }
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let mode = UserDefaults.standard.string(forKey: "FreepassAppearance") ?? "light"
+        NSApp.appearance = NSAppearance(named: mode == "dark" ? .darkAqua : .aqua)
+        let store = VaultStore.shared
+
+        let steps: [(String, () -> Void)] = [
+            ("all", { vm.sidebar = .all; vm.selectedItemID = nil }),
+            ("login", { vm.selectedItemID = store.items.first { $0.kind == .login }?.id }),
+            ("api", {
+                vm.sidebar = .kind(.apiCredential)
+                vm.selectedItemID = store.items.first { $0.kind == .apiCredential }?.id
+            }),
+            ("expiring", { vm.sidebar = .expiring; vm.selectedItemID = nil }),
+            ("card", { vm.sidebar = .kind(.card); vm.selectedItemID = store.items.first { $0.kind == .card }?.id }),
+            ("search", { vm.sidebar = .all; vm.searchText = "dev"; vm.selectedItemID = nil }),
+            ("editor", {
+                vm.searchText = ""
+                if let item = store.items.first(where: { $0.kind == .apiCredential }) { vm.startEdit(item) }
+            }),
+            ("generator", { vm.editor = nil }),
+        ]
+
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            for (name, step) in steps {
+                step()
+                try? await Task.sleep(for: .milliseconds(900))
+                if name == "generator" {
+                    save(view: GeneratorView { _ in }.environment(ClipboardService.shared), size: CGSize(width: 340, height: 330),
+                         to: directory.appending(path: "generator-\(mode).png"))
+                    continue
+                }
+                saveWindows(named: name, mode: mode, in: directory)
+            }
+            for pane in SettingsView.Pane.allCases {
+                save(view: SettingsSnapshot(pane: pane), size: CGSize(width: 680, height: 480),
+                     to: directory.appending(path: "settings-\(pane.rawValue)-\(mode).png"))
+            }
+            LockService.shared.lock()
+            try? await Task.sleep(for: .milliseconds(900))
+            saveWindows(named: "lock", mode: mode, in: directory)
+            print("SNAPSHOT done \(directory.path)")
+            NSApp.terminate(nil)
+        }
+    }
+
+    private static func saveWindows(named name: String, mode: String, in directory: URL) {
+        let windows = NSApp.windows.filter { $0.isVisible && $0.contentView != nil && $0.frame.width > 200 }
+        guard let main = windows.max(by: { $0.frame.width < $1.frame.width }) else { return }
+        let window = main.attachedSheet ?? main
+        guard let view = window.contentView?.superview ?? window.contentView else { return }
+        write(view: view, to: directory.appending(path: "\(name)-\(mode).png"))
+    }
+
+    private static func save(view: some View, size: CGSize, to url: URL) {
+        let hosting = NSHostingView(rootView: view.frame(width: size.width, height: size.height))
+        hosting.frame = CGRect(origin: .zero, size: size)
+        hosting.appearance = NSApp.effectiveAppearance
+        let window = NSWindow(contentRect: hosting.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentView = hosting
+        hosting.layoutSubtreeIfNeeded()
+        write(view: hosting, to: url)
+    }
+
+    private static func write(view: NSView, to url: URL) {
+        view.layoutSubtreeIfNeeded()
+        guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+        view.cacheDisplay(in: view.bounds, to: rep)
+        try? rep.representation(using: .png, properties: [:])?.write(to: url)
+        print("SNAPSHOT \(url.path)")
+    }
+}
+
+private struct SettingsSnapshot: View {
+    let pane: SettingsView.Pane
+
+    var body: some View {
+        SettingsView(initialPane: pane)
+            .environment(LockService.shared)
+            .environment(ClipboardService.shared)
+            .environment(AgentServer.shared)
+    }
+}
+#endif

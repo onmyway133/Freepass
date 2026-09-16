@@ -54,9 +54,14 @@ final class AgentServer {
             lastError = "The app group container is not available in this build."
             return
         }
-        try? FileManager.default.createDirectory(
-            at: url.deletingLastPathComponent(), withIntermediateDirectories: true
-        )
+        do {
+            try FileManager.default.createDirectory(
+                at: url.deletingLastPathComponent(), withIntermediateDirectories: true
+            )
+        } catch {
+            lastError = "Agent access needs a build signed with the Freepass team (app group unavailable)."
+            return
+        }
         let socket = AgentSocket(path: url.path(percentEncoded: false)) { request, peer in
             await AgentServer.shared.handle(request, peer: peer)
         }
