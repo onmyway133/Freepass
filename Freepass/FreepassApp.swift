@@ -9,10 +9,25 @@ import SwiftUI
 
 @main
 struct FreepassApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     var body: some Scene {
-        WindowGroup {
-            Text("Freepass")
-                .frame(minWidth: 800, minHeight: 500)
+        Window("Freepass", id: "main") {
+            RootView()
+                .environment(LockService.shared)
+                .environment(VaultStore.shared)
+                .environment(ClipboardService.shared)
+                .environment(AgentServer.shared)
+        }
+        .defaultSize(width: 1000, height: 640)
+        .windowToolbarStyle(.unified)
+        .commands { AppCommands() }
+
+        SwiftUI.Settings {
+            SettingsView()
+                .environment(LockService.shared)
+                .environment(ClipboardService.shared)
+                .environment(AgentServer.shared)
         }
     }
 }

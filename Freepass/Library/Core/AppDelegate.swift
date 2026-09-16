@@ -1,0 +1,49 @@
+//
+//  AppDelegate.swift
+//  Freepass
+//
+//  Copyright © 2026 Khoa Pham.
+//
+
+import AppKit
+import Combine
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var cancellables: Set<AnyCancellable> = []
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        LockService.shared.startMonitoring()
+        AgentServer.shared.start()
+        applyScreenCapturePolicy()
+
+        NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)
+            .sink { _ in MainActor.assumeIsolated { AppDelegate.applyScreenCapturePolicyToWindows() } }
+            .store(in: &cancellables)
+        Settings.shared.objectWillChange
+            .receive(on: RunLoop.main)
+            .sink { _ in MainActor.assumeIsolated { AppDelegate.applyScreenCapturePolicyToWindows() } }
+            .store(in: &cancellables)
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        ClipboardService.shared.clearIfOurs()
+        LockService.shared.lock()
+        AgentServer.shared.stop()
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        LockService.shared.lock()
+        return false
+    }
+
+    private func applyScreenCapturePolicy() {
+        Self.applyScreenCapturePolicyToWindows()
+    }
+
+    static func applyScreenCapturePolicyToWindows() {
+        let type: NSWindow.SharingType = Settings.shared.hidesFromScreenCapture ? .none : .readOnly
+        for window in NSApp.windows where window.sharingType != type {
+            window.sharingType = type
+        }
+    }
+}

@@ -1,0 +1,38 @@
+//
+//  RootView.swift
+//  Freepass
+//
+//  Copyright © 2026 Khoa Pham.
+//
+
+import SwiftUI
+
+struct RootView: View {
+    @Environment(LockService.self) private var lock
+    @Environment(VaultStore.self) private var store
+
+    var body: some View {
+        ZStack {
+            if lock.isUnlocked {
+                MainView()
+                    .transition(.opacity)
+            }
+            if lock.phase != .unlocked {
+                LockView()
+            }
+        }
+        .frame(minWidth: 780, minHeight: 480)
+        .alert("Something went wrong", isPresented: errorBinding) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(store.errorMessage ?? "")
+        }
+    }
+
+    private var errorBinding: Binding<Bool> {
+        Binding(
+            get: { store.errorMessage != nil },
+            set: { if !$0 { store.errorMessage = nil } }
+        )
+    }
+}
