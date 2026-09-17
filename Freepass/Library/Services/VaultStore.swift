@@ -67,6 +67,7 @@ final class VaultStore {
         item.updatedAt = .now
         item.tags = Self.normalizedTags(item.tags)
         do {
+            await keychain.setSyncsWithICloud(Settings.shared.syncsWithICloud)
             let data = try VaultCoding.encoder.encode(item)
             if !isDemo { try await keychain.save(data, id: item.id, record: .item) }
             if let index = items.firstIndex(where: { $0.id == item.id }) {
