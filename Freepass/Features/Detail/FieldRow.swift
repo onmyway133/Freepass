@@ -15,26 +15,40 @@ struct FieldRow: View {
     @Environment(ClipboardService.self) private var clipboard
     @State private var isRevealed = false
     @State private var isHovered = false
+    @State private var didCopy = false
 
     var body: some View {
-        LabeledContent {
-            HStack(spacing: 8) {
+        HStack(spacing: 12) {
+            Image(systemSymbol: symbol)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 20)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 valueText
-                Spacer(minLength: 0)
-                actions
             }
-        } label: {
-            Text(label)
+            Spacer(minLength: 8)
+            actions
         }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(isHovered ? AnyShapeStyle(.quaternary.opacity(0.5)) : AnyShapeStyle(.clear))
+        .contentShape(.rect)
         .onHover { isHovered = $0 }
+        .onTapGesture(count: 1) { copy() }
+        .accessibilityElement(children: .contain)
     }
 
     @ViewBuilder
     private var valueText: some View {
         if style.isSecret, !isRevealed {
-            Text(String(repeating: "•", count: min(max(value.count, 8), 16)))
-                .foregroundStyle(.secondary)
-                .accessibilityLabel("Hidden \(label)")
+            Text(String(repeating: "•", count: min(max(value.count, 8), 18)))
+                .font(.body.weight(.bold))
+                .kerning(1)
+                .foregroundStyle(.primary.opacity(0.7))
+                .accessibilityLabel("\(label) hidden")
         } else if style == .url, let url = URL(string: value.contains("://") ? value : "https://\(value)") {
             Link(value, destination: url)
                 .lineLimit(1)
@@ -43,6 +57,21 @@ struct FieldRow: View {
                 .font(style.isSecret ? .body.monospaced() : .body)
                 .textSelection(.enabled)
                 .lineLimit(style == .multiline ? nil : 1)
+                .truncationMode(.middle)
+        }
+    }
+
+    private var symbol: SFSymbol {
+        switch style {
+        case .text: label.localizedCaseInsensitiveContains("user") ? .person : .textformat
+        case .multiline: .mappin
+        case .url: .globe
+        case .email: .envelope
+        case .password: .key
+        case .pin: .number
+        case .cardNumber: .creditcard
+        case .oneTimeCode: .clockBadgeCheckmark
+        case .envVariable: .dollarsign
         }
     }
 
@@ -67,10 +96,9 @@ struct FieldRow: View {
                 .help(isRevealed ? "Hide" : "Reveal")
                 .accessibilityLabel(isRevealed ? "Hide \(label)" : "Reveal \(label)")
             }
-            Button {
-                clipboard.copy(value, label: label, kind: style.isSecret ? .secret : .plain)
-            } label: {
-                Image(systemSymbol: .documentOnDocument)
+            Button(action: copy) {
+                Image(systemSymbol: didCopy ? .checkmark : .documentOnDocument)
+                    .contentTransition(.symbolEffect(.replace))
             }
             .help("Copy \(label)")
             .accessibilityLabel("Copy \(label)")
@@ -78,6 +106,16 @@ struct FieldRow: View {
         .buttonStyle(.glass)
         .buttonBorderShape(.circle)
         .controlSize(.small)
-        .opacity(isHovered || isRevealed ? 1 : 0.5)
+        .opacity(isHovered || isRevealed || didCopy ? 1 : 0)
+        .animation(.easeOut(duration: 0.15), value: isHovered)
+    }
+
+    private func copy() {
+        clipboard.copy(value, label: label, kind: style.isSecret ? .secret : .plain)
+        didCopy = true
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            didCopy = false
+        }
     }
 }

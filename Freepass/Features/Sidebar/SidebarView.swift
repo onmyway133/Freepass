@@ -23,6 +23,7 @@ struct SidebarView: View {
             tagsSection
         }
         .listStyle(.sidebar)
+        .safeAreaInset(edge: .bottom, spacing: 0) { StorageStatusView() }
         .alert("New Folder", isPresented: $showsNewFolder) {
             TextField("Name", text: $folderName)
             Button("Create") { createFolder() }
@@ -39,6 +40,9 @@ struct SidebarView: View {
         Section {
             row("All Items", .squareGrid2x2, .gray, count: store.items.count, tag: .all)
             row("Favorites", .starFill, .yellow, count: store.items.filter(\.isFavorite).count, tag: .favorites)
+                .dropDestination(for: ItemDragPayload.self) { payloads, _ in
+                    _ = update(payloads) { $0.isFavorite = true }
+                }
             row("Expiring", .hourglass, .red, count: expiringCount, tag: .expiring)
             row("Agent Access", .cpu, .purple, count: store.items.filter(\.allowsAgentAccess).count, tag: .agentAccess)
         }
@@ -58,6 +62,9 @@ struct SidebarView: View {
             ForEach(store.folders) { folder in
                 row(folder.name, .folderFill, .blue,
                     count: store.items.filter { $0.folderID == folder.id }.count, tag: .folder(folder.id))
+                    .dropDestination(for: ItemDragPayload.self) { payloads, _ in
+                        update(payloads) { $0.folderID = folder.id }
+                    }
                     .contextMenu {
                         Button("Rename…") {
                             folderName = folder.name
@@ -79,7 +86,9 @@ struct SidebarView: View {
                 } label: {
                     Image(systemSymbol: .plus)
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.mini)
                 .help("New Folder")
                 .accessibilityLabel("New Folder")
             }
@@ -93,6 +102,9 @@ struct SidebarView: View {
             Section("Tags") {
                 ForEach(tags, id: \.tag) { entry in
                     row(entry.tag, .tagFill, .pink, count: entry.count, tag: .tag(entry.tag))
+                        .dropDestination(for: ItemDragPayload.self) { payloads, _ in
+                            update(payloads) { $0.tags.append(entry.tag) }
+                        }
                 }
             }
         }
@@ -125,6 +137,19 @@ struct SidebarView: View {
             IconBadge(symbol: symbol, color: color)
         }
         .tag(tag)
+    }
+
+    @discardableResult
+    private func update(_ payloads: [ItemDragPayload], change: @escaping (inout VaultItem) -> Void) -> Bool {
+        let items = payloads.compactMap { store.item(id: $0.id) }
+        guard !items.isEmpty else { return false }
+        Task {
+            for var item in items {
+                change(&item)
+                await store.save(item)
+            }
+        }
+        return true
     }
 
     private var renameBinding: Binding<Bool> {

@@ -92,7 +92,9 @@ extension ItemEditorView {
                         } label: {
                             Image(systemSymbol: .minusCircle)
                         }
-                        .buttonStyle(.borderless)
+                        .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.small)
                         .accessibilityLabel("Remove field")
                     }
                     .labelsHidden()

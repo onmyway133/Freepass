@@ -63,3 +63,23 @@ struct VaultItemTests {
         #expect(VaultStore.normalizedTags([" Work", "work", "", "Home "]) == ["Work", "Home"])
     }
 }
+
+struct ItemSortTests {
+    @Test("Name sort puts favorites in their own first section")
+    func nameSections() {
+        var b = VaultItem(kind: .login, title: "Beta")
+        b.isFavorite = true
+        let a = VaultItem(kind: .login, title: "alpha")
+        let c = VaultItem(kind: .note, title: "Charlie")
+        let sections = ItemSort.name.sections(of: [c, a, b])
+        #expect(sections.map(\.title) == ["Favorites", "Items"])
+        #expect(sections[1].items.map(\.title) == ["alpha", "Charlie"])
+    }
+
+    @Test("Category sort follows the kind order")
+    func kindSections() {
+        let note = VaultItem(kind: .note, title: "N")
+        let login = VaultItem(kind: .login, title: "L")
+        #expect(ItemSort.kind.sections(of: [note, login]).map(\.title) == ["Logins", "Secure Notes"])
+    }
+}

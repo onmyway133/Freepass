@@ -29,10 +29,28 @@ struct MainView: View {
             }
         }
         .overlay(alignment: .bottom) { CopyToast() }
+        .confirmationDialog(
+            "Delete “\(vm.pendingDelete?.title ?? "")”?",
+            isPresented: deleteBinding,
+            presenting: vm.pendingDelete
+        ) { item in
+            Button("Delete", role: .destructive) {
+                if vm.selectedItemID == item.id { vm.selectedItemID = nil }
+                Task { await store.delete(item) }
+            }
+        } message: { _ in
+            Text(store.storageMode == .iCloud
+                 ? "This removes it from iCloud Keychain on all your devices."
+                 : "This removes it from this Mac's keychain.")
+        }
         .focusedSceneValue(\.mainViewModel, vm)
         #if DEBUG
         .task { SnapshotDriver.run(vm: vm) }
         #endif
+    }
+
+    private var deleteBinding: Binding<Bool> {
+        Binding(get: { vm.pendingDelete != nil }, set: { if !$0 { vm.pendingDelete = nil } })
     }
 
     @ViewBuilder
@@ -41,11 +59,7 @@ struct MainView: View {
             ItemDetailView(item: item, vm: vm)
                 .id(item.id)
         } else {
-            ContentUnavailableView(
-                "No Item Selected",
-                systemSymbol: .lockShield,
-                description: Text("Choose an item, or press ⌘N to add one.")
-            )
+            NoSelectionView()
         }
     }
 }

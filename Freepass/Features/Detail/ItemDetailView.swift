@@ -12,34 +12,33 @@ struct ItemDetailView: View {
     let item: VaultItem
     @Bindable var vm: MainViewModel
     @Environment(VaultStore.self) private var store
-    @State private var confirmsDelete = false
 
     var body: some View {
-        Form {
-            HeaderSection(item: item, folderName: store.folder(id: item.folderID)?.name)
-            fieldsSection
-            customFieldsSection
-            notesSection
-            DetailsSection(item: item)
-        }
-        .formStyle(.grouped)
-        .toolbar { toolbarContent }
-        .confirmationDialog("Delete \(item.title)?", isPresented: $confirmsDelete) {
-            Button("Delete", role: .destructive) {
-                vm.selectedItemID = nil
-                Task { await store.delete(item) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HeroHeader(item: item, folderName: store.folder(id: item.folderID)?.name)
+                if item.expiresAt != nil || item.allowsAgentAccess {
+                    StatusCards(item: item)
+                }
+                fieldsCard
+                customFieldsCard
+                notesCard
+                MetadataFooter(item: item)
             }
-        } message: {
-            Text("This removes it from iCloud Keychain on all your devices.")
+            .padding(24)
+            .frame(maxWidth: 640)
+            .frame(maxWidth: .infinity)
         }
+        .toolbar { toolbarContent }
     }
 
     @ViewBuilder
-    private var fieldsSection: some View {
+    private var fieldsCard: some View {
         let specs = item.kind.fieldSpecs.filter { !item[$0.key].isEmpty }
         if !specs.isEmpty {
-            Section {
-                ForEach(specs) { spec in
+            DetailCard {
+                ForEach(Array(specs.enumerated()), id: \.element.id) { index, spec in
+                    if index > 0 { Divider().padding(.leading, 44) }
                     FieldRow(label: spec.label, value: item[spec.key], style: spec.style)
                 }
             }
@@ -47,10 +46,11 @@ struct ItemDetailView: View {
     }
 
     @ViewBuilder
-    private var customFieldsSection: some View {
+    private var customFieldsCard: some View {
         if !item.customFields.isEmpty {
-            Section("More Fields") {
-                ForEach(item.customFields) { field in
+            DetailCard(title: "More Fields") {
+                ForEach(Array(item.customFields.enumerated()), id: \.element.id) { index, field in
+                    if index > 0 { Divider().padding(.leading, 44) }
                     FieldRow(label: field.label, value: field.value, style: field.isSecret ? .password : .text)
                 }
             }
@@ -58,12 +58,14 @@ struct ItemDetailView: View {
     }
 
     @ViewBuilder
-    private var notesSection: some View {
+    private var notesCard: some View {
         if !item.notes.isEmpty {
-            Section("Notes") {
+            DetailCard(title: item.kind == .note ? nil : "Notes") {
                 Text(item.notes)
                     .textSelection(.enabled)
+                    .lineSpacing(3)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
             }
         }
     }
@@ -82,13 +84,36 @@ struct ItemDetailView: View {
                 Label("Edit", systemSymbol: .pencil)
             }
             .keyboardShortcut("e", modifiers: .command)
-            .help("Edit")
+            .help("Edit (⌘E)")
             Button(role: .destructive) {
-                confirmsDelete = true
+                vm.requestDelete(item)
             } label: {
                 Label("Delete", systemSymbol: .trash)
             }
             .help("Delete")
+        }
+    }
+}
+
+struct DetailCard<Content: View>: View {
+    var title: String?
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let title {
+                Text(title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .textCase(.uppercase)
+                    .padding(.leading, 4)
+            }
+            VStack(spacing: 0) { content }
+                .background(.background.secondary, in: .rect(cornerRadius: 14, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(.separator.opacity(0.5), lineWidth: 0.5)
+                }
         }
     }
 }

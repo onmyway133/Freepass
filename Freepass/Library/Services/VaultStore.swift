@@ -18,6 +18,14 @@ final class VaultStore {
     var errorMessage: String?
 
     private(set) var isDemo = false
+    private(set) var storageMode: StorageMode = .iCloud
+
+    enum StorageMode: Equatable {
+        case iCloud
+        case thisMac
+        case loginKeychain
+        case demo
+    }
 
     private let keychain: KeychainService
 
@@ -35,9 +43,16 @@ final class VaultStore {
                 .compactMap { try? VaultCoding.decoder.decode(Folder.self, from: $0) }
                 .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
             isLoaded = true
+            await refreshStorageMode()
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func refreshStorageMode() async {
+        if isDemo { storageMode = .demo; return }
+        if await !keychain.usesDataProtectionKeychain { storageMode = .loginKeychain; return }
+        storageMode = await keychain.syncsWithICloud ? .iCloud : .thisMac
     }
 
     func clear() {
@@ -54,6 +69,7 @@ final class VaultStore {
         folders = sample.folders
         isDemo = true
         isLoaded = true
+        storageMode = .demo
     }
     #endif
 
@@ -75,6 +91,7 @@ final class VaultStore {
             } else {
                 items.append(item)
             }
+            await refreshStorageMode()
             return true
         } catch {
             errorMessage = error.localizedDescription

@@ -14,6 +14,7 @@ final class MainViewModel {
     var searchText = ""
     var selectedItemID: VaultItem.ID?
     var editor: EditorRequest?
+    var pendingDelete: VaultItem?
 
     enum SidebarSelection: Hashable {
         case all
@@ -35,7 +36,16 @@ final class MainViewModel {
         store.items
             .filter { matchesSidebar($0, now: now) }
             .filter { $0.matches(query: searchText) }
-            .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+    }
+
+    func moveSelection(by offset: Int, in ordered: [VaultItem]) {
+        guard !ordered.isEmpty else { return }
+        guard let id = selectedItemID, let index = ordered.firstIndex(where: { $0.id == id }) else {
+            selectedItemID = (offset > 0 ? ordered.first : ordered.last)?.id
+            return
+        }
+        let next = min(max(index + offset, 0), ordered.count - 1)
+        selectedItemID = ordered[next].id
     }
 
     func title(in store: VaultStore) -> String {
@@ -84,5 +94,15 @@ final class MainViewModel {
 
     func startEdit(_ item: VaultItem) {
         editor = EditorRequest(item: item, isNew: false)
+    }
+
+    func requestDelete(_ item: VaultItem) {
+        pendingDelete = item
+    }
+
+    var defaultNewKind: VaultItem.Kind {
+        if case .kind(let kind) = sidebar { return kind }
+        if sidebar == .agentAccess { return .apiCredential }
+        return .login
     }
 }
