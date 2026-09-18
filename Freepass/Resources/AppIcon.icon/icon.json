@@ -1,0 +1,14 @@
+{
+  "fill" : { "automatic-gradient" : "srgb:0.91000,0.46600,0.18000,1.00000" },
+  "groups" : [
+    {
+      "layers" : [
+        { "glass" : true, "image-name" : "dial.svg", "name" : "dial" },
+        { "glass" : true, "image-name" : "door.svg", "name" : "door" }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : true, "value" : 0.4 }
+    }
+  ],
+  "supported-platforms" : { "squares" : [ "macOS" ] }
+}
