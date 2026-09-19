@@ -22,15 +22,13 @@ struct ItemIcon: View {
     private var tile: some View {
         ZStack {
             RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-                .fill(color.gradient)
+                .fill(monogram == nil ? AnyShapeStyle(color.opacity(0.16)) : AnyShapeStyle(color.gradient))
             if let monogram {
                 Text(monogram)
                     .font(.system(size: size * 0.46, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
             } else {
-                Image(systemSymbol: item.kind.symbol)
-                    .font(.system(size: size * 0.46, weight: .semibold))
-                    .foregroundStyle(.white)
+                EmojiView(item.kind.emoji, size: size * 0.66)
             }
         }
     }
@@ -38,11 +36,9 @@ struct ItemIcon: View {
     @ViewBuilder
     private var kindBadge: some View {
         if monogram != nil {
-            Image(systemSymbol: item.kind.symbol)
-                .font(.system(size: size * 0.2, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: size * 0.4, height: size * 0.4)
-                .background(item.kind.color, in: .circle)
+            EmojiView(item.kind.emoji, size: size * 0.3)
+                .frame(width: size * 0.42, height: size * 0.42)
+                .background(.background.secondary, in: .circle)
                 .padding(1.5)
                 .background(.background, in: .circle)
                 .offset(x: size * 0.12, y: size * 0.12)

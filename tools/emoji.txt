@@ -1,0 +1,47 @@
+# asset name|Fluent folder name
+key|Key
+oldKey|Old key
+locked|Locked
+lockedWithKey|Locked with key
+unlocked|Unlocked
+creditCard|Credit card
+memo|Memo
+idCard|Identification card
+antenna|Antenna bars
+laptop|Laptop
+robot|Robot
+bank|Bank
+passport|Passport control
+ticket|Ticket
+desktop|Desktop computer
+floppy|Floppy disk
+cardFileBox|Card file box
+star|Star
+hourglass|Hourglass not done
+alarmClock|Alarm clock
+warning|Warning
+calendar|Calendar
+spiralCalendar|Spiral calendar
+bell|Bell
+folder|File folder
+label|Label
+house|House
+briefcase|Briefcase
+family|People hugging
+redHeart|Red heart
+rocket|Rocket
+gem|Gem stone
+seedling|Seedling
+videoGame|Video game
+graduationCap|Graduation cap
+airplane|Airplane
+palmTree|Palm tree
+fire|Fire
+shield|Shield
+moneyBag|Money bag
+globe|Globe with meridians
+sparkles|Sparkles
+magnifier|Magnifying glass tilted left
+partyPopper|Party popper
+package|Package
+puzzle|Puzzle piece

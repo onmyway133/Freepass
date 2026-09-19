@@ -52,6 +52,17 @@ nonisolated extension VaultItem {
             }
         }
 
+        var emoji: Emoji {
+            switch self {
+            case .login: .key
+            case .apiCredential: .robot
+            case .card: .creditCard
+            case .note: .memo
+            case .identity: .idCard
+            case .wifi: .antenna
+            }
+        }
+
         var color: Color {
             switch self {
             case .login: .blue

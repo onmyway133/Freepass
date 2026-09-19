@@ -38,20 +38,20 @@ struct SidebarView: View {
 
     private var librarySection: some View {
         Section {
-            row("All Items", .squareGrid2x2, .gray, count: store.items.count, tag: .all)
-            row("Favorites", .starFill, .yellow, count: store.items.filter(\.isFavorite).count, tag: .favorites)
+            row("All Items", .cardFileBox, count: store.items.count, tag: .all)
+            row("Favorites", .star, count: store.items.filter(\.isFavorite).count, tag: .favorites)
                 .dropDestination(for: ItemDragPayload.self) { payloads, _ in
                     _ = update(payloads) { $0.isFavorite = true }
                 }
-            row("Expiring", .hourglass, .red, count: expiringCount, tag: .expiring)
-            row("Agent Access", .cpu, .purple, count: store.items.filter(\.allowsAgentAccess).count, tag: .agentAccess)
+            row("Expiring", .hourglass, count: expiringCount, tag: .expiring)
+            row("Agent Access", .robot, count: store.items.filter(\.allowsAgentAccess).count, tag: .agentAccess)
         }
     }
 
     private var kindsSection: some View {
         Section("Categories") {
             ForEach(VaultItem.Kind.allCases) { kind in
-                row(kind.pluralTitle, kind.symbol, kind.color,
+                row(kind.pluralTitle, kind.emoji,
                     count: store.items.filter { $0.kind == kind }.count, tag: .kind(kind))
             }
         }
@@ -60,7 +60,7 @@ struct SidebarView: View {
     private var foldersSection: some View {
         Section {
             ForEach(store.folders) { folder in
-                row(folder.name, .folderFill, .blue,
+                row(folder.name, .folder,
                     count: store.items.filter { $0.folderID == folder.id }.count, tag: .folder(folder.id))
                     .dropDestination(for: ItemDragPayload.self) { payloads, _ in
                         update(payloads) { $0.folderID = folder.id }
@@ -101,7 +101,7 @@ struct SidebarView: View {
         if !tags.isEmpty {
             Section("Tags") {
                 ForEach(tags, id: \.tag) { entry in
-                    row(entry.tag, .tagFill, .pink, count: entry.count, tag: .tag(entry.tag))
+                    row(entry.tag, .label, count: entry.count, tag: .tag(entry.tag))
                         .dropDestination(for: ItemDragPayload.self) { payloads, _ in
                             update(payloads) { $0.tags.append(entry.tag) }
                         }
@@ -120,7 +120,7 @@ struct SidebarView: View {
     }
 
     private func row(
-        _ title: String, _ symbol: SFSymbol, _ color: Color, count: Int, tag: MainViewModel.SidebarSelection
+        _ title: String, _ emoji: Emoji, count: Int, tag: MainViewModel.SidebarSelection
     ) -> some View {
         Label {
             HStack {
@@ -134,7 +134,7 @@ struct SidebarView: View {
                 }
             }
         } icon: {
-            IconBadge(symbol: symbol, color: color)
+            EmojiView(emoji, size: 20)
         }
         .tag(tag)
     }

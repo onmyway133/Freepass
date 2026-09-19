@@ -28,7 +28,7 @@ struct KindPicker: View {
             withAnimation(.snappy(duration: 0.2)) { selection = kind }
         } label: {
             VStack(spacing: 6) {
-                IconBadge(symbol: kind.symbol, color: kind.color, size: 30)
+                EmojiView(kind.emoji, size: 30)
                 Text(kind.title)
                     .font(.caption.weight(.medium))
                     .lineLimit(1)
