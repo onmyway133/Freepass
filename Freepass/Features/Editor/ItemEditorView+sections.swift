@@ -47,10 +47,21 @@ extension ItemEditorView {
             } header: {
                 Text("Security")
             } footer: {
-                if draft.allowsAgentAccess, draft.expiresAt == nil {
-                    Text("Tip: set an expiry date on credentials you share with agents.")
+                if draft.allowsAgentAccess {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if draft.expiresAt == nil {
+                            Text("Tip: set an expiry date on credentials you share with agents.")
+                        }
+                        Text("Agents ask for it as `freepass get \(agentName)`.")
+                    }
                 }
             }
+        }
+
+        private var agentName: String {
+            let env = draft[.envVariable]
+            if !env.isEmpty { return env }
+            return draft.title.contains(" ") ? "\"\(draft.title)\"" : (draft.title.isEmpty ? "<title>" : draft.title)
         }
 
         private var hasExpiry: Binding<Bool> {

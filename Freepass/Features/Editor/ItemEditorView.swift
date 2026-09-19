@@ -39,19 +39,16 @@ struct ItemEditorView: View {
 
     private var basicsSection: some View {
         Section {
+            if isNew {
+                KindPicker(selection: $draft.kind)
+            }
             HStack(spacing: 12) {
-                IconBadge(symbol: draft.kind.symbol, color: draft.kind.color, size: 36)
-                TextField("Title", text: $draft.title, prompt: Text("Title"))
+                ItemIcon(item: draft, size: 40)
+                    .animation(.snappy, value: draft.kind)
+                TextField("Title", text: $draft.title, prompt: Text(titlePrompt))
                     .textFieldStyle(.plain)
                     .font(.title3.weight(.semibold))
                     .labelsHidden()
-            }
-            if isNew {
-                Picker("Kind", selection: $draft.kind) {
-                    ForEach(VaultItem.Kind.allCases) { kind in
-                        Label(kind.title, systemSymbol: kind.symbol).tag(kind)
-                    }
-                }
             }
         }
     }
@@ -85,6 +82,17 @@ struct ItemEditorView: View {
                 Button("Save") { save() }
                     .disabled(!canSave || isSaving)
             }
+        }
+    }
+
+    private var titlePrompt: String {
+        switch draft.kind {
+        case .login: "Website or app name"
+        case .apiCredential: "Service name, e.g. OpenAI"
+        case .card: "Card name"
+        case .note: "Note title"
+        case .identity: "Passport, driver's license…"
+        case .wifi: "Network name"
         }
     }
 
