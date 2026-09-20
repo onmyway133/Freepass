@@ -23,7 +23,7 @@ extension ItemListView {
         }
 
         private var expiredCount: Int {
-            store.items.filter { $0.expiryStatus() == .expired }.count
+            store.items(in: vm.vaultID).filter { $0.expiryStatus() == .expired }.count
         }
 
         private var expiredBanner: some View {

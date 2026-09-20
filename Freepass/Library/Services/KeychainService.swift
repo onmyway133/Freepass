@@ -12,6 +12,15 @@ actor KeychainService {
     enum Record: String, Sendable {
         case item = "com.onmyway133.Freepass.item"
         case folder = "com.onmyway133.Freepass.folder"
+        case vault = "com.onmyway133.Freepass.vault"
+
+        var label: String {
+            switch self {
+            case .item: "Freepass item"
+            case .folder: "Freepass folder"
+            case .vault: "Freepass vault"
+            }
+        }
     }
 
     enum Failure: LocalizedError {
@@ -78,7 +87,7 @@ actor KeychainService {
                 add[kSecValueData] = data
                 add[kSecAttrSynchronizable] = self.syncsWithICloud
                 add[kSecAttrAccessible] = kSecAttrAccessibleWhenUnlocked
-                add[kSecAttrLabel] = record == .item ? "Freepass item" : "Freepass folder"
+                add[kSecAttrLabel] = record.label
                 return SecItemAdd(add as CFDictionary, nil)
             }
             guard addStatus == errSecSuccess else { throw Failure.status(addStatus) }

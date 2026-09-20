@@ -11,6 +11,13 @@ import Observation
 @Observable
 final class MainViewModel {
     var sidebar: SidebarSelection? = .all
+    var vaultID: Vault.ID? = Vault.defaultID {
+        didSet {
+            guard vaultID != oldValue else { return }
+            selectedItemID = nil
+            if case .folder = sidebar { sidebar = .all }
+        }
+    }
     var searchText = ""
     var selectedItemID: VaultItem.ID?
     var editor: EditorRequest?
@@ -33,7 +40,7 @@ final class MainViewModel {
     }
 
     func visibleItems(in store: VaultStore, now: Date = .now) -> [VaultItem] {
-        store.items
+        store.items(in: vaultID)
             .filter { matchesSidebar($0, now: now) }
             .filter { $0.matches(query: searchText) }
     }
@@ -78,6 +85,7 @@ final class MainViewModel {
 
     func newItem(kind: VaultItem.Kind) -> VaultItem {
         var item = VaultItem(kind: kind)
+        if let vaultID, vaultID != Vault.defaultID { item.vaultID = vaultID }
         switch sidebar {
         case .folder(let id): item.folderID = id
         case .tag(let tag): item.tags = [tag]

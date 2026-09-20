@@ -83,3 +83,64 @@ struct ItemSortTests {
         #expect(ItemSort.kind.sections(of: [note, login]).map(\.title) == ["Logins", "Secure Notes"])
     }
 }
+
+struct VaultTests {
+    @Test("Items and folders written before vaults belong to the default vault")
+    func oldPayloadsUseDefaultVault() throws {
+        let json = #"{"id":"3F2504E0-4F89-11D3-9A0C-0305E82C3301","kind":"login","title":"Mail"}"#
+        let item = try VaultCoding.decoder.decode(VaultItem.self, from: Data(json.utf8))
+        #expect(item.vaultID == nil)
+        #expect(item.resolvedVaultID == Vault.defaultID)
+
+        let folderJSON = #"{"id":"3F2504E0-4F89-11D3-9A0C-0305E82C3302","name":"Work","createdAt":0}"#
+        let folder = try VaultCoding.decoder.decode(Folder.self, from: Data(folderJSON.utf8))
+        #expect(folder.resolvedVaultID == Vault.defaultID)
+    }
+
+    @Test("Vault id round-trips and unknown emoji fall back")
+    func vaultCoding() throws {
+        var item = VaultItem(kind: .note, title: "Plan")
+        item.vaultID = UUID()
+        let data = try VaultCoding.encoder.encode(item)
+        #expect(try VaultCoding.decoder.decode(VaultItem.self, from: data).vaultID == item.vaultID)
+
+        let json = #"{"id":"3F2504E0-4F89-11D3-9A0C-0305E82C3303","name":"Work","emoji":"notAnEmoji","tint":"nope"}"#
+        let vault = try VaultCoding.decoder.decode(Vault.self, from: Data(json.utf8))
+        #expect(vault.emoji == .lockedWithKey)
+        #expect(vault.tint == .blue)
+    }
+
+    @Test("Default vault always comes first, others oldest first")
+    func ordering() {
+        let newer = Vault(name: "B", emoji: .rocket, tint: .red, createdAt: Date(timeIntervalSince1970: 200))
+        let older = Vault(name: "A", emoji: .gem, tint: .green, createdAt: Date(timeIntervalSince1970: 100))
+        let ordered = VaultStore.ordered([newer, older])
+        #expect(ordered.map(\.name) == ["Personal", "A", "B"])
+
+        var renamed = Vault.personal
+        renamed.name = "Home"
+        #expect(VaultStore.ordered([newer, renamed]).first?.name == "Home")
+    }
+
+    @Test("The view model filters by the picked vault and puts new items in it")
+    @MainActor
+    func filtering() async {
+        let store = VaultStore()
+        let work = Vault(name: "Work", emoji: .briefcase, tint: .purple)
+        var a = VaultItem(kind: .login, title: "Home Mail")
+        a.vaultID = nil
+        var b = VaultItem(kind: .login, title: "Work Mail")
+        b.vaultID = work.id
+        store.loadForTesting(items: [a, b], vaults: [work])
+
+        let vm = MainViewModel()
+        vm.vaultID = work.id
+        #expect(vm.visibleItems(in: store).map(\.title) == ["Work Mail"])
+        #expect(vm.newItem(kind: .note).vaultID == work.id)
+        vm.vaultID = Vault.defaultID
+        #expect(vm.visibleItems(in: store).map(\.title) == ["Home Mail"])
+        #expect(vm.newItem(kind: .note).vaultID == nil)
+        vm.vaultID = nil
+        #expect(vm.visibleItems(in: store).count == 2)
+    }
+}

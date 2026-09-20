@@ -38,13 +38,13 @@ struct SidebarView: View {
 
     private var librarySection: some View {
         Section {
-            row("All Items", .cardFileBox, count: store.items.count, tag: .all)
-            row("Favorites", .star, count: store.items.filter(\.isFavorite).count, tag: .favorites)
+            row("All Items", .cardFileBox, count: items.count, tag: .all)
+            row("Favorites", .star, count: items.filter(\.isFavorite).count, tag: .favorites)
                 .dropDestination(for: ItemDragPayload.self) { payloads, _ in
                     _ = update(payloads) { $0.isFavorite = true }
                 }
             row("Expiring", .hourglass, count: expiringCount, tag: .expiring)
-            row("Agent Access", .robot, count: store.items.filter(\.allowsAgentAccess).count, tag: .agentAccess)
+            row("Agent Access", .robot, count: items.filter(\.allowsAgentAccess).count, tag: .agentAccess)
         }
     }
 
@@ -52,16 +52,16 @@ struct SidebarView: View {
         Section("Categories") {
             ForEach(VaultItem.Kind.allCases) { kind in
                 row(kind.pluralTitle, kind.emoji,
-                    count: store.items.filter { $0.kind == kind }.count, tag: .kind(kind))
+                    count: items.filter { $0.kind == kind }.count, tag: .kind(kind))
             }
         }
     }
 
     private var foldersSection: some View {
         Section {
-            ForEach(store.folders) { folder in
+            ForEach(store.folders(in: vm.vaultID)) { folder in
                 row(folder.name, .folder,
-                    count: store.items.filter { $0.folderID == folder.id }.count, tag: .folder(folder.id))
+                    count: items.filter { $0.folderID == folder.id }.count, tag: .folder(folder.id))
                     .dropDestination(for: ItemDragPayload.self) { payloads, _ in
                         update(payloads) { $0.folderID = folder.id }
                     }
@@ -97,7 +97,7 @@ struct SidebarView: View {
 
     @ViewBuilder
     private var tagsSection: some View {
-        let tags = store.tagCounts
+        let tags = VaultStore.tagCounts(of: items)
         if !tags.isEmpty {
             Section("Tags") {
                 ForEach(tags, id: \.tag) { entry in
@@ -110,8 +110,12 @@ struct SidebarView: View {
         }
     }
 
+    private var items: [VaultItem] {
+        store.items(in: vm.vaultID)
+    }
+
     private var expiringCount: Int {
-        store.items.filter {
+        items.filter {
             switch $0.expiryStatus() {
             case .expired, .expiringSoon: true
             case .none, .valid: false
@@ -159,7 +163,8 @@ struct SidebarView: View {
     private func createFolder() {
         let name = folderName.trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty else { return }
-        let folder = Folder(name: name)
+        var folder = Folder(name: name)
+        if let vaultID = vm.vaultID, vaultID != Vault.defaultID { folder.vaultID = vaultID }
         Task {
             if await store.saveFolder(folder) { vm.sidebar = .folder(folder.id) }
         }

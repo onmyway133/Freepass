@@ -9,8 +9,11 @@
 import Foundation
 
 enum DemoData {
-    static func make() -> (items: [VaultItem], folders: [Folder]) {
-        let work = Folder(name: "Work")
+    static func make() -> (items: [VaultItem], folders: [Folder], vaults: [Vault]) {
+        let workVault = Vault(name: "Work", emoji: .briefcase, tint: .purple)
+        let familyVault = Vault(name: "Family", emoji: .family, tint: .orange)
+        var work = Folder(name: "Projects")
+        work.vaultID = workVault.id
         let personal = Folder(name: "Personal")
         let day: TimeInterval = 86_400
 
@@ -27,6 +30,7 @@ enum DemoData {
         git[.password] = "Xr7!pQ2m-Lk9#vW4"
         git[.website] = "code.example.com"
         git.folderID = work.id
+        git.vaultID = workVault.id
         git.tags = ["dev"]
 
         var ai = VaultItem(kind: .apiCredential, title: "AI Provider")
@@ -36,6 +40,7 @@ enum DemoData {
         ai.allowsAgentAccess = true
         ai.expiresAt = Date.now.addingTimeInterval(9 * day)
         ai.folderID = work.id
+        ai.vaultID = workVault.id
         ai.tags = ["dev", "agents"]
 
         var cloud = VaultItem(kind: .apiCredential, title: "Cloud Deploy Token")
@@ -45,6 +50,7 @@ enum DemoData {
         cloud.allowsAgentAccess = true
         cloud.expiresAt = Date.now.addingTimeInterval(-2 * day)
         cloud.tags = ["dev"]
+        cloud.vaultID = workVault.id
 
         var card = VaultItem(kind: .card, title: "Travel Card")
         card[.cardholder] = "Khoa Pham"
@@ -62,13 +68,14 @@ enum DemoData {
         wifi[.networkName] = "Home"
         wifi[.password] = "lantern-maple-orbit"
         wifi[.wifiSecurity] = "WPA3"
+        wifi.vaultID = familyVault.id
 
         var me = VaultItem(kind: .identity, title: "Passport")
         me[.fullName] = "Khoa Pham"
         me[.idNumber] = "X0000000"
         me.expiresAt = Date.now.addingTimeInterval(400 * day)
 
-        return ([mail, git, ai, cloud, card, note, wifi, me], [personal, work])
+        return ([mail, git, ai, cloud, card, note, wifi, me], [personal, work], [workVault, familyVault])
     }
 }
 #endif

@@ -14,6 +14,7 @@ final class VaultStore {
 
     private(set) var items: [VaultItem] = []
     private(set) var folders: [Folder] = []
+    private(set) var vaults: [Vault] = [.personal]
     private(set) var isLoaded = false
     var errorMessage: String?
 
@@ -38,6 +39,8 @@ final class VaultStore {
             await keychain.setSyncsWithICloud(Settings.shared.syncsWithICloud)
             let itemData = try await keychain.loadAll(.item)
             let folderData = try await keychain.loadAll(.folder)
+            let vaultData = try await keychain.loadAll(.vault)
+            vaults = Self.ordered(vaultData.compactMap { try? VaultCoding.decoder.decode(Vault.self, from: $0) })
             items = itemData.compactMap { try? VaultCoding.decoder.decode(VaultItem.self, from: $0) }
             folders = folderData
                 .compactMap { try? VaultCoding.decoder.decode(Folder.self, from: $0) }
@@ -58,15 +61,25 @@ final class VaultStore {
     func clear() {
         items = []
         folders = []
+        vaults = [.personal]
         isLoaded = false
         isDemo = false
     }
 
     #if DEBUG
+    func loadForTesting(items: [VaultItem], folders: [Folder] = [], vaults: [Vault] = []) {
+        self.items = items
+        self.folders = folders
+        self.vaults = Self.ordered(vaults)
+        isDemo = true
+        isLoaded = true
+    }
+
     func loadDemo() {
         let sample = DemoData.make()
         items = sample.items
         folders = sample.folders
+        vaults = Self.ordered(sample.vaults)
         isDemo = true
         isLoaded = true
         storageMode = .demo
@@ -115,6 +128,10 @@ final class VaultStore {
     }
 
     var tagCounts: [(tag: String, count: Int)] {
+        Self.tagCounts(of: items)
+    }
+
+    static func tagCounts(of items: [VaultItem]) -> [(tag: String, count: Int)] {
         var counts: [String: Int] = [:]
         for tag in items.flatMap(\.tags) {
             counts[tag, default: 0] += 1
@@ -162,9 +179,76 @@ final class VaultStore {
         }
     }
 
+    func folders(in vaultID: Vault.ID?) -> [Folder] {
+        guard let vaultID else { return folders }
+        return folders.filter { $0.resolvedVaultID == vaultID }
+    }
+
     func folder(id: Folder.ID?) -> Folder? {
         guard let id else { return nil }
         return folders.first { $0.id == id }
+    }
+}
+
+extension VaultStore {
+    func vault(id: Vault.ID?) -> Vault? {
+        vaults.first { $0.id == (id ?? Vault.defaultID) }
+    }
+
+    func items(in vaultID: Vault.ID?) -> [VaultItem] {
+        guard let vaultID else { return items }
+        return items.filter { $0.resolvedVaultID == vaultID }
+    }
+
+    @discardableResult
+    func saveVault(_ vault: Vault) async -> Bool {
+        do {
+            let data = try VaultCoding.encoder.encode(vault)
+            if !isDemo { try await keychain.save(data, id: vault.id, record: .vault) }
+            var updated = vaults.filter { $0.id != vault.id }
+            updated.append(vault)
+            vaults = Self.ordered(updated)
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    func deleteVault(_ vault: Vault) async {
+        guard !vault.isDefault else { return }
+        for var item in items where item.vaultID == vault.id {
+            item.vaultID = nil
+            await save(item)
+        }
+        for var folder in folders where folder.vaultID == vault.id {
+            folder.vaultID = nil
+            await saveFolder(folder)
+        }
+        do {
+            if !isDemo { try await keychain.delete(id: vault.id, record: .vault) }
+            vaults.removeAll { $0.id == vault.id }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func move(_ item: VaultItem, to vaultID: Vault.ID) async {
+        var item = item
+        item.vaultID = vaultID == Vault.defaultID ? nil : vaultID
+        if let folder = folder(id: item.folderID), folder.resolvedVaultID != vaultID {
+            item.folderID = nil
+        }
+        await save(item)
+    }
+
+    nonisolated static func ordered(_ stored: [Vault]) -> [Vault] {
+        let unique = Dictionary(stored.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let main = unique[Vault.defaultID] ?? .personal
+        let others = unique.values
+            .filter { !$0.isDefault }
+            .sorted { ($0.createdAt, $0.name) < ($1.createdAt, $1.name) }
+        return [main] + others
     }
 }
 

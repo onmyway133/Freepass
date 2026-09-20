@@ -15,6 +15,7 @@ nonisolated struct VaultItem: Identifiable, Hashable, Sendable {
     var customFields: [CustomField] = []
     var notes = ""
     var folderID: UUID?
+    var vaultID: UUID?
     var tags: [String] = []
     var isFavorite = false
     var expiresAt: Date?
@@ -118,7 +119,7 @@ nonisolated extension VaultItem {
 
 nonisolated extension VaultItem: Codable {
     private enum CodingKeys: String, CodingKey {
-        case id, kind, title, fields, customFields, notes, folderID, tags, isFavorite
+        case id, kind, title, fields, customFields, notes, folderID, vaultID, tags, isFavorite
         case expiresAt, allowsAgentAccess, createdAt, updatedAt
     }
 
@@ -131,6 +132,7 @@ nonisolated extension VaultItem: Codable {
         customFields = try c.decodeIfPresent([CustomField].self, forKey: .customFields) ?? []
         notes = try c.decodeIfPresent(String.self, forKey: .notes) ?? ""
         folderID = try c.decodeIfPresent(UUID.self, forKey: .folderID)
+        vaultID = try c.decodeIfPresent(UUID.self, forKey: .vaultID)
         tags = try c.decodeIfPresent([String].self, forKey: .tags) ?? []
         isFavorite = try c.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
         expiresAt = try c.decodeIfPresent(Date.self, forKey: .expiresAt)
@@ -148,6 +150,7 @@ nonisolated extension VaultItem: Codable {
         try c.encode(customFields, forKey: .customFields)
         try c.encode(notes, forKey: .notes)
         try c.encodeIfPresent(folderID, forKey: .folderID)
+        try c.encodeIfPresent(vaultID, forKey: .vaultID)
         try c.encode(tags, forKey: .tags)
         try c.encode(isFavorite, forKey: .isFavorite)
         try c.encodeIfPresent(expiresAt, forKey: .expiresAt)

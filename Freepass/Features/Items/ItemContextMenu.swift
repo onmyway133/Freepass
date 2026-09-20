@@ -37,11 +37,21 @@ struct ItemContextMenu: View {
         Menu {
             Button("None") { move(to: nil) }
             Divider()
-            ForEach(store.folders) { folder in
+            ForEach(store.folders(in: item.resolvedVaultID)) { folder in
                 Button(folder.name) { move(to: folder.id) }
             }
         } label: {
             Label("Move to Folder", systemSymbol: .folder)
+        }
+        if store.vaults.count > 1 {
+            Menu {
+                ForEach(store.vaults) { vault in
+                    Button(vault.name) { Task { await store.move(item, to: vault.id) } }
+                        .disabled(vault.id == item.resolvedVaultID)
+                }
+            } label: {
+                Label("Move to Vault", systemSymbol: .archivebox)
+            }
         }
         Button("Duplicate", systemSymbol: .plusSquareOnSquare) {
             var copy = item
