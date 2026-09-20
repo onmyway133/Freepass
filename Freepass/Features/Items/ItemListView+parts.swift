@@ -15,7 +15,7 @@ extension ItemListView {
         @Environment(VaultStore.self) private var store
 
         var body: some View {
-            if expiredCount > 0, vm.sidebar != .expiring {
+            if expiredCount > 0, vm.sidebar != .expiry(.expired) {
                 expiredBanner
                     .padding(.top, 8)
                     .padding(.bottom, 2)
@@ -28,7 +28,7 @@ extension ItemListView {
 
         private var expiredBanner: some View {
             Button {
-                vm.sidebar = .expiring
+                vm.sidebar = .expiry(.expired)
             } label: {
                 HStack(spacing: 10) {
                     Image(systemSymbol: .exclamationmarkTriangleFill)

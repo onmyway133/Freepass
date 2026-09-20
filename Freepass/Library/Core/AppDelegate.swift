@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         LockService.shared.startMonitoring()
         AgentServer.shared.start()
+        _ = ReminderService.shared
         applyScreenCapturePolicy()
 
         NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)

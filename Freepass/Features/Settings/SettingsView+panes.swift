@@ -46,6 +46,31 @@ extension SettingsView {
         }
     }
 
+    struct RemindersPane: View {
+        @ObservedObject private var settings: Settings = .shared
+        @Environment(VaultStore.self) private var store
+
+        var body: some View {
+            Form {
+                Section {
+                    Toggle("Remind me before items expire", isOn: $settings.remindsBeforeExpiry)
+                    Picker("First reminder", selection: $settings.reminderLeadDays) {
+                        Text("1 day before").tag(1)
+                        Text("3 days before").tag(3)
+                        Text("1 week before").tag(7)
+                        Text("2 weeks before").tag(14)
+                        Text("1 month before").tag(30)
+                    }
+                    .disabled(!settings.remindsBeforeExpiry)
+                } footer: {
+                    Text("A second reminder comes on the day it expires, at 9:00. Reminders show the item name and kind, never its secrets. Set an expiry date on licenses, cards, documents, and keys to get reminded. A card's MM/YY fills it in for you.")
+                }
+            }
+            .onChange(of: settings.remindsBeforeExpiry) { store.scheduleReminders() }
+            .onChange(of: settings.reminderLeadDays) { store.scheduleReminders() }
+        }
+    }
+
     struct ClipboardPane: View {
         @ObservedObject private var settings: Settings = .shared
 

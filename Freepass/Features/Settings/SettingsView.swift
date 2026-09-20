@@ -16,13 +16,14 @@ struct SettingsView: View {
     }
 
     enum Pane: String, CaseIterable, Identifiable {
-        case security, clipboard, agents, about
+        case security, reminders, clipboard, agents, about
 
         var id: Self { self }
 
         var title: String {
             switch self {
             case .security: "Security"
+            case .reminders: "Reminders"
             case .clipboard: "Clipboard"
             case .agents: "Agents"
             case .about: "About"
@@ -32,6 +33,7 @@ struct SettingsView: View {
         var symbol: SFSymbol {
             switch self {
             case .security: .lockShieldFill
+            case .reminders: .bellBadgeFill
             case .clipboard: .documentOnClipboardFill
             case .agents: .cpu
             case .about: .infoCircleFill
@@ -41,6 +43,7 @@ struct SettingsView: View {
         var color: Color {
             switch self {
             case .security: .blue
+            case .reminders: .red
             case .clipboard: .orange
             case .agents: .purple
             case .about: .gray
@@ -64,6 +67,7 @@ struct SettingsView: View {
             Group {
                 switch pane ?? .security {
                 case .security: SecurityPane()
+                case .reminders: RemindersPane()
                 case .clipboard: ClipboardPane()
                 case .agents: AgentsPane()
                 case .about: AboutPane()

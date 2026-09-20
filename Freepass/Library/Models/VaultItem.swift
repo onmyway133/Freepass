@@ -45,6 +45,22 @@ nonisolated extension VaultItem {
         var isSecret: Bool
     }
 
+    enum ExpiryBucket: String, CaseIterable, Identifiable, Sendable {
+        case expired
+        case soon
+        case later
+
+        var id: Self { self }
+
+        var title: String {
+            switch self {
+            case .expired: "Expired"
+            case .soon: "Next \(VaultItem.upcomingDays) Days"
+            case .later: "Later"
+            }
+        }
+    }
+
     enum ExpiryStatus: Equatable, Sendable {
         case none
         case valid
@@ -55,6 +71,14 @@ nonisolated extension VaultItem {
 
 nonisolated extension VaultItem {
     static let expiringSoonDays = 14
+    static let upcomingDays = 30
+
+    func expiryBucket(now: Date = .now, calendar: Calendar = .current) -> ExpiryBucket? {
+        guard let expiresAt else { return nil }
+        if expiresAt <= now { return .expired }
+        guard let limit = calendar.date(byAdding: .day, value: Self.upcomingDays, to: now) else { return .later }
+        return expiresAt <= limit ? .soon : .later
+    }
 
     func expiryStatus(now: Date = .now, calendar: Calendar = .current) -> ExpiryStatus {
         guard let expiresAt else { return .none }

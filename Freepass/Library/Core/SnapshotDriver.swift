@@ -33,7 +33,7 @@ enum SnapshotDriver {
                 vm.sidebar = .kind(.apiCredential)
                 vm.selectedItemID = store.items.first { $0.kind == .apiCredential }?.id
             }),
-            ("expiring", { vm.sidebar = .expiring; vm.selectedItemID = nil }),
+            ("expiring", { vm.sidebar = .expiry(.soon); vm.selectedItemID = nil }),
             ("card", { vm.sidebar = .kind(.card); vm.selectedItemID = store.items.first { $0.kind == .card }?.id }),
             ("license", { vm.sidebar = .kind(.license); vm.selectedItemID = store.items.first { $0.kind == .license }?.id }),
             ("license-editor", {
@@ -107,6 +107,7 @@ private struct SettingsSnapshot: View {
     var body: some View {
         SettingsView(initialPane: pane)
             .environment(LockService.shared)
+            .environment(VaultStore.shared)
             .environment(ClipboardService.shared)
             .environment(AgentServer.shared)
     }

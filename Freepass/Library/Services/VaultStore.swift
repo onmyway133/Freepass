@@ -47,6 +47,7 @@ final class VaultStore {
                 .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
             isLoaded = true
             await refreshStorageMode()
+            scheduleReminders()
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -105,6 +106,7 @@ final class VaultStore {
                 items.append(item)
             }
             await refreshStorageMode()
+            scheduleReminders()
             return true
         } catch {
             errorMessage = error.localizedDescription
@@ -116,6 +118,7 @@ final class VaultStore {
         do {
             if !isDemo { try await keychain.delete(id: item.id, record: .item) }
             items.removeAll { $0.id == item.id }
+            scheduleReminders()
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -146,6 +149,11 @@ final class VaultStore {
         return tags
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+    }
+
+    func scheduleReminders() {
+        guard !isDemo, isLoaded else { return }
+        ReminderService.shared.reschedule(items)
     }
 
     @discardableResult

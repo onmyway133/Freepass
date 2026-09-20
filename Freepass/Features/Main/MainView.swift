@@ -11,6 +11,7 @@ import SwiftUI
 struct MainView: View {
     @Environment(VaultStore.self) private var store
     @State private var vm = MainViewModel()
+    @Environment(ReminderService.self) private var reminders
 
     var body: some View {
         NavigationSplitView {
@@ -44,9 +45,20 @@ struct MainView: View {
                  : "This removes it from this Mac's keychain.")
         }
         .focusedSceneValue(\.mainViewModel, vm)
+        .onChange(of: reminders.pendingItemID, initial: true) { _, id in
+            openReminder(id)
+        }
         #if DEBUG
         .task { SnapshotDriver.run(vm: vm) }
         #endif
+    }
+
+    private func openReminder(_ id: VaultItem.ID?) {
+        guard let id, let item = store.item(id: id) else { return }
+        reminders.pendingItemID = nil
+        vm.vaultID = item.resolvedVaultID
+        vm.sidebar = .all
+        vm.selectedItemID = id
     }
 
     private var deleteBinding: Binding<Bool> {

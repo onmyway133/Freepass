@@ -18,6 +18,7 @@ struct SidebarView: View {
     var body: some View {
         List(selection: $vm.sidebar) {
             librarySection
+            expirySection
             kindsSection
             foldersSection
             tagsSection
@@ -43,8 +44,21 @@ struct SidebarView: View {
                 .dropDestination(for: ItemDragPayload.self) { payloads, _ in
                     _ = update(payloads) { $0.isFavorite = true }
                 }
-            row("Expiring", .hourglass, count: expiringCount, tag: .expiring)
             row("Agent Access", .robot, count: items.filter(\.allowsAgentAccess).count, tag: .agentAccess)
+        }
+    }
+
+    @ViewBuilder
+    private var expirySection: some View {
+        let now = Date.now
+        let counts = Dictionary(grouping: items.compactMap { $0.expiryBucket(now: now) }, by: { $0 }).mapValues(\.count)
+        if !counts.isEmpty {
+            Section("Expiry") {
+                ForEach(VaultItem.ExpiryBucket.allCases) { bucket in
+                    row(bucket.title, bucket.emoji, count: counts[bucket] ?? 0, tag: .expiry(bucket),
+                        highlight: bucket.highlight(count: counts[bucket] ?? 0))
+                }
+            }
         }
     }
 
@@ -114,17 +128,8 @@ struct SidebarView: View {
         store.items(in: vm.vaultID)
     }
 
-    private var expiringCount: Int {
-        items.filter {
-            switch $0.expiryStatus() {
-            case .expired, .expiringSoon: true
-            case .none, .valid: false
-            }
-        }.count
-    }
-
     private func row(
-        _ title: String, _ emoji: Emoji, count: Int, tag: MainViewModel.SidebarSelection
+        _ title: String, _ emoji: Emoji, count: Int, tag: MainViewModel.SidebarSelection, highlight: Color? = nil
     ) -> some View {
         Label {
             HStack {
@@ -132,9 +137,12 @@ struct SidebarView: View {
                 Spacer()
                 if count > 0 {
                     Text(count, format: .number)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.caption.weight(highlight == nil ? .regular : .semibold))
+                        .foregroundStyle(highlight == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.white))
                         .monospacedDigit()
+                        .padding(.horizontal, highlight == nil ? 0 : 6)
+                        .padding(.vertical, highlight == nil ? 0 : 1)
+                        .background(highlight ?? .clear, in: .capsule)
                 }
             }
         } icon: {
@@ -175,5 +183,24 @@ struct SidebarView: View {
         guard var folder = folderToRename, !name.isEmpty else { return }
         folder.name = name
         Task { await store.saveFolder(folder) }
+    }
+}
+
+extension VaultItem.ExpiryBucket {
+    var emoji: Emoji {
+        switch self {
+        case .expired: .warning
+        case .soon: .alarmClock
+        case .later: .spiralCalendar
+        }
+    }
+
+    func highlight(count: Int) -> Color? {
+        guard count > 0 else { return nil }
+        switch self {
+        case .expired: return .red
+        case .soon: return .orange
+        case .later: return nil
+        }
     }
 }

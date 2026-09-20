@@ -217,3 +217,79 @@ struct KindTests {
         #expect(license[.purchaseDate].isEmpty)
     }
 }
+
+struct ReminderTests {
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        return calendar
+    }
+
+    private func date(_ year: Int, _ month: Int, _ day: Int, _ hour: Int = 12) -> Date {
+        calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
+    }
+
+    @Test("Expiry buckets: expired, next 30 days, later, none")
+    func buckets() {
+        let now = date(2027, 1, 1)
+        var item = VaultItem(kind: .license)
+        #expect(item.expiryBucket(now: now, calendar: calendar) == nil)
+        item.expiresAt = date(2026, 12, 31)
+        #expect(item.expiryBucket(now: now, calendar: calendar) == .expired)
+        item.expiresAt = date(2027, 1, 20)
+        #expect(item.expiryBucket(now: now, calendar: calendar) == .soon)
+        item.expiresAt = date(2027, 3, 1)
+        #expect(item.expiryBucket(now: now, calendar: calendar) == .later)
+    }
+
+    @Test("A reminder some days ahead and one on the day, at 9:00")
+    func plans() {
+        let now = date(2027, 1, 1)
+        var item = VaultItem(kind: .license, title: "Photo Editor")
+        item.expiresAt = date(2027, 1, 20, 23)
+        let plans = ReminderService.plans(for: [item], leadDays: 7, now: now, calendar: calendar)
+        #expect(plans.count == 2)
+        #expect(plans[0].title == "Photo Editor expires in 7 days")
+        #expect(plans[0].fireDate.day == 13 && plans[0].fireDate.hour == 9)
+        #expect(plans[1].title == "Photo Editor expires today")
+        #expect(plans[1].fireDate.day == 20)
+    }
+
+    @Test("Past dates and expired items are skipped")
+    func skipsPast() {
+        let now = date(2027, 1, 18)
+        var soon = VaultItem(kind: .card, title: "Card")
+        soon.expiresAt = date(2027, 1, 20, 23)
+        var gone = VaultItem(kind: .card, title: "Old")
+        gone.expiresAt = date(2027, 1, 1)
+        let plans = ReminderService.plans(for: [soon, gone], leadDays: 7, now: now, calendar: calendar)
+        #expect(plans.map(\.title) == ["Card expires today"])
+    }
+
+    @Test("Reminders never contain secret values")
+    func noSecrets() {
+        var item = VaultItem(kind: .login, title: "Mail")
+        item[.password] = "hunter2-secret"
+        item[.username] = "khoa"
+        item.expiresAt = date(2027, 2, 1)
+        let plans = ReminderService.plans(for: [item], leadDays: 7, now: date(2027, 1, 1), calendar: calendar)
+        #expect(!plans.isEmpty)
+        for plan in plans {
+            #expect(!plan.title.contains("hunter2") && !plan.body.contains("hunter2"))
+            #expect(!plan.body.contains("khoa"))
+        }
+    }
+
+    @Test("At most the allowed number of reminders, soonest first")
+    func cap() {
+        let now = date(2027, 1, 1)
+        let items = (1...100).map { index -> VaultItem in
+            var item = VaultItem(kind: .license, title: "L\(index)")
+            item.expiresAt = calendar.date(byAdding: .day, value: 10 + index, to: now)
+            return item
+        }
+        let plans = ReminderService.plans(for: items, leadDays: 7, now: now, calendar: calendar)
+        #expect(plans.count == ReminderService.maxPending)
+        #expect(plans.first?.title == "L1 expires in 7 days")
+    }
+}

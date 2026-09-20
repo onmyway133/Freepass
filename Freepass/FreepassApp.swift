@@ -18,6 +18,7 @@ struct FreepassApp: App {
                 .environment(VaultStore.shared)
                 .environment(ClipboardService.shared)
                 .environment(AgentServer.shared)
+                .environment(ReminderService.shared)
         }
         .defaultSize(width: 1000, height: 640)
         .windowToolbarStyle(.unified)
@@ -26,6 +27,7 @@ struct FreepassApp: App {
         SwiftUI.Settings {
             SettingsView()
                 .environment(LockService.shared)
+                .environment(VaultStore.shared)
                 .environment(ClipboardService.shared)
                 .environment(AgentServer.shared)
         }

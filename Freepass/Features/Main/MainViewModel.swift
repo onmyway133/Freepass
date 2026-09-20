@@ -26,7 +26,7 @@ final class MainViewModel {
     enum SidebarSelection: Hashable {
         case all
         case favorites
-        case expiring
+        case expiry(VaultItem.ExpiryBucket)
         case agentAccess
         case kind(VaultItem.Kind)
         case folder(Folder.ID)
@@ -59,7 +59,7 @@ final class MainViewModel {
         switch sidebar ?? .all {
         case .all: "All Items"
         case .favorites: "Favorites"
-        case .expiring: "Expiring"
+        case .expiry(let bucket): bucket == .expired ? "Expired" : "Expiring · \(bucket.title)"
         case .agentAccess: "Agent Access"
         case .kind(let kind): kind.pluralTitle
         case .folder(let id): store.folder(id: id)?.name ?? "Folder"
@@ -71,11 +71,7 @@ final class MainViewModel {
         switch sidebar ?? .all {
         case .all: true
         case .favorites: item.isFavorite
-        case .expiring:
-            switch item.expiryStatus(now: now) {
-            case .expired, .expiringSoon: true
-            case .none, .valid: false
-            }
+        case .expiry(let bucket): item.expiryBucket(now: now) == bucket
         case .agentAccess: item.allowsAgentAccess
         case .kind(let kind): item.kind == kind
         case .folder(let id): item.folderID == id
