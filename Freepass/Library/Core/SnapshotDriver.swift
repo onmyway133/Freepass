@@ -35,7 +35,13 @@ enum SnapshotDriver {
             }),
             ("expiring", { vm.sidebar = .expiring; vm.selectedItemID = nil }),
             ("card", { vm.sidebar = .kind(.card); vm.selectedItemID = store.items.first { $0.kind == .card }?.id }),
-            ("search", { vm.sidebar = .all; vm.searchText = "dev"; vm.selectedItemID = nil }),
+            ("license", { vm.sidebar = .kind(.license); vm.selectedItemID = store.items.first { $0.kind == .license }?.id }),
+            ("license-editor", {
+                if let item = store.items.first(where: { $0.kind == .license }) { vm.startEdit(item) }
+            }),
+            ("search", {
+                vm.editor = nil; vm.sidebar = .all; vm.searchText = "dev"; vm.selectedItemID = nil
+            }),
             ("editor", {
                 vm.searchText = ""
                 if let item = store.items.first(where: { $0.kind == .apiCredential }) { vm.startEdit(item) }

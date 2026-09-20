@@ -19,8 +19,18 @@ struct FieldEditorRow: View {
         case .multiline:
             TextField(spec.label, text: $value, axis: .vertical)
                 .lineLimit(2...5)
-        case .password, .pin, .cardNumber, .oneTimeCode:
+        case .password, .pin, .cardNumber, .oneTimeCode, .secretMultiline:
             secretRow
+        case .date:
+            dateRow
+        case .choice(let options):
+            Picker(spec.label, selection: $value) {
+                Text("None").tag("")
+                ForEach(options, id: \.self) { Text($0).tag($0) }
+                if !value.isEmpty, !options.contains(value) {
+                    Text(value).tag(value)
+                }
+            }
         case .text, .url, .email, .envVariable:
             TextField(spec.label, text: $value, prompt: prompt)
                 .autocorrectionDisabled()
@@ -36,11 +46,42 @@ struct FieldEditorRow: View {
         }
     }
 
+    private var dateRow: some View {
+        let formatter = VaultItem.fieldDateFormatter()
+        let date = formatter.date(from: value)
+        return LabeledContent(spec.label) {
+            HStack {
+                if let date {
+                    DatePicker(spec.label, selection: Binding(
+                        get: { date },
+                        set: { value = formatter.string(from: $0) }
+                    ), displayedComponents: .date)
+                    .labelsHidden()
+                    Button {
+                        value = ""
+                    } label: {
+                        Image(systemSymbol: .xmarkCircleFill)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                    .help("Clear")
+                    .accessibilityLabel("Clear \(spec.label)")
+                } else {
+                    Button("Add Date") { value = formatter.string(from: .now) }
+                }
+            }
+        }
+    }
+
     private var secretRow: some View {
         LabeledContent(spec.label) {
             HStack(spacing: 6) {
                 Group {
-                    if isRevealed {
+                    if isRevealed, spec.style == .secretMultiline {
+                        TextField(spec.label, text: $value, axis: .vertical)
+                            .font(.body.monospaced())
+                            .lineLimit(2...8)
+                    } else if isRevealed {
                         TextField(spec.label, text: $value)
                             .font(.body.monospaced())
                     } else {

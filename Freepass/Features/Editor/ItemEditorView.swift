@@ -91,8 +91,13 @@ struct ItemEditorView: View {
         case .apiCredential: "Service name, e.g. OpenAI"
         case .card: "Card name"
         case .note: "Note title"
-        case .identity: "Passport, driver's license…"
+        case .identity: "Your name or profile"
         case .wifi: "Network name"
+        case .license: "App name, e.g. Final Cut Pro"
+        case .bankAccount: "Account name"
+        case .document: "Passport, driver's license…"
+        case .membership: "Gym, airline, library…"
+        case .server: "Server name"
         }
     }
 
@@ -111,6 +116,7 @@ struct ItemEditorView: View {
         item.customFields.removeAll { $0.label.isEmpty && $0.value.isEmpty }
         let keys = Set(item.kind.fieldSpecs.map(\.key.rawValue))
         item.fields = item.fields.filter { keys.contains($0.key) }
+        item.fillExpiryFromFields()
         Task {
             if await store.save(item) {
                 onSave(item)

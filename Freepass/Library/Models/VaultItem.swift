@@ -75,6 +75,11 @@ nonisolated extension VaultItem {
         case .identity: self[.fullName].isEmpty ? self[.email] : self[.fullName]
         case .wifi: self[.networkName]
         case .apiCredential: self[.envVariable].isEmpty ? self[.service] : self[.envVariable]
+        case .license: [self[.publisher], self[.softwareVersion], self[.licenseType]].filter { !$0.isEmpty }.joined(separator: " · ")
+        case .bankAccount: [self[.bankName], Self.maskedTail(self[.accountNumber])].filter { !$0.isEmpty }.joined(separator: " ")
+        case .document: self[.documentType].isEmpty ? self[.fullName] : self[.documentType]
+        case .membership: self[.organization].isEmpty ? self[.fullName] : self[.organization]
+        case .server: self[.username].isEmpty ? self[.hostname] : "\(self[.username])@\(self[.hostname])"
         }
     }
 
@@ -98,6 +103,42 @@ nonisolated extension VaultItem {
         let digits = number.filter(\.isNumber)
         guard digits.count >= 4 else { return "" }
         return "•••• \(digits.suffix(4))"
+    }
+
+    static func maskedTail(_ value: String) -> String {
+        let chars = value.filter { $0.isLetter || $0.isNumber }
+        guard chars.count >= 4 else { return "" }
+        return "•••• \(chars.suffix(4))"
+    }
+
+    static func fieldDateFormatter() -> DateFormatter {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }
+
+    func fieldDate(_ key: Field.Key) -> Date? {
+        Self.fieldDateFormatter().date(from: self[key])
+    }
+
+    mutating func setFieldDate(_ key: Field.Key, _ date: Date?) {
+        self[key] = date.map { Self.fieldDateFormatter().string(from: $0) } ?? ""
+    }
+
+    static func cardExpiryDate(_ text: String, calendar: Calendar = .current) -> Date? {
+        let parts = text.split { !$0.isNumber }.compactMap { Int($0) }
+        guard parts.count == 2, (1...12).contains(parts[0]) else { return nil }
+        let year = parts[1] < 100 ? 2000 + parts[1] : parts[1]
+        guard let start = calendar.date(from: DateComponents(year: year, month: parts[0], day: 1)),
+              let nextMonth = calendar.date(byAdding: .month, value: 1, to: start) else { return nil }
+        return calendar.date(byAdding: .second, value: -1, to: nextMonth)
+    }
+
+    mutating func fillExpiryFromFields(calendar: Calendar = .current) {
+        guard expiresAt == nil, kind == .card else { return }
+        expiresAt = Self.cardExpiryDate(self[.cardExpiry], calendar: calendar)
     }
 
     var searchableText: String {

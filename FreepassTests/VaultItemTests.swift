@@ -144,3 +144,76 @@ struct VaultTests {
         #expect(vm.visibleItems(in: store).count == 2)
     }
 }
+
+struct KindTests {
+    @Test("Card MM/YY becomes the end of that month")
+    func cardExpiry() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let date = try #require(VaultItem.cardExpiryDate("08/27", calendar: calendar))
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        #expect(parts.year == 2027 && parts.month == 8 && parts.day == 31)
+        #expect(VaultItem.cardExpiryDate("12/2030", calendar: calendar) != nil)
+        #expect(VaultItem.cardExpiryDate("13/27", calendar: calendar) == nil)
+        #expect(VaultItem.cardExpiryDate("soon", calendar: calendar) == nil)
+    }
+
+    @Test("A card without an expiry date takes it from MM/YY, but never overrides one")
+    func fillExpiry() {
+        var card = VaultItem(kind: .card)
+        card[.cardExpiry] = "08/27"
+        card.fillExpiryFromFields()
+        #expect(card.expiresAt != nil)
+
+        let manual = Date(timeIntervalSince1970: 0)
+        card.expiresAt = manual
+        card.fillExpiryFromFields()
+        #expect(card.expiresAt == manual)
+
+        var license = VaultItem(kind: .license)
+        license.fillExpiryFromFields()
+        #expect(license.expiresAt == nil)
+    }
+
+    @Test("New kinds: subtitles and primary secrets")
+    func newKinds() {
+        var license = VaultItem(kind: .license, title: "Final Cut Pro")
+        license[.publisher] = "Apple"
+        license[.softwareVersion] = "11"
+        license[.licenseKey] = "AAAA-BBBB"
+        #expect(license.subtitle == "Apple · 11")
+        #expect(license.primarySecret?.value == "AAAA-BBBB")
+
+        var bank = VaultItem(kind: .bankAccount)
+        bank[.bankName] = "Bank"
+        bank[.accountNumber] = "1234567890"
+        #expect(bank.subtitle == "Bank •••• 7890")
+
+        var server = VaultItem(kind: .server)
+        server[.hostname] = "example.com"
+        server[.username] = "deploy"
+        #expect(server.subtitle == "deploy@example.com")
+    }
+
+    @Test("Search skips license keys and private keys")
+    func searchSkipsNewSecrets() {
+        var license = VaultItem(kind: .license, title: "Editor")
+        license[.licenseKey] = "SECRETKEY"
+        license[.extraLicenseKeys] = "OTHERKEY"
+        license[.publisher] = "Acme"
+        #expect(license.matches(query: "acme"))
+        #expect(!license.matches(query: "SECRETKEY"))
+        #expect(!license.matches(query: "OTHERKEY"))
+    }
+
+    @Test("Date fields round-trip as yyyy-MM-dd")
+    func dateFields() {
+        var license = VaultItem(kind: .license)
+        let date = Date(timeIntervalSince1970: 1_800_000_000)
+        license.setFieldDate(.purchaseDate, date)
+        #expect(license[.purchaseDate].count == 10)
+        #expect(license.fieldDate(.purchaseDate) != nil)
+        license.setFieldDate(.purchaseDate, nil)
+        #expect(license[.purchaseDate].isEmpty)
+    }
+}

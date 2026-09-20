@@ -75,7 +75,19 @@ enum DemoData {
         me[.idNumber] = "X0000000"
         me.expiresAt = Date.now.addingTimeInterval(400 * day)
 
-        return ([mail, git, ai, cloud, card, note, wifi, me], [personal, work], [workVault, familyVault])
+        var editor = VaultItem(kind: .license, title: "Photo Editor Pro")
+        editor[.licenseKey] = "PEP-4F7K-92QX-LM3T"
+        editor[.licenseType] = "Subscription"
+        editor[.softwareVersion] = "5.2"
+        editor[.publisher] = "Example Labs"
+        editor[.email] = "khoa@example.com"
+        editor[.orderNumber] = "EX-100245"
+        editor[.price] = "€79 / year"
+        editor[.seats] = "2 Macs"
+        editor.setFieldDate(.purchaseDate, Date.now.addingTimeInterval(-355 * day))
+        editor.expiresAt = Date.now.addingTimeInterval(10 * day)
+
+        return ([editor, mail, git, ai, cloud, card, note, wifi, me], [personal, work], [workVault, familyVault])
     }
 }
 #endif

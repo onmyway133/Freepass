@@ -56,7 +56,7 @@ struct FieldRow: View {
             Text(displayValue)
                 .font(style.isSecret ? .body.monospaced() : .body)
                 .textSelection(.enabled)
-                .lineLimit(style == .multiline ? nil : 1)
+                .lineLimit(style == .multiline || style == .secretMultiline ? nil : 1)
                 .truncationMode(.middle)
         }
     }
@@ -72,10 +72,16 @@ struct FieldRow: View {
         case .cardNumber: .creditcard
         case .oneTimeCode: .clockBadgeCheckmark
         case .envVariable: .dollarsign
+        case .secretMultiline: .keyHorizontal
+        case .date: .calendar
+        case .choice: .tag
         }
     }
 
     private var displayValue: String {
+        if style == .date, let date = VaultItem.fieldDateFormatter().date(from: value) {
+            return date.formatted(date: .long, time: .omitted)
+        }
         guard style == .cardNumber else { return value }
         let digits = value.filter(\.isNumber)
         return stride(from: 0, to: digits.count, by: 4).map { start in
