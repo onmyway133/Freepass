@@ -24,6 +24,17 @@ struct AppCommands: Commands {
             }
             .disabled(vm == nil)
         }
+        CommandMenu("Vault") {
+            Button("All Vaults") { vm?.vaultID = nil }
+                .keyboardShortcut("0", modifiers: .command)
+                .disabled(vm == nil)
+            Divider()
+            ForEach(Array(VaultStore.shared.vaults.prefix(9).enumerated()), id: \.element.id) { index, vault in
+                Button(vault.name) { vm?.vaultID = vault.id }
+                    .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
+                    .disabled(vm == nil)
+            }
+        }
         CommandGroup(after: .newItem) {
             Divider()
             Button("Lock Vault") {

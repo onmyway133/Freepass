@@ -16,7 +16,11 @@ struct ItemDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                HeroHeader(item: item, folderName: store.folder(id: item.folderID)?.name)
+                HeroHeader(
+                    item: item,
+                    folderName: store.folder(id: item.folderID)?.name,
+                    vault: store.vaults.count > 1 ? store.vault(id: item.vaultID) : nil
+                )
                 if item.expiresAt != nil || item.allowsAgentAccess {
                     StatusCards(item: item)
                 }

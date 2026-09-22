@@ -15,8 +15,11 @@ struct MainView: View {
 
     var body: some View {
         NavigationSplitView {
-            SidebarView(vm: vm)
-                .navigationSplitViewColumnWidth(min: 200, ideal: 230, max: 300)
+            HStack(spacing: 0) {
+                VaultRail(vm: vm)
+                SidebarView(vm: vm)
+            }
+            .navigationSplitViewColumnWidth(min: 270, ideal: 300, max: 370)
         } content: {
             ItemListView(vm: vm)
                 .navigationSplitViewColumnWidth(min: 260, ideal: 320, max: 420)
@@ -71,7 +74,7 @@ struct MainView: View {
             ItemDetailView(item: item, vm: vm)
                 .id(item.id)
         } else {
-            NoSelectionView()
+            NoSelectionView(vaultID: vm.vaultID)
         }
     }
 }

@@ -24,6 +24,7 @@ struct SidebarView: View {
             tagsSection
         }
         .listStyle(.sidebar)
+        .safeAreaInset(edge: .top, spacing: 0) { SidebarHeader(vm: vm) }
         .safeAreaInset(edge: .bottom, spacing: 0) { StorageStatusView() }
         .alert("New Folder", isPresented: $showsNewFolder) {
             TextField("Name", text: $folderName)
@@ -64,7 +65,9 @@ struct SidebarView: View {
 
     private var kindsSection: some View {
         Section("Categories") {
-            ForEach(VaultItem.Kind.allCases) { kind in
+            ForEach(VaultItem.Kind.allCases.filter { kind in
+                vm.sidebar == .kind(kind) || items.contains { $0.kind == kind }
+            }) { kind in
                 row(kind.pluralTitle, kind.symbol, kind.color,
                     count: items.filter { $0.kind == kind }.count, tag: .kind(kind))
             }
@@ -136,13 +139,7 @@ struct SidebarView: View {
                 Text(title).lineLimit(1)
                 Spacer()
                 if count > 0 {
-                    Text(count, format: .number)
-                        .font(.caption.weight(highlight == nil ? .regular : .semibold))
-                        .foregroundStyle(highlight == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.white))
-                        .monospacedDigit()
-                        .padding(.horizontal, highlight == nil ? 0 : 6)
-                        .padding(.vertical, highlight == nil ? 0 : 1)
-                        .background(highlight ?? .clear, in: .capsule)
+                    CountPill(count: count, highlight: highlight)
                 }
             }
         } icon: {
@@ -211,4 +208,75 @@ extension VaultItem.ExpiryBucket {
         case .later: return nil
         }
     }
+}
+
+struct CountPill: View {
+    let count: Int
+    var highlight: Color?
+
+    var body: some View {
+        Text(count, format: .number)
+            .font(.caption.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(highlight == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.white))
+            .padding(.horizontal, 7)
+            .frame(minWidth: 22, minHeight: 18)
+            .background(highlight.map(AnyShapeStyle.init) ?? AnyShapeStyle(.quaternary.opacity(0.7)), in: .capsule)
+    }
+}
+
+struct SidebarHeader: View {
+    @Bindable var vm: MainViewModel
+    @Environment(VaultStore.self) private var store
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemSymbol: symbol)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 22, height: 22)
+                    .background(color.gradient, in: .rect(cornerRadius: 6, style: .continuous))
+                Text(title)
+                    .font(.headline)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            Button {
+                vm.startNew(kind: vm.defaultNewKind)
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemSymbol: .plus)
+                        .fontWeight(.bold)
+                    Text("New Item")
+                        .fontWeight(.semibold)
+                    Spacer(minLength: 4)
+                    Text("⌘N")
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(.white.opacity(0.22), in: .rect(cornerRadius: 5))
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 14)
+                .frame(height: 36)
+                .background(Color.accentColor.gradient, in: .capsule)
+                .shadow(color: .accentColor.opacity(0.3), radius: 6, y: 3)
+                .contentShape(.capsule)
+            }
+            .buttonStyle(.plain)
+            .help("New Item (⌘N)")
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
+    }
+
+    private var vault: Vault? {
+        vm.vaultID.flatMap { store.vault(id: $0) }
+    }
+
+    private var title: String { vault?.name ?? "All Vaults" }
+    private var symbol: SFSymbol { vault?.icon.symbol ?? .squareStack3dUpFill }
+    private var color: Color { vault?.tint.color ?? .gray }
 }

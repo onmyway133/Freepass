@@ -57,6 +57,7 @@ struct ItemListView: View {
         ItemRow(
             item: item,
             folderName: store.folder(id: item.folderID)?.name,
+            vault: vm.vaultID == nil && store.vaults.count > 1 ? store.vault(id: item.vaultID) : nil,
             isSelected: vm.selectedItemID == item.id
         )
         .id(item.id)

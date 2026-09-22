@@ -11,6 +11,7 @@ import SwiftUI
 struct ItemRow: View {
     let item: VaultItem
     let folderName: String?
+    var vault: Vault?
     let isSelected: Bool
     @State private var isHovered = false
 
@@ -45,6 +46,7 @@ struct ItemRow: View {
                 }
             }
             detailLine
+            chips
         }
     }
 
@@ -59,14 +61,24 @@ struct ItemRow: View {
                     .labelStyle(CompactLabelStyle())
                     .lineLimit(1)
             }
-            if let tag = item.tags.first {
-                Text(item.tags.count > 1 ? "#\(tag) +\(item.tags.count - 1)" : "#\(tag)")
-                    .lineLimit(1)
-                    .foregroundStyle(.tint)
-            }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
+    }
+
+    @ViewBuilder
+    private var chips: some View {
+        if vault != nil || !item.tags.isEmpty {
+            HStack(spacing: 4) {
+                if let vault {
+                    Chip(text: vault.name, symbol: vault.icon.symbol, color: vault.tint.color)
+                }
+                if let tag = item.tags.first {
+                    Chip(text: item.tags.count > 1 ? "\(tag) +\(item.tags.count - 1)" : tag,
+                         symbol: .tagFill, color: Chip.color(forTag: tag))
+                }
+            }
+        }
     }
 
     @ViewBuilder
@@ -138,6 +150,34 @@ struct RowQuickActions: View {
         }
         .help(title)
         .accessibilityLabel(title)
+    }
+}
+
+struct Chip: View {
+    let text: String
+    var symbol: SFSymbol?
+    let color: Color
+
+    var body: some View {
+        HStack(spacing: 3) {
+            if let symbol {
+                Image(systemSymbol: symbol)
+                    .font(.system(size: 8, weight: .bold))
+            }
+            Text(text)
+                .lineLimit(1)
+        }
+        .font(.caption2.weight(.semibold))
+        .foregroundStyle(color)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .background(color.opacity(0.14), in: .capsule)
+    }
+
+    private static let palette: [Color] = [.pink, .orange, .green, .teal, .blue, .indigo, .purple, .brown]
+
+    static func color(forTag tag: String) -> Color {
+        palette[ItemIcon.stableIndex(for: tag.lowercased(), count: palette.count)]
     }
 }
 

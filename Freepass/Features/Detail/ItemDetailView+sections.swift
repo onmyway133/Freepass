@@ -12,6 +12,7 @@ extension ItemDetailView {
     struct HeroHeader: View {
         let item: VaultItem
         let folderName: String?
+        var vault: Vault?
         @Environment(ClipboardService.self) private var clipboard
 
         var body: some View {
@@ -22,12 +23,17 @@ extension ItemDetailView {
                         .font(.title.bold())
                         .textSelection(.enabled)
                         .lineLimit(2)
+                        .minimumScaleFactor(0.8)
                     HStack(spacing: 8) {
                         Label(item.kind.title, systemSymbol: item.kind.symbol)
+                        if let vault {
+                            Label(vault.name, systemSymbol: vault.icon.symbol)
+                        }
                         if let folderName {
                             Label(folderName, systemSymbol: .folder)
                         }
                     }
+                    .lineLimit(1)
                     .labelStyle(CompactLabelStyle())
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -35,6 +41,7 @@ extension ItemDetailView {
                         TagChips(tags: item.tags)
                     }
                 }
+                .layoutPriority(1)
                 Spacer(minLength: 12)
                 primaryAction
             }
@@ -48,8 +55,9 @@ extension ItemDetailView {
                 Button {
                     clipboard.copy(secret.value, label: label, kind: .secret)
                 } label: {
-                    Label("Copy \(label)", systemSymbol: .documentOnDocument)
+                    Label("Copy", systemSymbol: .documentOnDocument)
                 }
+                .accessibilityLabel("Copy \(label)")
                 .buttonStyle(.glassProminent)
                 .buttonBorderShape(.capsule)
                 .controlSize(.large)
@@ -148,12 +156,7 @@ struct TagChips: View {
     var body: some View {
         HStack(spacing: 4) {
             ForEach(tags, id: \.self) { tag in
-                Text("#\(tag)")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.tint)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 2)
-                    .background(.tint.opacity(0.12), in: .capsule)
+                Chip(text: tag, symbol: .tagFill, color: Chip.color(forTag: tag))
             }
         }
     }

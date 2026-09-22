@@ -23,6 +23,9 @@ enum SnapshotDriver {
 
         let steps: [(String, () -> Void)] = [
             ("all", { vm.sidebar = .all; vm.selectedItemID = nil }),
+            ("all-vaults", { vm.vaultID = nil }),
+            ("work-vault", { vm.vaultID = store.vaults.first { $0.name == "Work" }?.id }),
+            ("personal", { vm.vaultID = Vault.defaultID }),
             ("sorted-kind", { Settings.shared.listSort = .kind }),
             ("note", {
                 Settings.shared.listSort = .name
@@ -30,6 +33,7 @@ enum SnapshotDriver {
             }),
             ("login", { vm.selectedItemID = store.items.first { $0.kind == .login }?.id }),
             ("api", {
+                vm.vaultID = nil
                 vm.sidebar = .kind(.apiCredential)
                 vm.selectedItemID = store.items.first { $0.kind == .apiCredential }?.id
             }),

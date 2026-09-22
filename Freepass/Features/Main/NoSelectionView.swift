@@ -10,6 +10,9 @@ import SwiftUI
 
 struct NoSelectionView: View {
     @Environment(VaultStore.self) private var store
+    var vaultID: Vault.ID?
+
+    private var items: [VaultItem] { store.items(in: vaultID) }
 
     var body: some View {
         VStack(spacing: 22) {
@@ -23,8 +26,8 @@ struct NoSelectionView: View {
                     .foregroundStyle(.secondary)
             }
             HStack(spacing: 10) {
-                stat("\(store.items.count)", "Items", .squareStack3dUpFill, .blue)
-                stat("\(store.items.filter(\.allowsAgentAccess).count)", "For agents", .cpu, .purple)
+                stat("\(items.count)", "Items", .squareStack3dUpFill, .blue)
+                stat("\(items.filter(\.allowsAgentAccess).count)", "For agents", .cpu, .purple)
                 stat("\(expiringCount)", "Expiring", .hourglass, expiringCount > 0 ? .red : .gray)
             }
         }
@@ -33,7 +36,7 @@ struct NoSelectionView: View {
     }
 
     private var expiringCount: Int {
-        store.items.filter {
+        items.filter {
             switch $0.expiryStatus() {
             case .expired, .expiringSoon: true
             case .none, .valid: false
