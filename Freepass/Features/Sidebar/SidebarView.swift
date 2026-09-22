@@ -39,12 +39,12 @@ struct SidebarView: View {
 
     private var librarySection: some View {
         Section {
-            row("All Items", .cardFileBox, count: items.count, tag: .all)
-            row("Favorites", .star, count: items.filter(\.isFavorite).count, tag: .favorites)
+            row("All Items", .squareGrid2x2, .gray, count: items.count, tag: .all)
+            row("Favorites", .starFill, .yellow, count: items.filter(\.isFavorite).count, tag: .favorites)
                 .dropDestination(for: ItemDragPayload.self) { payloads, _ in
                     _ = update(payloads) { $0.isFavorite = true }
                 }
-            row("Agent Access", .robot, count: items.filter(\.allowsAgentAccess).count, tag: .agentAccess)
+            row("Agent Access", .cpu, .purple, count: items.filter(\.allowsAgentAccess).count, tag: .agentAccess)
         }
     }
 
@@ -55,7 +55,7 @@ struct SidebarView: View {
         if !counts.isEmpty {
             Section("Expiry") {
                 ForEach(VaultItem.ExpiryBucket.allCases) { bucket in
-                    row(bucket.title, bucket.emoji, count: counts[bucket] ?? 0, tag: .expiry(bucket),
+                    row(bucket.title, bucket.symbol, bucket.color, count: counts[bucket] ?? 0, tag: .expiry(bucket),
                         highlight: bucket.highlight(count: counts[bucket] ?? 0))
                 }
             }
@@ -65,7 +65,7 @@ struct SidebarView: View {
     private var kindsSection: some View {
         Section("Categories") {
             ForEach(VaultItem.Kind.allCases) { kind in
-                row(kind.pluralTitle, kind.emoji,
+                row(kind.pluralTitle, kind.symbol, kind.color,
                     count: items.filter { $0.kind == kind }.count, tag: .kind(kind))
             }
         }
@@ -74,7 +74,7 @@ struct SidebarView: View {
     private var foldersSection: some View {
         Section {
             ForEach(store.folders(in: vm.vaultID)) { folder in
-                row(folder.name, .folder,
+                row(folder.name, .folderFill, .blue,
                     count: items.filter { $0.folderID == folder.id }.count, tag: .folder(folder.id))
                     .dropDestination(for: ItemDragPayload.self) { payloads, _ in
                         update(payloads) { $0.folderID = folder.id }
@@ -115,7 +115,7 @@ struct SidebarView: View {
         if !tags.isEmpty {
             Section("Tags") {
                 ForEach(tags, id: \.tag) { entry in
-                    row(entry.tag, .label, count: entry.count, tag: .tag(entry.tag))
+                    row(entry.tag, .tagFill, .pink, count: entry.count, tag: .tag(entry.tag))
                         .dropDestination(for: ItemDragPayload.self) { payloads, _ in
                             update(payloads) { $0.tags.append(entry.tag) }
                         }
@@ -129,7 +129,7 @@ struct SidebarView: View {
     }
 
     private func row(
-        _ title: String, _ emoji: Emoji, count: Int, tag: MainViewModel.SidebarSelection, highlight: Color? = nil
+        _ title: String, _ symbol: SFSymbol, _ color: Color, count: Int, tag: MainViewModel.SidebarSelection, highlight: Color? = nil
     ) -> some View {
         Label {
             HStack {
@@ -146,7 +146,7 @@ struct SidebarView: View {
                 }
             }
         } icon: {
-            EmojiView(emoji, size: 20)
+            IconBadge(symbol: symbol, color: color)
         }
         .tag(tag)
     }
@@ -187,11 +187,19 @@ struct SidebarView: View {
 }
 
 extension VaultItem.ExpiryBucket {
-    var emoji: Emoji {
+    var symbol: SFSymbol {
         switch self {
-        case .expired: .warning
-        case .soon: .alarmClock
-        case .later: .spiralCalendar
+        case .expired: .exclamationmarkTriangleFill
+        case .soon: .alarmFill
+        case .later: .calendar
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .expired: .red
+        case .soon: .orange
+        case .later: .gray
         }
     }
 

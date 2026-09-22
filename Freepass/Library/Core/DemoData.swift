@@ -10,8 +10,8 @@ import Foundation
 
 enum DemoData {
     static func make() -> (items: [VaultItem], folders: [Folder], vaults: [Vault]) {
-        let workVault = Vault(name: "Work", emoji: .briefcase, tint: .purple)
-        let familyVault = Vault(name: "Family", emoji: .family, tint: .orange)
+        let workVault = Vault(name: "Work", icon: .briefcase, tint: .purple)
+        let familyVault = Vault(name: "Family", icon: .family, tint: .orange)
         var work = Folder(name: "Projects")
         work.vaultID = workVault.id
         let personal = Folder(name: "Personal")

@@ -97,23 +97,23 @@ struct VaultTests {
         #expect(folder.resolvedVaultID == Vault.defaultID)
     }
 
-    @Test("Vault id round-trips and unknown emoji fall back")
+    @Test("Vault id round-trips and unknown icons fall back")
     func vaultCoding() throws {
         var item = VaultItem(kind: .note, title: "Plan")
         item.vaultID = UUID()
         let data = try VaultCoding.encoder.encode(item)
         #expect(try VaultCoding.decoder.decode(VaultItem.self, from: data).vaultID == item.vaultID)
 
-        let json = #"{"id":"3F2504E0-4F89-11D3-9A0C-0305E82C3303","name":"Work","emoji":"notAnEmoji","tint":"nope"}"#
+        let json = #"{"id":"3F2504E0-4F89-11D3-9A0C-0305E82C3303","name":"Work","icon":"notAnIcon","tint":"nope"}"#
         let vault = try VaultCoding.decoder.decode(Vault.self, from: Data(json.utf8))
-        #expect(vault.emoji == .lockedWithKey)
+        #expect(vault.icon == .lock)
         #expect(vault.tint == .blue)
     }
 
     @Test("Default vault always comes first, others oldest first")
     func ordering() {
-        let newer = Vault(name: "B", emoji: .rocket, tint: .red, createdAt: Date(timeIntervalSince1970: 200))
-        let older = Vault(name: "A", emoji: .gem, tint: .green, createdAt: Date(timeIntervalSince1970: 100))
+        let newer = Vault(name: "B", icon: .bolt, tint: .red, createdAt: Date(timeIntervalSince1970: 200))
+        let older = Vault(name: "A", icon: .star, tint: .green, createdAt: Date(timeIntervalSince1970: 100))
         let ordered = VaultStore.ordered([newer, older])
         #expect(ordered.map(\.name) == ["Personal", "A", "B"])
 
@@ -126,7 +126,7 @@ struct VaultTests {
     @MainActor
     func filtering() async {
         let store = VaultStore()
-        let work = Vault(name: "Work", emoji: .briefcase, tint: .purple)
+        let work = Vault(name: "Work", icon: .briefcase, tint: .purple)
         var a = VaultItem(kind: .login, title: "Home Mail")
         a.vaultID = nil
         var b = VaultItem(kind: .login, title: "Work Mail")
