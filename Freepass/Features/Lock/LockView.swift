@@ -10,22 +10,31 @@ import SwiftUI
 
 struct LockView: View {
     @Environment(LockService.self) private var lock
+    @Environment(VaultStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var settings: Settings = .shared
 
     @State private var dialRotation = Angle.zero
     @State private var boltsRetraction: CGFloat = 0
+    @State private var glow: CGFloat = 0
     @State private var doorSwing: Double = 0
+    @State private var doorScale: CGFloat = 1
     @State private var doorOpacity: Double = 1
     @State private var backdropOpacity: Double = 1
+    @State private var showsVaults = false
 
     var body: some View {
         ZStack {
-            backdrop
-            VStack(spacing: 28) {
+            LockBackdrop()
+                .opacity(backdropOpacity)
+            VStack(spacing: 26) {
                 door
-                controls
-                    .opacity(lock.phase == .opening ? 0 : 1)
+                ZStack {
+                    controls
+                        .opacity(lock.phase == .opening ? 0 : 1)
+                    vaultsInside
+                }
+                .frame(height: 150)
             }
             .padding(40)
         }
@@ -36,38 +45,34 @@ struct LockView: View {
         }
     }
 
-    private var backdrop: some View {
-        Rectangle()
-            .fill(.background)
-            .opacity(backdropOpacity)
-            .ignoresSafeArea()
-    }
-
     private var door: some View {
         VaultDoorView(
             dialRotation: dialRotation,
             boltsRetraction: boltsRetraction,
+            glow: glow,
             isBusy: lock.phase == .authenticating
         )
-        .frame(maxWidth: 260, maxHeight: 260)
-        .rotation3DEffect(.degrees(doorSwing), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.6)
+        .frame(maxWidth: 240, maxHeight: 240)
+        .rotation3DEffect(.degrees(doorSwing), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.5)
+        .scaleEffect(doorScale)
         .opacity(doorOpacity)
     }
 
     private var controls: some View {
         VStack(spacing: 14) {
             VStack(spacing: 4) {
-                Text("Freepass")
+                Text(Self.greeting())
                     .font(.largeTitle.bold())
-                Text("Your vault is locked")
+                Text("Freepass is locked")
                     .foregroundStyle(.secondary)
             }
             Button {
                 Task { await lock.unlock() }
             } label: {
-                Label("Unlock", systemSymbol: .touchid)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 4)
+                Label(lock.phase == .authenticating ? "Waiting for Touch ID…" : "Unlock", systemSymbol: .touchid)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 5)
+                    .contentTransition(.opacity)
             }
             .buttonStyle(.glassProminent)
             .buttonBorderShape(.capsule)
@@ -82,6 +87,31 @@ struct LockView: View {
                     .multilineTextAlignment(.center)
             }
         }
+    }
+
+    private var vaultsInside: some View {
+        HStack(spacing: 14) {
+            ForEach(Array(store.vaults.prefix(6).enumerated()), id: \.element.id) { index, vault in
+                VStack(spacing: 6) {
+                    Image(systemSymbol: vault.icon.symbol)
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 48, height: 48)
+                        .background(vault.tint.color.gradient, in: .rect(cornerRadius: 14, style: .continuous))
+                        .shadow(color: vault.tint.color.opacity(0.4), radius: 8, y: 4)
+                    Text(vault.name)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                .frame(width: 64)
+                .scaleEffect(showsVaults ? 1 : 0.4)
+                .offset(y: showsVaults ? 0 : 24)
+                .opacity(showsVaults ? 1 : 0)
+                .animation(.spring(duration: 0.45, bounce: 0.4).delay(Double(index) * 0.06), value: showsVaults)
+            }
+        }
+        .accessibilityHidden(true)
     }
 
     private func autoPrompt() async {
@@ -107,17 +137,23 @@ struct LockView: View {
             return
         }
 
-        withAnimation(.spring(duration: 0.55, bounce: 0.25)) {
-            dialRotation = .degrees(-270)
+        showsVaults = true
+        withAnimation(.spring(duration: 0.6, bounce: 0.3)) {
+            dialRotation = .degrees(-300)
         } completion: {
-            withAnimation(.spring(duration: 0.35, bounce: 0.1)) {
+            withAnimation(.spring(duration: 0.3, bounce: 0.15)) {
                 boltsRetraction = 1
             } completion: {
-                withAnimation(.easeIn(duration: 0.55)) {
-                    doorSwing = -100
-                    doorOpacity = 0
+                withAnimation(.easeOut(duration: 0.25)) {
+                    glow = 1
                 }
-                withAnimation(.easeInOut(duration: 0.6).delay(0.1)) {
+                withAnimation(.easeIn(duration: 0.5).delay(0.15)) {
+                    doorSwing = -105
+                    doorScale = 1.15
+                    doorOpacity = 0
+                    showsVaults = false
+                }
+                withAnimation(.easeInOut(duration: 0.55).delay(0.3)) {
                     backdropOpacity = 0
                 } completion: {
                     lock.finishOpening()
@@ -129,8 +165,53 @@ struct LockView: View {
     private func reset() {
         dialRotation = .zero
         boltsRetraction = 0
+        glow = 0
         doorSwing = 0
+        doorScale = 1
         doorOpacity = 1
         backdropOpacity = 1
+        showsVaults = false
+    }
+
+    private static func greeting(now: Date = .now) -> String {
+        switch Calendar.current.component(.hour, from: now) {
+        case 5..<12: "Good morning"
+        case 12..<18: "Good afternoon"
+        default: "Good evening"
+        }
+    }
+}
+
+private struct LockBackdrop: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { context in
+            let t = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
+            let drift = Float(sin(t * 0.35)) * 0.08
+            MeshGradient(
+                width: 3,
+                height: 3,
+                points: [
+                    [0, 0], [0.5, 0], [1, 0],
+                    [0, 0.5], [0.5 + drift, 0.45 - drift], [1, 0.5],
+                    [0, 1], [0.5, 1], [1, 1],
+                ],
+                colors: colors
+            )
+        }
+        .ignoresSafeArea()
+    }
+
+    private var colors: [Color] {
+        let base: Color = colorScheme == .dark ? Color(white: 0.08) : Color(white: 0.97)
+        let accent = Color.accentColor.opacity(colorScheme == .dark ? 0.35 : 0.22)
+        let violet = Color.purple.opacity(colorScheme == .dark ? 0.25 : 0.14)
+        return [
+            base, accent, base,
+            violet, base, accent,
+            base, violet, base,
+        ]
     }
 }
