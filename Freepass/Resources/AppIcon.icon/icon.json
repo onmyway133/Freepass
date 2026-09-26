@@ -1,13 +1,12 @@
 {
-  "fill" : { "automatic-gradient" : "srgb:0.91000,0.46600,0.18000,1.00000" },
+  "fill" : { "automatic-gradient" : "srgb:0.98000,0.55000,0.22000,1.00000" },
   "groups" : [
     {
       "layers" : [
-        { "glass" : true, "image-name" : "dial.svg", "name" : "dial" },
-        { "glass" : true, "image-name" : "door.svg", "name" : "door" }
+        { "glass" : false, "image-name" : "vault.png", "name" : "vault", "position" : { "scale" : 0.92, "translation-in-points" : [ 0, 0 ] } }
       ],
-      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
-      "translucency" : { "enabled" : true, "value" : 0.4 }
+      "shadow" : { "kind" : "neutral", "opacity" : 0.55 },
+      "translucency" : { "enabled" : false, "value" : 0 }
     }
   ],
   "supported-platforms" : { "squares" : [ "macOS" ] }
