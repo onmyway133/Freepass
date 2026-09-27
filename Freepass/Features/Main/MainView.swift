@@ -33,6 +33,7 @@ struct MainView: View {
             }
         }
         .overlay(alignment: .bottom) { CopyToast() }
+
         .confirmationDialog(
             "Delete “\(vm.pendingDelete?.title ?? "")”?",
             isPresented: deleteBinding,

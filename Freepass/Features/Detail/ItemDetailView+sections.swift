@@ -61,6 +61,7 @@ extension ItemDetailView {
                 .buttonStyle(.glassProminent)
                 .buttonBorderShape(.capsule)
                 .controlSize(.large)
+                .fixedSize()
                 .keyboardShortcut("c", modifiers: [.command, .shift])
                 .help("Copy \(label) (⇧⌘C)")
             }

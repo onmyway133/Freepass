@@ -56,6 +56,6 @@ xcodebuild -project Freepass.xcodeproj -scheme FreepassTests -derivedDataPath bu
   CODE_SIGNING_ALLOWED=NO test
 ```
 
-Debug builds can open a sample vault with fake data and no Touch ID:
+Any build can open the demo vault from the lock screen. Debug builds can also open it at launch:
 `Freepass.app/Contents/MacOS/Freepass -FreepassDemo YES`. `tools/snap.sh` renders every page in
 light and dark mode from that sample vault.

@@ -75,6 +75,7 @@ final class VaultStore {
         isDemo = true
         isLoaded = true
     }
+    #endif
 
     func loadDemo() {
         let sample = DemoData.make()
@@ -85,7 +86,6 @@ final class VaultStore {
         isLoaded = true
         storageMode = .demo
     }
-    #endif
 
     func item(id: VaultItem.ID) -> VaultItem? {
         items.first { $0.id == id }

@@ -5,7 +5,6 @@
 //  Copyright © 2026 Khoa Pham.
 //
 
-#if DEBUG
 import Foundation
 
 enum DemoData {
@@ -128,4 +127,3 @@ enum DemoData {
         return ([editor, ide, bank, gym, server, kidsCard, mail, git, ai, cloud, card, note, wifi, me], [personal, work], [workVault, familyVault])
     }
 }
-#endif

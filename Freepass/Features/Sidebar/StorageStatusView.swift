@@ -10,6 +10,7 @@ import SwiftUI
 
 struct StorageStatusView: View {
     @Environment(VaultStore.self) private var store
+    @Environment(LockService.self) private var lock
 
     var body: some View {
         HStack(spacing: 8) {
@@ -24,8 +25,19 @@ struct StorageStatusView: View {
                     .lineLimit(2)
             }
             Spacer(minLength: 0)
+            if store.isDemo {
+                Button { lock.lock() } label: {
+                    Image(systemSymbol: .xmark)
+                }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.small)
+                .help("Exit the demo and go back to the lock screen")
+                .accessibilityLabel("Exit Demo")
+            }
         }
         .padding(10)
+        .background(store.isDemo ? Color.purple.opacity(0.12) : .clear, in: .rect(cornerRadius: 12))
         .glassEffect(.regular, in: .rect(cornerRadius: 12))
         .padding(10)
         .help(detail)
@@ -55,7 +67,7 @@ struct StorageStatusView: View {
         case .iCloud: "iCloud Keychain"
         case .thisMac: "This Mac only"
         case .loginKeychain: "Not syncing"
-        case .demo: "Sample vault"
+        case .demo: "Demo vault"
         }
     }
 
@@ -64,7 +76,7 @@ struct StorageStatusView: View {
         case .iCloud: "Synced end to end encrypted"
         case .thisMac: "iCloud sync is off in Settings"
         case .loginKeychain: "This build isn't signed for iCloud Keychain"
-        case .demo: "Debug data, nothing is saved"
+        case .demo: "Sample data, not saved"
         }
     }
 }

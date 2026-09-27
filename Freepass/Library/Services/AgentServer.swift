@@ -165,7 +165,7 @@ final class AgentServer {
 
     private func sharedItems(authReason: String?) async -> [VaultItem]? {
         let store = VaultStore.shared
-        if store.isLoaded {
+        if store.isLoaded, !store.isDemo {
             return store.items.filter(\.allowsAgentAccess)
         }
         if let authReason {
