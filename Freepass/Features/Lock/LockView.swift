@@ -186,32 +186,57 @@ private struct LockBackdrop: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private let spacing: CGFloat = 22
+
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { context in
             let t = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
-            let drift = Float(sin(t * 0.35)) * 0.08
-            MeshGradient(
-                width: 3,
-                height: 3,
-                points: [
-                    [0, 0], [0.5, 0], [1, 0],
-                    [0, 0.5], [0.5 + drift, 0.45 - drift], [1, 0.5],
-                    [0, 1], [0.5, 1], [1, 1],
-                ],
-                colors: colors
-            )
+            Canvas { canvas, size in
+                canvas.fill(Path(CGRect(origin: .zero, size: size)), with: .color(base))
+                drawGlow(in: &canvas, size: size)
+                drawDots(in: &canvas, size: size, time: t)
+            }
         }
         .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 
-    private var colors: [Color] {
-        let base: Color = colorScheme == .dark ? Color(white: 0.08) : Color(white: 0.97)
-        let accent = Color.accentColor.opacity(colorScheme == .dark ? 0.35 : 0.22)
-        let violet = Color.purple.opacity(colorScheme == .dark ? 0.25 : 0.14)
-        return [
-            base, accent, base,
-            violet, base, accent,
-            base, violet, base,
-        ]
+    private var base: Color {
+        colorScheme == .dark ? Color(white: 0.09) : Color(white: 0.965)
+    }
+
+    private func drawGlow(in canvas: inout GraphicsContext, size: CGSize) {
+        let center = CGPoint(x: size.width / 2, y: size.height * 0.4)
+        let radius = max(size.width, size.height) * 0.45
+        canvas.fill(
+            Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)),
+            with: .radialGradient(
+                Gradient(colors: [Color.accentColor.opacity(colorScheme == .dark ? 0.16 : 0.12), .clear]),
+                center: center, startRadius: 0, endRadius: radius
+            )
+        )
+    }
+
+    private func drawDots(in canvas: inout GraphicsContext, size: CGSize, time: TimeInterval) {
+        let shift = CGFloat(time.truncatingRemainder(dividingBy: 60) * 6).truncatingRemainder(dividingBy: spacing)
+        let center = CGPoint(x: size.width / 2, y: size.height * 0.4)
+        let maxDistance = hypot(size.width, size.height) / 2
+        let ink: Color = colorScheme == .dark ? .white : .black
+        var y = -spacing + shift
+        while y < size.height + spacing {
+            var x = -spacing + shift
+            while x < size.width + spacing {
+                let distance = hypot(x - center.x, y - center.y)
+                let ripple = (sin(Double(distance) / 38 - time * 1.6) + 1) / 2
+                let fade = 1 - min(distance / maxDistance, 1) * 0.7
+                let radius = 1 + 0.9 * CGFloat(ripple)
+                canvas.fill(
+                    Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)),
+                    with: .color(ink.opacity((0.05 + 0.07 * ripple) * fade))
+                )
+                x += spacing
+            }
+            y += spacing
+        }
     }
 }

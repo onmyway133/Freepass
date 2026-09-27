@@ -55,11 +55,13 @@ struct ItemEditorView: View {
 
     @ViewBuilder
     private var fieldsSection: some View {
-        if !draft.kind.fieldSpecs.isEmpty {
+        ForEach(draft.kind.fieldSections, id: \.title) { section in
             Section {
-                ForEach(draft.kind.fieldSpecs) { spec in
+                ForEach(section.specs) { spec in
                     FieldEditorRow(spec: spec, value: fieldBinding(spec.key))
                 }
+            } header: {
+                if let title = section.title { Text(title) }
             }
         }
     }

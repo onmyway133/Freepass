@@ -38,10 +38,12 @@ struct ItemDetailView: View {
 
     @ViewBuilder
     private var fieldsCard: some View {
-        let specs = item.kind.fieldSpecs.filter { !item[$0.key].isEmpty }
-        if !specs.isEmpty {
-            DetailCard {
-                ForEach(Array(specs.enumerated()), id: \.element.id) { index, spec in
+        let sections = item.kind.fieldSections
+            .map { (title: $0.title, specs: $0.specs.filter { !item[$0.key].isEmpty }) }
+            .filter { !$0.specs.isEmpty }
+        ForEach(sections, id: \.title) { section in
+            DetailCard(title: sections.count > 1 ? section.title : nil) {
+                ForEach(Array(section.specs.enumerated()), id: \.element.id) { index, spec in
                     if index > 0 { Divider().padding(.leading, 44) }
                     FieldRow(label: spec.label, value: item[spec.key], style: spec.style)
                 }

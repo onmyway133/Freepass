@@ -153,10 +153,10 @@ nonisolated extension VaultItem {
             case .document:
                 [
                     .init(.documentType, "Type", .choice(["Passport", "National ID", "Driver's License", "Residence Permit", "Insurance Card", "Other"])),
-                    .init(.fullName, "Full Name", .text),
                     .init(.idNumber, "Number", .password),
-                    .init(.issuingCountry, "Issuing Country", .text),
                     .init(.issueDate, "Issue Date", .date),
+                    .init(.fullName, "Full Name", .text),
+                    .init(.issuingCountry, "Issuing Country", .text),
                 ]
             case .membership:
                 [
@@ -181,6 +181,49 @@ nonisolated extension VaultItem {
                     .init(.wifiSecurity, "Security", .text),
                 ]
             }
+        }
+
+        func sectionTitle(for key: Field.Key) -> String? {
+            switch self {
+            case .login:
+                key == .website ? "Website" : "Sign In"
+            case .apiCredential:
+                [.service, .website].contains(key) ? "Service" : "Credential"
+            case .card:
+                [.cvv, .pin].contains(key) ? "Security" : "Card"
+            case .license:
+                switch key {
+                case .licenseKey, .extraLicenseKeys, .licenseType: "License"
+                case .softwareVersion, .publisher, .website: "Product"
+                case .registeredTo, .email: "Registration"
+                default: "Purchase"
+                }
+            case .bankAccount:
+                [.pin, .website].contains(key) ? "Access" : "Account"
+            case .document:
+                [.documentType, .idNumber, .issueDate].contains(key) ? "Document" : "Holder"
+            case .membership:
+                [.phone, .website].contains(key) ? "Contact" : "Membership"
+            case .server:
+                [.hostname, .port].contains(key) ? "Connection" : "Sign In"
+            case .identity:
+                [.email, .phone, .address].contains(key) ? "Contact" : "Personal"
+            case .note, .wifi:
+                nil
+            }
+        }
+
+        var fieldSections: [(title: String?, specs: [Field.Spec])] {
+            var sections: [(title: String?, specs: [Field.Spec])] = []
+            for spec in fieldSpecs {
+                let title = sectionTitle(for: spec.key)
+                if let index = sections.firstIndex(where: { $0.title == title }) {
+                    sections[index].specs.append(spec)
+                } else {
+                    sections.append((title, [spec]))
+                }
+            }
+            return sections
         }
 
         var primarySecretKey: Field.Key? {

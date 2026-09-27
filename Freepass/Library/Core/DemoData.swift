@@ -74,6 +74,9 @@ enum DemoData {
         me[.fullName] = "Khoa Pham"
         me[.idNumber] = "X0000000"
         me.expiresAt = Date.now.addingTimeInterval(400 * day)
+        me.kind = .document
+        me[.documentType] = "Passport"
+        me[.issuingCountry] = "Norway"
 
         var editor = VaultItem(kind: .license, title: "Photo Editor Pro")
         editor[.licenseKey] = "PEP-4F7K-92QX-LM3T"
@@ -87,7 +90,42 @@ enum DemoData {
         editor.setFieldDate(.purchaseDate, Date.now.addingTimeInterval(-355 * day))
         editor.expiresAt = Date.now.addingTimeInterval(10 * day)
 
-        return ([editor, mail, git, ai, cloud, card, note, wifi, me], [personal, work], [workVault, familyVault])
+        editor.vaultID = workVault.id
+
+        var ide = VaultItem(kind: .license, title: "Code Editor Lifetime")
+        ide[.licenseKey] = "CE-0000-1111-2222"
+        ide[.licenseType] = "Lifetime"
+        ide[.publisher] = "Sample Soft"
+        ide[.softwareVersion] = "3"
+        ide.setFieldDate(.updatesUntil, Date.now.addingTimeInterval(120 * day))
+        ide.vaultID = workVault.id
+
+        var bank = VaultItem(kind: .bankAccount, title: "Everyday Account")
+        bank[.bankName] = "Example Bank"
+        bank[.accountHolder] = "Khoa Pham"
+        bank[.accountNumber] = "12345678901"
+        bank[.iban] = "NO00 0000 0000 000"
+
+        var gym = VaultItem(kind: .membership, title: "City Gym")
+        gym[.organization] = "City Gym"
+        gym[.memberID] = "G-55102"
+        gym.expiresAt = Date.now.addingTimeInterval(25 * day)
+        gym.vaultID = familyVault.id
+
+        var server = VaultItem(kind: .server, title: "Build Server")
+        server[.hostname] = "build.example.com"
+        server[.username] = "deploy"
+        server[.password] = "demo-server-pass"
+        server.vaultID = workVault.id
+
+        var kidsCard = VaultItem(kind: .card, title: "Family Card")
+        kidsCard[.cardholder] = "Khoa Pham"
+        kidsCard[.cardNumber] = "5555444433331111"
+        kidsCard[.cardExpiry] = "01/27"
+        kidsCard.fillExpiryFromFields()
+        kidsCard.vaultID = familyVault.id
+
+        return ([editor, ide, bank, gym, server, kidsCard, mail, git, ai, cloud, card, note, wifi, me], [personal, work], [workVault, familyVault])
     }
 }
 #endif

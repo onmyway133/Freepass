@@ -198,7 +198,7 @@ struct RailTile: View {
                 .padding(.horizontal, 5)
                 .frame(minWidth: 18, minHeight: 18)
                 .background(.red, in: .capsule)
-                .overlay(Capsule().strokeBorder(.background, lineWidth: 2))
+                .overlay(Capsule().strokeBorder(Color(nsColor: .windowBackgroundColor), lineWidth: 2))
                 .offset(x: -6, y: -4)
         }
     }

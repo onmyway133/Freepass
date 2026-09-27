@@ -40,6 +40,11 @@ enum SnapshotDriver {
             ("expiring", { vm.sidebar = .expiry(.soon); vm.selectedItemID = nil }),
             ("card", { vm.sidebar = .kind(.card); vm.selectedItemID = store.items.first { $0.kind == .card }?.id }),
             ("license", { vm.sidebar = .kind(.license); vm.selectedItemID = store.items.first { $0.kind == .license }?.id }),
+            ("document", {
+                vm.vaultID = nil
+                vm.sidebar = .kind(.document)
+                vm.selectedItemID = store.items.first { $0.kind == .document }?.id
+            }),
             ("license-editor", {
                 if let item = store.items.first(where: { $0.kind == .license }) { vm.startEdit(item) }
             }),
