@@ -8,10 +8,10 @@ so there is no account or server, and nothing leaves Apple's end-to-end encrypte
 - **Every kind of secret.** Logins, API credentials, credit cards, software licenses, bank accounts,
   secure notes, identities, documents (passports, IDs), memberships, servers, and Wi-Fi.
   Add your own fields to any item.
-- **Software licenses.** License keys (with room for more), license type, version, publisher,
+- **Software licenses.** The license key plus any extra keys, license type, version, publisher,
   registered email, order number, purchase date, price, seats, and when updates end.
 - **Vaults.** Keep Personal, Work, and Family apart. Switch vaults from the rail on the left (⌘1 to ⌘9, ⌘0 for all). Drag an item onto a vault to move it.
-  Every vault sits behind the same unlock.
+  One unlock opens all of them.
 - **Folders, tags, favorites, and search.** Search covers titles, usernames, websites, tags, and notes.
   It never searches secret values.
 - **Expiry dates and reminders.** Put an expiry date on any item; a card's MM/YY fills it in for you.
@@ -29,7 +29,7 @@ so there is no account or server, and nothing leaves Apple's end-to-end encrypte
 - **Out of screen shares.** Windows are left out of screenshots, recordings, and screen sharing by default.
 - **Password generator.** Random, passphrase, or PIN, built on the system's secure random source.
 - **Credentials for coding agents.** The bundled `freepass` tool and its MCP server let agents ask
-  for the credentials you share with them. You stay in control:
+  for the credentials you share with them:
   - Only items with **Allow agent access** turned on are visible to agents.
   - Each request shows a Touch ID prompt with who is asking, for what, and why.
   - Expired credentials are refused.
@@ -72,7 +72,8 @@ protection keychain:
 - marked `kSecAttrAccessibleWhenUnlocked`
 - under the service `com.onmyway133.Freepass.item`
 
-Folders are entries of their own (`com.onmyway133.Freepass.folder`). The app is sandboxed, has
+Folders and vaults are entries of their own (`com.onmyway133.Freepass.folder` and
+`com.onmyway133.Freepass.vault`). The app is sandboxed, has
 the hardened runtime, and has no network entitlement.
 
 ## Source code

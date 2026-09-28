@@ -37,7 +37,7 @@ extension SettingsView {
                 Section {
                     Toggle(isOn: $settings.syncsWithICloud) {
                         Text("Sync with iCloud Keychain")
-                        Text("Applies to items as they are saved. Items are end-to-end encrypted by iCloud Keychain.")
+                        Text("Takes effect for each item the next time you save it. iCloud Keychain encrypts items end to end.")
                     }
                 } header: {
                     Text("Storage")
@@ -63,7 +63,7 @@ extension SettingsView {
                     }
                     .disabled(!settings.remindsBeforeExpiry)
                 } footer: {
-                    Text("A second reminder comes on the day it expires, at 9:00. Reminders show the item name and kind, never its secrets. Set an expiry date on licenses, cards, documents, and keys to get reminded. A card's MM/YY fills it in for you.")
+                    Text("A second reminder comes at 9:00 on the day it expires. Reminders show the item name and kind, never its secrets. Only items with an expiry date get reminders. A card's MM/YY sets its expiry date for you.")
                 }
             }
             .onChange(of: settings.remindsBeforeExpiry) { store.scheduleReminders() }

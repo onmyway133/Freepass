@@ -76,7 +76,7 @@ final class ReminderService: NSObject {
                     id: "\(idPrefix)\(item.id.uuidString).before",
                     itemID: item.id,
                     title: "\(name) expires in \(leadDays) day\(leadDays == 1 ? "" : "s")",
-                    body: "\(item.kind.title) · \(expiresAt.formatted(date: .long, time: .omitted)). Renew it in time.",
+                    body: "\(item.kind.title) · expires \(expiresAt.formatted(date: .long, time: .omitted))",
                     fireDate: components(fire, calendar)
                 )))
             }

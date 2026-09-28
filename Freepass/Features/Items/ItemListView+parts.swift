@@ -36,7 +36,7 @@ extension ItemListView {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(expiredCount == 1 ? "1 item has expired" : "\(expiredCount) items have expired")
                             .font(.callout.weight(.semibold))
-                        Text("Renew them to keep agents working.")
+                        Text("Renew or update them. Agents can't use expired credentials.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
