@@ -1,7 +1,11 @@
+<p align="center"><img src="docs/images/icon.png" width="128" alt="Freepass icon"></p>
+
 # Freepass
 
 An open-source password and credential manager for macOS. Everything lives in your iCloud Keychain,
 so there is no account or server, and nothing leaves Apple's end-to-end encrypted keychain sync.
+
+![Freepass with the vault rail, item list, and expiry badges](docs/images/all-vaults.png)
 
 ## Features
 
@@ -34,6 +38,12 @@ so there is no account or server, and nothing leaves Apple's end-to-end encrypte
   - Each request shows a Touch ID prompt with who is asking, for what, and why.
   - Expired credentials are refused.
   - Every request is written to the access log in Settings > Agents.
+
+## Screenshots
+
+| Unlock with Touch ID | A software license |
+| --- | --- |
+| ![Lock screen with the vault door](docs/images/lock.png) | ![License detail grouped into sections](docs/images/license.png) |
 
 ## Requirements
 
@@ -79,6 +89,11 @@ the hardened runtime, and has no network entitlement.
 ## Source code
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to build it, report bugs, or send changes.
+
+## License
+
+Freepass is free software under the [GNU Affero General Public License v3.0](LICENSE).
+If you ship a modified version, you have to share its source under the same license.
 
 ## Author
 

@@ -26,6 +26,11 @@ Pull request rules:
 - Add a Swift Testing test for any logic you add (parsing, expiry rules, generators).
 - Never log, print, or send secret values anywhere. Freepass has no network access, and it stays that way.
 
+## License
+
+By sending a pull request, you agree that your contribution is licensed under the
+[AGPL-3.0](LICENSE), the same license as the rest of Freepass.
+
 ## Building
 
 Requirements: Xcode 27.2 or later on macOS 26 or later.

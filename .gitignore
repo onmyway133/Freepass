@@ -1,5 +1,6 @@
 # Xcode
 build/
+*.profraw
 DerivedData/
 *.xcuserstate
 xcuserdata/
@@ -10,6 +11,8 @@ xcuserdata/
 # Private: planning, agent and release files stay local
 .kaji/
 .super/
+.agent/
+.agents/
 .claude/
 .codex/
 .cursor/
