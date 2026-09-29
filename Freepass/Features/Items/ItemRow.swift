@@ -17,16 +17,24 @@ struct ItemRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            ItemIcon(item: item, size: 38)
+            ItemIcon(item: item, size: 42)
+                .shadow(color: item.kind.color.opacity(isSelected ? 0.4 : 0.18), radius: isSelected ? 6 : 3, y: 2)
             titles
             Spacer(minLength: 6)
             trailing
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(background, in: .rect(cornerRadius: 12, style: .continuous))
-        .contentShape(.rect(cornerRadius: 12, style: .continuous))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(background, in: .rect(cornerRadius: 14, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(border, lineWidth: isSelected ? 1.5 : 1)
+        }
+        .shadow(color: .black.opacity(isSelected || isHovered ? 0.08 : 0.03), radius: isHovered ? 8 : 4, y: isHovered ? 3 : 1)
+        .scaleEffect(isHovered && !isSelected ? 1.01 : 1)
+        .contentShape(.rect(cornerRadius: 14, style: .continuous))
         .onHover { isHovered = $0 }
+        .animation(.snappy(duration: 0.2), value: isSelected)
         .animation(.easeOut(duration: 0.15), value: isHovered)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityText)
@@ -98,9 +106,21 @@ struct ItemRow: View {
     }
 
     private var background: AnyShapeStyle {
-        if isSelected { return AnyShapeStyle(.tint.opacity(0.18)) }
-        if isHovered { return AnyShapeStyle(.quaternary.opacity(0.6)) }
-        return AnyShapeStyle(.clear)
+        if isSelected {
+            return AnyShapeStyle(
+                LinearGradient(
+                    colors: [item.kind.color.opacity(0.22), item.kind.color.opacity(0.08)],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+        }
+        return AnyShapeStyle(.background.secondary.opacity(isHovered ? 1 : 0.6))
+    }
+
+    private var border: AnyShapeStyle {
+        if isSelected { return AnyShapeStyle(item.kind.color.opacity(0.55)) }
+        return AnyShapeStyle(.separator.opacity(isHovered ? 0.8 : 0.4))
     }
 
     private var accessibilityText: String {

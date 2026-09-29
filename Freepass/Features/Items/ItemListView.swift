@@ -19,7 +19,7 @@ struct ItemListView: View {
         let ordered = sections.flatMap(\.items)
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 2, pinnedViews: [.sectionHeaders]) {
+                LazyVStack(alignment: .leading, spacing: 6, pinnedViews: [.sectionHeaders]) {
                     SummaryHeader(vm: vm, count: ordered.count)
                     ForEach(sections) { section in
                         Section {
@@ -35,6 +35,7 @@ struct ItemListView: View {
                 .padding(.bottom, 12)
             }
             .scrollContentBackground(.hidden)
+            .background { WindowBackdrop() }
             .onChange(of: vm.selectedItemID) { _, id in
                 guard let id else { return }
                 withAnimation(.snappy) { proxy.scrollTo(id, anchor: nil) }

@@ -25,6 +25,7 @@ struct MainView: View {
                 .navigationSplitViewColumnWidth(min: 260, ideal: 320, max: 420)
         } detail: {
             detail
+                .background { WindowBackdrop() }
         }
         .searchable(text: $vm.searchText, placement: .sidebar, prompt: "Search")
         .sheet(item: $vm.editor) { request in
