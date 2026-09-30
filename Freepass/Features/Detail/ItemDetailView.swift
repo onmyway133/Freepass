@@ -115,11 +115,7 @@ struct DetailCard<Content: View>: View {
                     .padding(.leading, 4)
             }
             VStack(spacing: 0) { content }
-                .background(.background.secondary, in: .rect(cornerRadius: 14, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(.separator.opacity(0.5), lineWidth: 0.5)
-                }
+                .glassEffect(.regular, in: .rect(cornerRadius: 16, style: .continuous))
         }
     }
 }

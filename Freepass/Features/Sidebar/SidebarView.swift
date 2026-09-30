@@ -258,13 +258,12 @@ struct SidebarHeader: View {
                         .background(.white.opacity(0.22), in: .rect(cornerRadius: 5))
                 }
                 .foregroundStyle(.white)
-                .padding(.horizontal, 14)
-                .frame(height: 36)
-                .background(Color.accentColor.gradient, in: .capsule)
-                .shadow(color: .accentColor.opacity(0.3), radius: 6, y: 3)
-                .contentShape(.capsule)
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity, minHeight: 26)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.glassProminent)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
             .help("New Item (⌘N)")
         }
         .padding(.horizontal, 14)

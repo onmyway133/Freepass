@@ -102,32 +102,31 @@ struct VaultRail: View {
         } label: {
             Image(systemSymbol: .plus)
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .frame(width: 40, height: 40)
-                .background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 12, style: .continuous))
-                .contentShape(.rect)
+                .frame(width: 28, height: 28)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
         .help("New Vault")
         .accessibilityLabel("New Vault")
     }
 
     private var bottomButtons: some View {
-        VStack(spacing: 6) {
-            railButton(.lockFill, "Lock (⌃⌘L)") { lock.lock() }
-            railButton(.gearshape, "Settings (⌘,)") { openSettings() }
+        GlassEffectContainer(spacing: 6) {
+            VStack(spacing: 6) {
+                railButton(.lockFill, "Lock (⌃⌘L)") { lock.lock() }
+                railButton(.gearshape, "Settings (⌘,)") { openSettings() }
+            }
         }
     }
 
     private func railButton(_ symbol: SFSymbol, _ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemSymbol: symbol)
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(.secondary)
-                .frame(width: 34, height: 34)
-                .contentShape(.rect)
+                .font(.system(size: 13, weight: .medium))
+                .frame(width: 22, height: 22)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
         .help(title)
         .accessibilityLabel(title)
     }
@@ -217,7 +216,7 @@ private struct RailBackground: View {
 
     var body: some View {
         Rectangle()
-            .fill(colorScheme == .dark ? Color.black.opacity(0.28) : Color.black.opacity(0.045))
+            .fill(colorScheme == .dark ? Color.black.opacity(0.18) : Color.black.opacity(0.03))
             .overlay(alignment: .trailing) {
                 Rectangle().fill(.separator).frame(width: 1)
             }
