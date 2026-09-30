@@ -110,10 +110,13 @@ extension SettingsView {
                             .foregroundStyle(server.isRunning ? .green : .secondary)
                     }
                 }
-                Section("Command Line") {
-                    CommandRow(title: "Install", command: "ln -sf '\(AgentServer.toolURL.path(percentEncoded: false))' /usr/local/bin/freepass")
-                    CommandRow(title: "Run with a key", command: "freepass run OPENAI_API_KEY -- your-command")
-                    CommandRow(title: "MCP server", command: "claude mcp add freepass -- freepass mcp")
+                Section {
+                    CommandRow(title: "Claude Code", command: "claude mcp add freepass -- '\(AgentServer.toolURL.path(percentEncoded: false))' mcp")
+                    CommandRow(title: "Other MCP clients", command: "'\(AgentServer.toolURL.path(percentEncoded: false))' mcp")
+                } header: {
+                    Text("MCP")
+                } footer: {
+                    Text("Agents call list_credentials and get_credential. Each get shows a Touch ID prompt in Freepass first.")
                 }
                 AccessLogSection()
             }
