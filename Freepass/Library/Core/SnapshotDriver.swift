@@ -55,7 +55,7 @@ enum SnapshotDriver {
                 vm.searchText = ""
                 if let item = store.items.first(where: { $0.kind == .apiCredential }) { vm.startEdit(item) }
             }),
-            ("new", { vm.editor = nil; vm.startNew(kind: .apiCredential) }),
+            ("new", { vm.editor = nil; vm.startNew(kind: .license) }),
             ("generator", { vm.editor = nil }),
         ]
 
@@ -105,8 +105,26 @@ enum SnapshotDriver {
         view.layoutSubtreeIfNeeded()
         guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
         view.cacheDisplay(in: view.bounds, to: rep)
-        try? rep.representation(using: .png, properties: [:])?.write(to: url)
+        try? flattened(rep, size: view.bounds.size).representation(using: .png, properties: [:])?.write(to: url)
         print("SNAPSHOT \(url.path)")
+    }
+
+    private static func flattened(_ rep: NSBitmapImageRep, size: CGSize) -> NSBitmapImageRep {
+        let out = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: rep.pixelsWide, pixelsHigh: rep.pixelsHigh,
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+        )!
+        out.size = size
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: out)
+        NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
+            NSColor.windowBackgroundColor.setFill()
+            NSRect(origin: .zero, size: size).fill()
+        }
+        rep.draw(in: NSRect(origin: .zero, size: size))
+        NSGraphicsContext.restoreGraphicsState()
+        return out
     }
 }
 

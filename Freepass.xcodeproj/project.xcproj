@@ -112,6 +112,7 @@
       "build-settings": {
         "ENABLE_HARDENED_RUNTIME": "YES",
         "PRODUCT_BUNDLE_IDENTIFIER": "com.onmyway133.Freepass.cli",
+        "PRODUCT_MODULE_NAME": "FreepassCLI",
         "PRODUCT_NAME": "freepass",
         "SKIP_INSTALL": "YES",
         "SWIFT_DEFAULT_ACTOR_ISOLATION": "nonisolated",
