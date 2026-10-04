@@ -24,6 +24,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .receive(on: RunLoop.main)
             .sink { _ in MainActor.assumeIsolated { AppDelegate.applyScreenCapturePolicyToWindows() } }
             .store(in: &cancellables)
+
+        NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+            .sink { _ in Task { await VaultStore.shared.reloadFromKeychain() } }
+            .store(in: &cancellables)
+        Timer.publish(every: 60, on: .main, in: .common)
+            .autoconnect()
+            .sink { _ in Task { await VaultStore.shared.reloadFromKeychain() } }
+            .store(in: &cancellables)
     }
 
     func applicationWillTerminate(_ notification: Notification) {

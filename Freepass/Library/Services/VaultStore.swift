@@ -12,11 +12,12 @@ import Observation
 final class VaultStore {
     static let shared = VaultStore()
 
-    private(set) var items: [VaultItem] = []
-    private(set) var folders: [Folder] = []
-    private(set) var vaults: [Vault] = [.personal]
+    private(set) var items: [VaultItem] = [] { didSet { mutationGeneration += 1 } }
+    private(set) var folders: [Folder] = [] { didSet { mutationGeneration += 1 } }
+    private(set) var vaults: [Vault] = [.personal] { didSet { mutationGeneration += 1 } }
     private(set) var isLoaded = false
     var errorMessage: String?
+    @ObservationIgnored private var mutationGeneration = 0
 
     private(set) var isDemo = false
     private(set) var storageMode: StorageMode = .iCloud
@@ -51,6 +52,32 @@ final class VaultStore {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    func reloadFromKeychain() async {
+        guard isLoaded, !isDemo else { return }
+        let generation = mutationGeneration
+        guard let itemData = try? await keychain.loadAll(.item),
+              let folderData = try? await keychain.loadAll(.folder),
+              let vaultData = try? await keychain.loadAll(.vault) else { return }
+        guard generation == mutationGeneration, isLoaded else { return }
+
+        let newVaults = Self.ordered(vaultData.compactMap { try? VaultCoding.decoder.decode(Vault.self, from: $0) })
+        let newItems = itemData.compactMap { try? VaultCoding.decoder.decode(VaultItem.self, from: $0) }
+        let newFolders = folderData
+            .compactMap { try? VaultCoding.decoder.decode(Folder.self, from: $0) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+
+        if newVaults != vaults { vaults = newVaults }
+        if newFolders != folders { folders = newFolders }
+        if Self.byID(newItems) != Self.byID(items) {
+            items = newItems
+            scheduleReminders()
+        }
+    }
+
+    private static func byID(_ items: [VaultItem]) -> [VaultItem.ID: VaultItem] {
+        Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     private func refreshStorageMode() async {
