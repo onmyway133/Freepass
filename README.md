@@ -19,15 +19,15 @@ no account, no server.
   Each request shows a Touch ID prompt.
 - **Demo vault.** Try it with sample data from the lock screen.
 
-| Unlock | License |
+| Unlock | Credit card |
 | --- | --- |
-| ![Lock screen](docs/images/lock.png) | ![License detail](docs/images/license.png) |
+| ![Lock screen](docs/images/lock.png) | ![Credit card detail](docs/images/card.png) |
 
 Requires macOS 26.
 
 ## Docs
 
-- [Agents and MCP](docs/agents.md)
+- [Agents and MCP](docs/mcp.md)
 - [Features in detail](docs/features.md)
 - [How data is stored](docs/storage.md)
 - [Building and contributing](CONTRIBUTING.md)
