@@ -48,13 +48,6 @@ private struct KindTile: View {
         }
         .buttonStyle(.plain)
         .background(tileFill, in: .rect(cornerRadius: 16, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(
-                    isSelected ? AnyShapeStyle(kind.color.opacity(0.9)) : AnyShapeStyle(.separator.opacity(0.6)),
-                    lineWidth: isSelected ? 2 : 1
-                )
-        }
         .shadow(color: .black.opacity(isHovered || isSelected ? 0.1 : 0.04), radius: 6, y: 2)
         .scaleEffect(isHovered && !isSelected ? 1.03 : 1)
         .onHover { isHovered = $0 }
@@ -64,7 +57,7 @@ private struct KindTile: View {
     }
 
     private var tileFill: AnyShapeStyle {
-        isSelected ? AnyShapeStyle(kind.color.opacity(0.14)) : AnyShapeStyle(.background.secondary)
+        isSelected ? AnyShapeStyle(kind.color.opacity(0.2)) : AnyShapeStyle(.background.secondary)
     }
 
     private var icon: some View {

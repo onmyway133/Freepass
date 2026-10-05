@@ -26,10 +26,6 @@ struct ItemRow: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(background, in: .rect(cornerRadius: 14, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(border, lineWidth: isSelected ? 1.5 : 1)
-        }
         .shadow(color: .black.opacity(isSelected || isHovered ? 0.08 : 0.03), radius: isHovered ? 8 : 4, y: isHovered ? 3 : 1)
         .scaleEffect(isHovered && !isSelected ? 1.01 : 1)
         .contentShape(.rect(cornerRadius: 14, style: .continuous))
@@ -116,11 +112,6 @@ struct ItemRow: View {
             )
         }
         return AnyShapeStyle(.background.secondary.opacity(isHovered ? 1 : 0.6))
-    }
-
-    private var border: AnyShapeStyle {
-        if isSelected { return AnyShapeStyle(item.kind.color.opacity(0.55)) }
-        return AnyShapeStyle(.separator.opacity(isHovered ? 0.8 : 0.4))
     }
 
     private var accessibilityText: String {
