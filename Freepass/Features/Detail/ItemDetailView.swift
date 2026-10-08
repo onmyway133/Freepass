@@ -115,7 +115,8 @@ struct DetailCard<Content: View>: View {
                     .padding(.leading, 4)
             }
             VStack(spacing: 0) { content }
-                .glassEffect(.regular, in: .rect(cornerRadius: 16, style: .continuous))
+                .background(Color(nsColor: .controlBackgroundColor), in: .rect(cornerRadius: 14, style: .continuous))
+                .shadow(color: .black.opacity(0.06), radius: 3, y: 1)
         }
     }
 }
