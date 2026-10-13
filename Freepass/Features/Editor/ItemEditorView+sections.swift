@@ -121,9 +121,7 @@ extension ItemEditorView {
                         } label: {
                             Image(systemSymbol: .minusCircle)
                         }
-                        .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .controlSize(.small)
+                        .buttonStyle(.borderless)
                         .accessibilityLabel("Remove field")
                     }
                     .labelsHidden()
@@ -133,8 +131,7 @@ extension ItemEditorView {
                 } label: {
                     Label("Add Field", systemSymbol: .plus)
                 }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.capsule)
+                .buttonStyle(.borderless)
             } header: {
                 Text("More Fields")
             }

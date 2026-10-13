@@ -96,9 +96,7 @@ struct FieldEditorRow: View {
                 } label: {
                     Image(systemSymbol: isRevealed ? .eyeSlash : .eye)
                 }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .controlSize(.small)
+                .buttonStyle(.borderless)
                 .help(isRevealed ? "Hide" : "Reveal")
                 .accessibilityLabel(isRevealed ? "Hide \(spec.label)" : "Reveal \(spec.label)")
 
@@ -108,9 +106,7 @@ struct FieldEditorRow: View {
                     } label: {
                         Image(systemSymbol: .wandAndSparkles)
                     }
-                    .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .controlSize(.small)
+                    .buttonStyle(.borderless)
                     .help("Generate")
                     .accessibilityLabel("Generate \(spec.label)")
                     .popover(isPresented: $showsGenerator, arrowEdge: .trailing) {

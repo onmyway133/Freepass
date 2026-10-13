@@ -46,9 +46,10 @@ struct TagEditor: View {
                     }
                     .font(.caption)
                 }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.capsule)
-                .controlSize(.small)
+                .buttonStyle(.borderless)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(.quaternary, in: .capsule)
                 .accessibilityLabel("Remove tag \(tag)")
             }
         }

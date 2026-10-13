@@ -32,9 +32,7 @@ struct FieldRow: View {
             Spacer(minLength: 8)
             actions
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(isHovered ? AnyShapeStyle(.quaternary.opacity(0.5)) : AnyShapeStyle(.clear))
+        .padding(.vertical, 2)
         .contentShape(.rect)
         .onHover { isHovered = $0 }
         .onTapGesture(count: 1) { copy() }
@@ -109,9 +107,9 @@ struct FieldRow: View {
             .help("Copy \(label)")
             .accessibilityLabel("Copy \(label)")
         }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
-        .controlSize(.small)
+        .buttonStyle(.borderless)
+        .foregroundStyle(.secondary)
+        .imageScale(.large)
         .opacity(isHovered || isRevealed || didCopy ? 1 : 0)
         .animation(.easeOut(duration: 0.15), value: isHovered)
     }
