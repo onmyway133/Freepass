@@ -39,7 +39,6 @@ struct VaultRail: View {
         .padding(.bottom, 12)
         .frame(width: Self.width)
         .frame(maxHeight: .infinity)
-        .background(RailBackground())
         .sheet(item: $editing) { request in
             VaultEditorView(request: request) { saved in vm.vaultID = saved.id }
         }
@@ -208,18 +207,5 @@ struct RailTile: View {
             .frame(width: 4, height: isSelected ? 28 : (isHovered ? 10 : 0))
             .offset(x: -1)
             .opacity(isSelected || isHovered ? 1 : 0)
-    }
-}
-
-private struct RailBackground: View {
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        Rectangle()
-            .fill(colorScheme == .dark ? Color.black.opacity(0.18) : Color.black.opacity(0.03))
-            .overlay(alignment: .trailing) {
-                Rectangle().fill(.separator).frame(width: 1)
-            }
-            .ignoresSafeArea()
     }
 }
