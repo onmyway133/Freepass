@@ -3,7 +3,7 @@
   "groups" : [
     {
       "layers" : [
-        { "glass" : false, "image-name" : "shield-key.png", "name" : "shield-key", "position" : { "scale" : 0.9, "translation-in-points" : [ 0, 0 ] } }
+        { "glass" : false, "image-name" : "laurel-key.png", "name" : "laurel-key", "position" : { "scale" : 0.9, "translation-in-points" : [ 0, 0 ] } }
       ],
       "shadow" : { "kind" : "layer-color", "opacity" : 0.6 },
       "translucency" : { "enabled" : false, "value" : 0 }
