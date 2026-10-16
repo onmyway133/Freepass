@@ -165,10 +165,9 @@ struct RailTile: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 40, height: 40)
-                .background(color.gradient, in: .rect(cornerRadius: isSelected ? 13 : 20, style: .continuous))
+                .background(color.gradient, in: .circle)
                 .overlay {
-                    RoundedRectangle(cornerRadius: isSelected ? 13 : 20, style: .continuous)
-                        .strokeBorder(.white.opacity(0.25), lineWidth: 1)
+                    Circle().strokeBorder(.white.opacity(0.25), lineWidth: 1)
                 }
                 .shadow(color: color.opacity(isSelected ? 0.4 : 0), radius: 6, y: 2)
                 .scaleEffect(isHovered && !isSelected ? 1.06 : 1)

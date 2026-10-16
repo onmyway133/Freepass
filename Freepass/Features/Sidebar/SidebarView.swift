@@ -231,17 +231,6 @@ struct SidebarHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Image(systemSymbol: symbol)
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 22, height: 22)
-                    .background(color.gradient, in: .rect(cornerRadius: 6, style: .continuous))
-                Text(title)
-                    .font(.headline)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-            }
             Button {
                 vm.startNew(kind: vm.defaultNewKind)
             } label: {
@@ -270,12 +259,4 @@ struct SidebarHeader: View {
         .padding(.top, 4)
         .padding(.bottom, 8)
     }
-
-    private var vault: Vault? {
-        vm.vaultID.flatMap { store.vault(id: $0) }
-    }
-
-    private var title: String { vault?.name ?? "All Vaults" }
-    private var symbol: SFSymbol { vault?.icon.symbol ?? .squareStack3dUpFill }
-    private var color: Color { vault?.tint.color ?? .gray }
 }
