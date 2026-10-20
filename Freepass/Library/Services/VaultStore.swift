@@ -104,6 +104,19 @@ final class VaultStore {
     }
     #endif
 
+    func enterDemo() async {
+        guard isLoaded, !isDemo else { return }
+        loadDemo()
+        await refreshStorageMode()
+    }
+
+    func leaveDemo() async {
+        guard isDemo else { return }
+        isDemo = false
+        isLoaded = false
+        await load()
+    }
+
     func loadDemo() {
         let sample = DemoData.make()
         items = sample.items

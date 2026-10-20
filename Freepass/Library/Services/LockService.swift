@@ -53,6 +53,7 @@ final class LockService {
         }
     }
 
+    #if DEBUG
     func unlockDemo() {
         guard phase == .locked else { return }
         errorMessage = nil
@@ -61,7 +62,6 @@ final class LockService {
         noteActivity()
     }
 
-    #if DEBUG
     static var isDemoLaunch: Bool {
         UserDefaults.standard.bool(forKey: "FreepassDemo")
     }

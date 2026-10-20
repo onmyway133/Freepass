@@ -27,7 +27,9 @@ struct VaultRail: View {
                     ForEach(store.vaults) { vault in
                         tile(for: vault)
                     }
-                    addButton
+                    if !store.isDemo { addButton }
+                    Divider().frame(width: 28)
+                    demoTile
                 }
                 .padding(.vertical, 6)
             }
@@ -93,6 +95,22 @@ struct VaultRail: View {
             }
             return true
         }
+    }
+
+    private var demoTile: some View {
+        RailTile(
+            symbol: .theatermasks,
+            color: .purple,
+            title: store.isDemo ? "Leave Demo" : "Demo Vault",
+            badge: 0,
+            isSelected: store.isDemo
+        ) {
+            vm.vaultID = nil
+            Task {
+                if store.isDemo { await store.leaveDemo() } else { await store.enterDemo() }
+            }
+        }
+        .help(store.isDemo ? "Back to your vaults" : "Look around with made-up data. Nothing is saved.")
     }
 
     private var addButton: some View {

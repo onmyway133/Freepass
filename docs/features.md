@@ -43,5 +43,6 @@ Random, passphrase, or PIN, from the system's secure random source.
 
 ## Demo vault
 
-Click **Try the Demo Vault** on the lock screen to look around with made-up data. It needs no
-Touch ID, saves nothing, and agents never see it.
+Click the theater masks at the bottom of the vault rail to swap in made-up data, and click it
+again to go back to your vaults. The demo saves nothing, schedules no reminders, and agents never
+see it.

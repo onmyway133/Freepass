@@ -80,14 +80,6 @@ struct LockView: View {
             .keyboardShortcut(.defaultAction)
             .disabled(lock.phase == .authenticating)
 
-            Button("Try the Demo Vault", systemSymbol: .theatermasks) {
-                lock.unlockDemo()
-            }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.capsule)
-            .disabled(lock.phase == .authenticating)
-            .help("Opens made-up sample data. No Touch ID, nothing is saved.")
-
             if let message = lock.errorMessage {
                 Text(message)
                     .font(.callout)

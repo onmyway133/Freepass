@@ -10,7 +10,6 @@ import SwiftUI
 
 struct StorageStatusView: View {
     @Environment(VaultStore.self) private var store
-    @Environment(LockService.self) private var lock
 
     var body: some View {
         HStack(spacing: 8) {
@@ -26,13 +25,13 @@ struct StorageStatusView: View {
             }
             Spacer(minLength: 0)
             if store.isDemo {
-                Button { lock.lock() } label: {
+                Button { Task { await store.leaveDemo() } } label: {
                     Image(systemSymbol: .xmark)
                 }
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
                 .controlSize(.small)
-                .help("Exit the demo and go back to the lock screen")
+                .help("Leave the demo and go back to your vaults")
                 .accessibilityLabel("Exit Demo")
             }
         }
