@@ -23,6 +23,24 @@ struct ItemEditorView: View {
     }
 
     var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                if isNew {
+                    KindList(selection: $draft.kind)
+                    Divider()
+                }
+                form
+            }
+            Divider()
+            actionBar
+        }
+        .frame(
+            minWidth: isNew ? 720 : 520, idealWidth: isNew ? 780 : 560,
+            minHeight: 560, idealHeight: 680
+        )
+    }
+
+    private var form: some View {
         Form {
             basicsSection
             fieldsSection
@@ -32,16 +50,30 @@ struct ItemEditorView: View {
             SecuritySection(draft: $draft)
         }
         .formStyle(.grouped)
-        .frame(minWidth: 520, idealWidth: 560, minHeight: 560, idealHeight: 680)
-        .navigationTitle(isNew ? "New \(draft.kind.title)" : "Edit \(draft.kind.title)")
-        .toolbar { toolbarContent }
+    }
+
+    private var actionBar: some View {
+        HStack(spacing: 10) {
+            Text(isNew ? "New \(draft.kind.title)" : "Edit \(draft.kind.title)")
+                .font(.headline)
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button("Cancel") { dismiss() }
+                .buttonStyle(.glass)
+                .keyboardShortcut(.cancelAction)
+            Button("Save") { save() }
+                .buttonStyle(.glassProminent)
+                .keyboardShortcut(.defaultAction)
+                .disabled(!canSave || isSaving)
+        }
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 14)
     }
 
     private var basicsSection: some View {
         Section {
-            if isNew {
-                KindPicker(selection: $draft.kind)
-            }
             HStack(spacing: 12) {
                 ItemIcon(item: draft, size: 40)
                     .animation(.snappy, value: draft.kind)
@@ -72,18 +104,6 @@ struct ItemEditorView: View {
                 .font(.body)
                 .frame(minHeight: draft.kind == .note ? 200 : 70)
                 .scrollContentBackground(.hidden)
-        }
-    }
-
-    private var toolbarContent: some ToolbarContent {
-        Group {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
-            }
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { save() }
-                    .disabled(!canSave || isSaving)
-            }
         }
     }
 
