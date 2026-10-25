@@ -41,7 +41,7 @@ struct ItemRow: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 5) {
                 Text(item.title.isEmpty ? "Untitled" : item.title)
-                    .font(.body.weight(.semibold))
+                    .font(.body)
                     .lineLimit(1)
                 if item.isFavorite {
                     Image(systemSymbol: .starFill)
