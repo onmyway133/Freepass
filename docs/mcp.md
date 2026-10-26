@@ -25,7 +25,7 @@ The server has two tools:
    Settings > Agents.
 
 Only items with **Allow agent access** turned on are visible. Expired credentials are refused,
-and the demo vault is never shared. Freepass has to be running and unlocked.
+and Sandbox mode data is never shared. Freepass has to be running and unlocked.
 
 ## Command line
 

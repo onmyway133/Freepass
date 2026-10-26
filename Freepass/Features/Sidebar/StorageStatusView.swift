@@ -31,8 +31,8 @@ struct StorageStatusView: View {
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
                 .controlSize(.small)
-                .help("Leave the demo and go back to your vaults")
-                .accessibilityLabel("Exit Demo")
+                .help("Leave Sandbox mode and go back to your vaults")
+                .accessibilityLabel("Leave Sandbox Mode")
             }
         }
         .padding(10)
@@ -66,7 +66,7 @@ struct StorageStatusView: View {
         case .iCloud: "iCloud Keychain"
         case .thisMac: "This Mac only"
         case .loginKeychain: "Not syncing"
-        case .demo: "Demo vault"
+        case .demo: "Sandbox mode"
         }
     }
 

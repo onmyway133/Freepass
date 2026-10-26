@@ -101,7 +101,7 @@ struct VaultRail: View {
         RailTile(
             symbol: .theatermasks,
             color: .purple,
-            title: store.isDemo ? "Leave Demo" : "Demo Vault",
+            title: store.isDemo ? "Leave Sandbox Mode" : "Sandbox Mode",
             badge: 0,
             isSelected: store.isDemo
         ) {

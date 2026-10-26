@@ -17,7 +17,7 @@ no account, no server.
 - **Safe clipboard.** Copied secrets skip clipboard history and clear after 30 seconds.
 - **Agents, with your OK.** Claude Code and other MCP clients can ask for the keys you share.
   Each request shows a Touch ID prompt.
-- **Demo vault.** Switch to sample data from the vault rail, and back.
+- **Sandbox mode.** Switch to sample data from the vault rail, and back.
 
 | Unlock | Credit card |
 | --- | --- |

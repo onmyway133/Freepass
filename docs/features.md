@@ -41,8 +41,8 @@ left out of screenshots, recordings, and screen sharing by default.
 
 Random, passphrase, or PIN, from the system's secure random source.
 
-## Demo vault
+## Sandbox mode
 
 Click the theater masks at the bottom of the vault rail to swap in made-up data, and click it
-again to go back to your vaults. The demo saves nothing, schedules no reminders, and agents never
+again to go back to your vaults. Sandbox mode saves nothing, schedules no reminders, and agents never
 see it.

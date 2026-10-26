@@ -61,6 +61,6 @@ xcodebuild -project Freepass.xcodeproj -scheme FreepassTests -derivedDataPath bu
   CODE_SIGNING_ALLOWED=NO test
 ```
 
-Any build can switch to the demo vault from the vault rail. Debug builds can also open it at launch:
+Any build can switch to Sandbox mode (sample data) from the vault rail. Debug builds can also open it at launch:
 `Freepass.app/Contents/MacOS/Freepass -FreepassDemo YES`. `tools/snap.sh` renders every page in
 light and dark mode from that sample vault.
