@@ -66,19 +66,25 @@ struct LockView: View {
                 Text("Freepass is locked")
                     .foregroundStyle(.secondary)
             }
-            Button {
-                Task { await lock.unlock() }
-            } label: {
-                Label(lock.phase == .authenticating ? "Waiting for Touch ID…" : "Unlock", systemSymbol: .touchid)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 5)
-                    .contentTransition(.opacity)
+            if lock.phase == .authenticating {
+                Label("Waiting for Touch ID…", systemSymbol: .touchid)
+                    .foregroundStyle(.secondary)
+                    .frame(height: 36)
+                    .transition(.opacity)
+            } else {
+                Button {
+                    Task { await lock.unlock() }
+                } label: {
+                    Label("Unlock", systemSymbol: .touchid)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 5)
+                }
+                .buttonStyle(.glassProminent)
+                .buttonBorderShape(.capsule)
+                .controlSize(.large)
+                .keyboardShortcut(.defaultAction)
+                .transition(.opacity)
             }
-            .buttonStyle(.glassProminent)
-            .buttonBorderShape(.capsule)
-            .controlSize(.large)
-            .keyboardShortcut(.defaultAction)
-            .disabled(lock.phase == .authenticating)
 
             if let message = lock.errorMessage {
                 Text(message)
