@@ -101,7 +101,7 @@ struct VaultRail: View {
         RailTile(
             symbol: .theatermasks,
             color: .purple,
-            title: store.isDemo ? "Leave Sandbox Mode" : "Sandbox Mode",
+            title: store.isDemo ? "Leave Sandbox Mode" : "Enter Sandbox Mode",
             badge: 0,
             isSelected: store.isDemo
         ) {
@@ -110,7 +110,7 @@ struct VaultRail: View {
                 if store.isDemo { await store.leaveDemo() } else { await store.enterDemo() }
             }
         }
-        .help(store.isDemo ? "Back to your vaults" : "Look around with made-up data. Nothing is saved.")
+        .help(store.isDemo ? "Leave Sandbox Mode" : "Enter Sandbox Mode")
     }
 
     private var addButton: some View {
