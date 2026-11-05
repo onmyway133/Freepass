@@ -28,6 +28,7 @@ final class MainViewModel {
         case favorites
         case expiry(VaultItem.ExpiryBucket)
         case agentAccess
+        case twoFactor
         case kind(VaultItem.Kind)
         case folder(Folder.ID)
         case tag(String)
@@ -61,6 +62,7 @@ final class MainViewModel {
         case .favorites: "Favorites"
         case .expiry(let bucket): bucket == .expired ? "Expired" : "Expiring · \(bucket.title)"
         case .agentAccess: "Agent Access"
+        case .twoFactor: "Two-Factor"
         case .kind(let kind): kind.pluralTitle
         case .folder(let id): store.folder(id: id)?.name ?? "Folder"
         case .tag(let tag): "#\(tag)"
@@ -73,6 +75,7 @@ final class MainViewModel {
         case .favorites: item.isFavorite
         case .expiry(let bucket): item.expiryBucket(now: now) == bucket
         case .agentAccess: item.allowsAgentAccess
+        case .twoFactor: item.oneTimePassword != nil
         case .kind(let kind): item.kind == kind
         case .folder(let id): item.folderID == id
         case .tag(let tag): item.tags.contains { $0.caseInsensitiveCompare(tag) == .orderedSame }

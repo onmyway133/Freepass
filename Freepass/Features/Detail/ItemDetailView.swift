@@ -55,7 +55,11 @@ struct ItemDetailView: View {
         ForEach(sections, id: \.title) { section in
             Section {
                 ForEach(section.specs) { spec in
-                    FieldRow(label: spec.label, value: item[spec.key], style: spec.style)
+                    if spec.style == .oneTimeCode, let otp = item.oneTimePassword {
+                        OneTimeCodeRow(label: spec.label, otp: otp)
+                    } else {
+                        FieldRow(label: spec.label, value: item[spec.key], style: spec.style)
+                    }
                 }
             } header: {
                 if sections.count > 1, let title = section.title {

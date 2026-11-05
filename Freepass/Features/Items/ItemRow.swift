@@ -145,6 +145,11 @@ struct RowQuickActions: View {
                         clipboard.copy(secret.value, label: label, kind: .secret)
                     }
                 }
+                if let otp = item.oneTimePassword {
+                    action(.clockBadgeCheckmark, "Copy Verification Code") {
+                        clipboard.copy(otp.code(), label: "Verification Code", kind: .secret)
+                    }
+                }
                 if let url = item.websiteURL {
                     action(.safari, "Open Website") { NSWorkspace.shared.open(url) }
                 }
