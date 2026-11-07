@@ -19,7 +19,9 @@ struct FieldEditorRow: View {
         case .multiline:
             TextField(spec.label, text: $value, axis: .vertical)
                 .lineLimit(2...5)
-        case .password, .pin, .cardNumber, .oneTimeCode, .secretMultiline:
+        case .oneTimeCode:
+            OneTimeCodeEditorRow(label: spec.label, value: $value)
+        case .password, .pin, .cardNumber, .secretMultiline:
             secretRow
         case .date:
             dateRow
