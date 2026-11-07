@@ -189,6 +189,10 @@ final class AgentServer {
     static func credential(from item: VaultItem, secret: String) -> AgentProtocol.Credential {
         var fields: [String: String] = [:]
         for spec in item.kind.fieldSpecs where spec.key != item.kind.primarySecretKey {
+            if spec.key == .oneTimeCode {
+                if let otp = item.oneTimePassword { fields[spec.key.rawValue] = otp.code() }
+                continue
+            }
             let value = item[spec.key]
             if !value.isEmpty { fields[spec.key.rawValue] = value }
         }

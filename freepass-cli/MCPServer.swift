@@ -97,7 +97,7 @@ struct MCPServer {
         ],
         [
             "name": "get_credential",
-            "description": "Get one credential (API key, token, password) from Freepass by title or environment variable name. The user must approve with Touch ID. Expired credentials are refused.",
+            "description": "Get one credential (API key, token, password) from Freepass by title or environment variable name. If the item has two-factor set up, fields.oneTimeCode holds the current 6-digit code. The user must approve with Touch ID. Expired credentials are refused.",
             "inputSchema": [
                 "type": "object",
                 "properties": [

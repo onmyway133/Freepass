@@ -12,6 +12,7 @@ let usage = """
     Usage:
       freepass list                          List credentials shared with agents (no secrets)
       freepass get <name> [--field <field>]  Print one secret (name = title or env variable)
+      freepass code <name>                   Print the current two-factor code
       freepass run <name>... -- <command>    Run a command with credentials as env variables
       freepass mcp                           Run as an MCP server over stdio
       freepass ping                          Check that Freepass is running
@@ -67,6 +68,14 @@ case "get":
     } else {
         print(credential.value)
     }
+
+case "code":
+    guard let name = rest.first else { fail("code needs a name\n\n\(usage)", code: 64) }
+    let credential = client.get([name])[0]
+    guard let code = credential.fields["oneTimeCode"] else {
+        fail("\"\(credential.title)\" has no two-factor code set up")
+    }
+    print(code)
 
 case "run":
     guard let separator = rest.firstIndex(of: "--") else { fail("run needs -- before the command\n\n\(usage)", code: 64) }
