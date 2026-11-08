@@ -13,7 +13,8 @@ MCP clients, use `/Applications/Freepass.app/Contents/Helpers/freepass mcp` as t
 The server has two tools:
 
 - `list_credentials` returns names, env variable names, and expiry dates. No secrets.
-- `get_credential` returns one secret, after you approve it with Touch ID.
+- `get_credential` returns one secret, after you approve it with Touch ID. If the item has
+  two-factor set up, `fields.oneTimeCode` holds the current code. The setup key never leaves the app.
 
 ## How a request works
 
@@ -35,5 +36,6 @@ The same binary works in a terminal:
 FP=/Applications/Freepass.app/Contents/Helpers/freepass
 $FP list                                  # names, env variables, expiry
 $FP get OPENAI_API_KEY                    # prints the secret after Touch ID
+$FP code GitHub                           # prints the current two-factor code
 $FP run OPENAI_API_KEY -- npm run eval    # runs a command with the key in its environment
 ```

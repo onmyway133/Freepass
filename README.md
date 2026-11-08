@@ -13,6 +13,8 @@ no account, no server.
   identities, documents, memberships, servers, and Wi-Fi, plus your own fields.
 - **Vaults.** Personal, Work, and Family on a rail.
 - **Expiry reminders.** See what's expired or due soon, and get a notification before it lapses.
+- **Two-factor codes.** Paste a setup key, an `otpauth://` link, or a QR code screenshot, and
+  copy the current code from the item or the list.
 - **Touch ID.** Unlock with Touch ID or your Mac password. Locks itself when idle or asleep.
 - **Safe clipboard.** Copied secrets skip clipboard history and clear after 30 seconds.
 - **Agents, with your OK.** Claude Code and other MCP clients can ask for the keys you share.

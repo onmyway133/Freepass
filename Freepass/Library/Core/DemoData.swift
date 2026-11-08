@@ -23,10 +23,12 @@ enum DemoData {
         mail.folderID = personal.id
         mail.isFavorite = true
         mail.tags = ["personal"]
+        mail[.oneTimeCode] = "otpauth://totp/Mail:khoa@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Mail"
 
         var git = VaultItem(kind: .login, title: "Code Host")
         git[.username] = "onmyway133"
         git[.password] = "Xr7!pQ2m-Lk9#vW4"
+        git[.oneTimeCode] = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
         git[.website] = "code.example.com"
         git.folderID = work.id
         git.vaultID = workVault.id

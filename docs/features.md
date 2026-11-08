@@ -25,6 +25,15 @@ lists what has expired, what's due in the next 30 days, and what comes later. Fr
 notification a week before (change it in Settings > Reminders) and on the day. Notifications show
 the item name and kind, never a secret.
 
+## Two-factor codes
+
+Add a **Verification Code** to a login and paste the setup key, an `otpauth://totp` link, or a
+screenshot of the QR code (the QR button reads it from the clipboard; you can also drop an image
+on the field). The item then shows the current code with a countdown, and the list's quick
+actions can copy it. The sidebar's **Two-Factor** row lists every item with a code. Codes follow
+RFC 6238: SHA-1, SHA-256, or SHA-512, 6 to 8 digits, any period. Counter-based (HOTP) codes
+aren't supported.
+
 ## Clipboard
 
 Copied secrets are marked `org.nspasteboard.ConcealedType` and `TransientType` (plus

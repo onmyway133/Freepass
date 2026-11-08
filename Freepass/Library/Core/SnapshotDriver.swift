@@ -55,6 +55,10 @@ enum SnapshotDriver {
                 vm.searchText = ""
                 if let item = store.items.first(where: { $0.kind == .apiCredential }) { vm.startEdit(item) }
             }),
+            ("close-editor", { vm.editor = nil }),
+            ("login-editor", {
+                if let item = store.items.first(where: { $0.oneTimePassword != nil }) { vm.startEdit(item) }
+            }),
             ("new", { vm.editor = nil; vm.startNew(kind: .license) }),
             ("generator", { vm.editor = nil }),
         ]
