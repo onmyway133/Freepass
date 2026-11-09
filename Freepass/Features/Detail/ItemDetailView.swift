@@ -113,6 +113,12 @@ struct ItemDetailView: View {
             }
             .keyboardShortcut("e", modifiers: .command)
             .help("Edit (⌘E)")
+            Button {
+                vm.sharing = item
+            } label: {
+                Label("Send Encrypted Copy", systemSymbol: .squareAndArrowUp)
+            }
+            .help("Send an encrypted copy through AirDrop, Messages, or Mail")
             Button(role: .destructive) {
                 vm.requestDelete(item)
             } label: {

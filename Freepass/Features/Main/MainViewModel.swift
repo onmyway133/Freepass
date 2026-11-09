@@ -22,6 +22,7 @@ final class MainViewModel {
     var selectedItemID: VaultItem.ID?
     var editor: EditorRequest?
     var pendingDelete: VaultItem?
+    var sharing: VaultItem?
 
     enum SidebarSelection: Hashable {
         case all

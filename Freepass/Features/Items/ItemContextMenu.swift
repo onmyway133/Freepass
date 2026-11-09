@@ -53,6 +53,9 @@ struct ItemContextMenu: View {
                 Label("Move to Vault", systemSymbol: .archivebox)
             }
         }
+        Button("Send Encrypted Copy…", systemSymbol: .squareAndArrowUp) {
+            vm.sharing = item
+        }
         Button("Duplicate", systemSymbol: .plusSquareOnSquare) {
             var copy = item
             copy.id = UUID()
