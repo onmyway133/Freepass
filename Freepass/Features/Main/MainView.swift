@@ -12,6 +12,7 @@ struct MainView: View {
     @Environment(VaultStore.self) private var store
     @State private var vm = MainViewModel()
     @Environment(ReminderService.self) private var reminders
+    @State private var inbox = SharedItemInbox.shared
 
     var body: some View {
         NavigationSplitView {
@@ -31,6 +32,16 @@ struct MainView: View {
         .sheet(item: $vm.editor) { request in
             ItemEditorView(item: request.item, isNew: request.isNew) { saved in
                 vm.selectedItemID = saved.id
+            }
+        }
+        .sheet(item: $vm.sharing) { item in
+            ShareItemSheet(item: item)
+        }
+        .sheet(item: $inbox.pending) { file in
+            OpenSharedItemSheet(file: file) { item in
+                var item = item
+                item.vaultID = vm.vaultID == Vault.defaultID ? nil : vm.vaultID
+                vm.editor = .init(item: item, isNew: true)
             }
         }
         .overlay(alignment: .bottom) { CopyToast() }

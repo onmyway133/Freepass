@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AgentServer.shared.start()
         _ = ReminderService.shared
         applyScreenCapturePolicy()
+        Task.detached { SharedItemInbox.cleanUpTemporaryFiles() }
 
         NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)
             .sink { _ in MainActor.assumeIsolated { AppDelegate.applyScreenCapturePolicyToWindows() } }
@@ -32,6 +33,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .autoconnect()
             .sink { _ in Task { await VaultStore.shared.reloadFromKeychain() } }
             .store(in: &cancellables)
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls where url.pathExtension == ItemSharing.fileExtension {
+            SharedItemInbox.shared.receive(url)
+        }
+        NSApp.activate()
     }
 
     func applicationWillTerminate(_ notification: Notification) {

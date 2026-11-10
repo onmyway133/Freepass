@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct AppCommands: Commands {
     @FocusedValue(\.mainViewModel) private var vm
@@ -36,11 +37,22 @@ struct AppCommands: Commands {
             }
         }
         CommandGroup(after: .newItem) {
+            Button("Open Shared Item…") { openSharedItem() }
+                .keyboardShortcut("o", modifiers: .command)
+                .disabled(vm == nil)
             Divider()
             Button("Lock Vault") {
                 LockService.shared.lock()
             }
             .keyboardShortcut("l", modifiers: [.command, .control])
         }
+    }
+
+    private func openSharedItem() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.freepassItem]
+        panel.message = "Choose a .freepass file someone sent you"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        SharedItemInbox.shared.receive(url)
     }
 }
