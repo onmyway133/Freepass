@@ -15,6 +15,8 @@ no account, no server.
 - **Expiry reminders.** See what's expired or due soon, and get a notification before it lapses.
 - **Two-factor codes.** Paste a setup key, an `otpauth://` link, or a QR code screenshot, and
   copy the current code from the item or the list.
+- **Send one item.** Share a single item as a passphrase-encrypted file through AirDrop,
+  Messages, or Mail. The other person opens it in Freepass.
 - **Touch ID.** Unlock with Touch ID or your Mac password. Locks itself when idle or asleep.
 - **Safe clipboard.** Copied secrets skip clipboard history and clear after 30 seconds.
 - **Agents, with your OK.** Claude Code and other MCP clients can ask for the keys you share.

@@ -56,6 +56,17 @@ enum SnapshotDriver {
                 if let item = store.items.first(where: { $0.kind == .apiCredential }) { vm.startEdit(item) }
             }),
             ("close-editor", { vm.editor = nil }),
+            ("share", {
+                if let item = store.items.first(where: { $0.oneTimePassword != nil }) { vm.sharing = item }
+            }),
+            ("open-shared", {
+                vm.sharing = nil
+                if let item = store.items.first,
+                   let data = try? ItemSharing.seal(item, passphrase: "snapshot-passphrase", iterations: 1_000) {
+                    SharedItemInbox.shared.pending = .init(name: ItemSharing.fileName(for: item), data: data)
+                }
+            }),
+            ("close-shared", { SharedItemInbox.shared.pending = nil }),
             ("login-editor", {
                 if let item = store.items.first(where: { $0.oneTimePassword != nil }) { vm.startEdit(item) }
             }),

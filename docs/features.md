@@ -34,6 +34,23 @@ actions can copy it. The sidebar's **Two-Factor** row lists every item with a co
 RFC 6238: SHA-1, SHA-256, or SHA-512, 6 to 8 digits, any period. Counter-based (HOTP) codes
 aren't supported.
 
+## Sending an item
+
+Freepass can't share a live item the way the Passwords app shares groups, because Apple has no
+public API for that. Instead, **Send Encrypted Copy** (in the detail toolbar and the item's context
+menu) seals one item into a `.freepass` file with a passphrase. Freepass suggests a five-word
+passphrase; tell it to the other person in person or by phone, not in the same message as the
+file. Then share the file through AirDrop, Messages, Mail, or anything else in the share menu.
+
+The other person double-clicks the file, or uses File > Open Shared Item (⌘O), enters the
+passphrase, and checks the item in the editor before saving it. It arrives as a new item in their
+current vault. Folders, favorites, and agent access stay behind.
+
+The file is AES-256-GCM, with the key derived from the passphrase by PBKDF2-SHA256 (600,000
+rounds, random salt). A wrong passphrase or a changed file won't open. The copy you sent doesn't
+change when you edit the original, and there's no way to take it back, so change the password if
+it went to the wrong person.
+
 ## Clipboard
 
 Copied secrets are marked `org.nspasteboard.ConcealedType` and `TransientType` (plus
