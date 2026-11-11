@@ -105,7 +105,7 @@ struct ItemRow: View {
         if isSelected {
             return AnyShapeStyle(
                 LinearGradient(
-                    colors: [item.kind.color.opacity(0.22), item.kind.color.opacity(0.08)],
+                    colors: [Color.accentColor.opacity(0.24), Color.accentColor.opacity(0.1)],
                     startPoint: .leading,
                     endPoint: .trailing
                 )
