@@ -74,14 +74,7 @@ struct ItemEditorView: View {
 
     private var basicsSection: some View {
         Section {
-            HStack(spacing: 12) {
-                ItemIcon(item: draft, size: 40)
-                    .animation(.snappy, value: draft.kind)
-                TextField("Title", text: $draft.title, prompt: Text(titlePrompt))
-                    .textFieldStyle(.plain)
-                    .font(.title3.weight(.semibold))
-                    .labelsHidden()
-            }
+            TextField("Title", text: $draft.title, prompt: Text(titlePrompt))
         }
     }
 

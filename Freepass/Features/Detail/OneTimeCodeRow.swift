@@ -19,36 +19,26 @@ struct OneTimeCodeRow: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let code = otp.code(at: context.date)
             let remaining = otp.secondsRemaining(at: context.date)
-            HStack(spacing: 12) {
-                Image(systemSymbol: .clockBadgeCheckmark)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 20)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(label)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+            LabeledContent(label) {
+                HStack(spacing: 8) {
                     Text(OneTimePassword.formatted(code))
-                        .font(.title2.monospacedDigit().weight(.medium))
+                        .font(.body.monospacedDigit().weight(.medium))
                         .foregroundStyle(remaining <= 5 ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
                         .contentTransition(.numericText())
                         .animation(.snappy, value: code)
                         .textSelection(.enabled)
+                    CountdownRing(remaining: remaining, period: otp.period, size: 20)
+                    Button { copy(code) } label: {
+                        Image(systemSymbol: didCopy ? .checkmark : .documentOnDocument)
+                            .contentTransition(.symbolEffect(.replace))
+                    }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(.secondary)
+                    .opacity(isHovered || didCopy ? 1 : 0)
+                    .help("Copy \(label)")
+                    .accessibilityLabel("Copy \(label)")
                 }
-                Spacer(minLength: 8)
-                CountdownRing(remaining: remaining, period: otp.period)
-                Button { copy(code) } label: {
-                    Image(systemSymbol: didCopy ? .checkmark : .documentOnDocument)
-                        .contentTransition(.symbolEffect(.replace))
-                }
-                .buttonStyle(.borderless)
-                .foregroundStyle(.secondary)
-                .imageScale(.large)
-                .opacity(isHovered || didCopy ? 1 : 0)
-                .help("Copy \(label)")
-                .accessibilityLabel("Copy \(label)")
             }
-            .padding(.vertical, 2)
             .contentShape(.rect)
             .onTapGesture { copy(code) }
             .accessibilityElement(children: .combine)

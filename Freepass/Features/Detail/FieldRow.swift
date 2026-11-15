@@ -18,21 +18,12 @@ struct FieldRow: View {
     @State private var didCopy = false
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemSymbol: symbol)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .frame(width: 20)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(label)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        LabeledContent(label) {
+            HStack(spacing: 8) {
                 valueText
+                actions
             }
-            Spacer(minLength: 8)
-            actions
         }
-        .padding(.vertical, 2)
         .contentShape(.rect)
         .onHover { isHovered = $0 }
         .onTapGesture(count: 1) { copy() }
@@ -43,9 +34,7 @@ struct FieldRow: View {
     private var valueText: some View {
         if style.isSecret, !isRevealed {
             Text(String(repeating: "•", count: min(max(value.count, 8), 18)))
-                .font(.body.weight(.bold))
-                .kerning(1)
-                .foregroundStyle(.primary.opacity(0.7))
+                .foregroundStyle(.secondary)
                 .accessibilityLabel("\(label) hidden")
         } else if style == .url, let url = URL(string: value.contains("://") ? value : "https://\(value)") {
             Link(value, destination: url)
@@ -54,25 +43,9 @@ struct FieldRow: View {
             Text(displayValue)
                 .font(style.isSecret ? .body.monospaced() : .body)
                 .textSelection(.enabled)
+                .multilineTextAlignment(.trailing)
                 .lineLimit(style == .multiline || style == .secretMultiline ? nil : 1)
                 .truncationMode(.middle)
-        }
-    }
-
-    private var symbol: SFSymbol {
-        switch style {
-        case .text: label.localizedCaseInsensitiveContains("user") ? .person : .textformat
-        case .multiline: .mappin
-        case .url: .globe
-        case .email: .envelope
-        case .password: .key
-        case .pin: .number
-        case .cardNumber: .creditcard
-        case .oneTimeCode: .clockBadgeCheckmark
-        case .envVariable: .dollarsign
-        case .secretMultiline: .keyHorizontal
-        case .date: .calendar
-        case .choice: .tag
         }
     }
 
@@ -109,7 +82,6 @@ struct FieldRow: View {
         }
         .buttonStyle(.borderless)
         .foregroundStyle(.secondary)
-        .imageScale(.large)
         .opacity(isHovered || isRevealed || didCopy ? 1 : 0)
         .animation(.easeOut(duration: 0.15), value: isHovered)
     }

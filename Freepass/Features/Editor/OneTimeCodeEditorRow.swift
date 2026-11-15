@@ -52,7 +52,6 @@ struct OneTimeCodeEditorRow: View {
             }
             status
         }
-        .padding(4)
         .background(
             isDropTargeted ? AnyShapeStyle(Color.accentColor.opacity(0.12)) : AnyShapeStyle(.clear),
             in: .rect(cornerRadius: 8)
