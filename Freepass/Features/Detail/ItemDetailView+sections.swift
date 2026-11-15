@@ -24,7 +24,7 @@ extension ItemDetailView {
                         .textSelection(.enabled)
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
-                    HStack(spacing: 8) {
+                    FlowLayout(spacing: 8, lineSpacing: 4) {
                         Label(item.kind.title, systemSymbol: item.kind.symbol)
                         if let vault {
                             Label(vault.name, systemSymbol: vault.icon.symbol)
@@ -72,7 +72,7 @@ extension ItemDetailView {
         let item: VaultItem
 
         var body: some View {
-            HStack(spacing: 12) {
+            FlowLayout(spacing: 12, lineSpacing: 12, fillsRows: true) {
                 if let expiresAt = item.expiresAt {
                     card(
                         symbol: expirySymbol, color: expiryColor,
@@ -100,7 +100,7 @@ extension ItemDetailView {
                 Spacer(minLength: 0)
             }
             .padding(12)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(color.opacity(0.1), in: .rect(cornerRadius: 14, style: .continuous))
             .accessibilityElement(children: .combine)
         }
@@ -155,7 +155,7 @@ struct TagChips: View {
     let tags: [String]
 
     var body: some View {
-        HStack(spacing: 4) {
+        FlowLayout(spacing: 4, lineSpacing: 4) {
             ForEach(tags, id: \.self) { tag in
                 Chip(text: tag, symbol: .tagFill, color: Chip.color(forTag: tag))
             }
