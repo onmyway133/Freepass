@@ -60,12 +60,8 @@ struct LockView: View {
 
     private var controls: some View {
         VStack(spacing: 14) {
-            VStack(spacing: 4) {
-                Text(Self.greeting())
-                    .font(.largeTitle.bold())
-                Text("Freepass is locked")
-                    .foregroundStyle(.secondary)
-            }
+            Text("Freepass is locked")
+                .font(.largeTitle.bold())
             if lock.phase == .authenticating {
                 Label("Waiting for Touch ID…", systemSymbol: .touchid)
                     .foregroundStyle(.secondary)
@@ -177,14 +173,6 @@ struct LockView: View {
         doorOpacity = 1
         backdropOpacity = 1
         showsVaults = false
-    }
-
-    private static func greeting(now: Date = .now) -> String {
-        switch Calendar.current.component(.hour, from: now) {
-        case 5..<12: "Good morning"
-        case 12..<18: "Good afternoon"
-        default: "Good evening"
-        }
     }
 }
 
