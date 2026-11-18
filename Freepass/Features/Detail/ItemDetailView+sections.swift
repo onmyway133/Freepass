@@ -16,14 +16,14 @@ extension ItemDetailView {
         @Environment(ClipboardService.self) private var clipboard
 
         var body: some View {
-            HStack(alignment: .center, spacing: 16) {
+            HStack(alignment: .top, spacing: 16) {
                 ItemIcon(item: item, size: 64)
-                VStack(alignment: .leading, spacing: 5) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text(item.title.isEmpty ? "Untitled" : item.title)
                         .font(.title.bold())
                         .textSelection(.enabled)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
+                        .lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
                     FlowLayout(spacing: 8, lineSpacing: 4) {
                         Label(item.kind.title, systemSymbol: item.kind.symbol)
                         if let vault {
@@ -40,10 +40,10 @@ extension ItemDetailView {
                     if !item.tags.isEmpty {
                         TagChips(tags: item.tags)
                     }
+                    primaryAction
+                        .padding(.top, 4)
                 }
-                .layoutPriority(1)
-                Spacer(minLength: 12)
-                primaryAction
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.bottom, 4)
         }
@@ -60,7 +60,6 @@ extension ItemDetailView {
                 .accessibilityLabel("Copy \(label)")
                 .buttonStyle(.glassProminent)
                 .buttonBorderShape(.capsule)
-                .controlSize(.large)
                 .fixedSize()
                 .keyboardShortcut("c", modifiers: [.command, .shift])
                 .help("Copy \(label) (⇧⌘C)")

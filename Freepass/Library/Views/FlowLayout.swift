@@ -26,8 +26,7 @@ struct FlowLayout: Layout {
             let extra = fillsRows ? (bounds.width - line.width) / CGFloat(line.indices.count) : 0
             var x = bounds.minX
             for index in line.indices {
-                let size = subviews[index].sizeThatFits(.unspecified)
-                let width = size.width + extra
+                let width = Self.size(of: subviews[index], within: bounds.width).width + extra
                 subviews[index].place(
                     at: CGPoint(x: x, y: y),
                     proposal: ProposedViewSize(width: width, height: line.height)
@@ -44,12 +43,17 @@ struct FlowLayout: Layout {
         var height: CGFloat = 0
     }
 
+    private static func size(of subview: LayoutSubview, within width: CGFloat) -> CGSize {
+        let natural = subview.sizeThatFits(.unspecified)
+        guard natural.width > width else { return natural }
+        return subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
+    }
+
     private func lines(for subviews: Subviews, width: CGFloat) -> [Line] {
         var lines: [Line] = []
         var current = Line()
         for index in subviews.indices {
-            var size = subviews[index].sizeThatFits(.unspecified)
-            size.width = min(size.width, width)
+            let size = Self.size(of: subviews[index], within: width)
             let needed = current.indices.isEmpty ? size.width : current.width + spacing + size.width
             if needed > width, !current.indices.isEmpty {
                 lines.append(current)
