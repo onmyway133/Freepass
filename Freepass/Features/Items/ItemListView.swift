@@ -97,19 +97,30 @@ struct ItemListView: View {
             }
             ToolbarItem(placement: .primaryAction) {
                 Menu {
-                    ForEach(VaultItem.Kind.allCases) { kind in
-                        Button {
-                            vm.startNew(kind: kind)
-                        } label: {
-                            Label(kind.title, systemSymbol: kind.symbol)
+                    Menu {
+                        ForEach(VaultItem.Kind.allCases) { kind in
+                            Button {
+                                vm.startNew(kind: kind)
+                            } label: {
+                                Label(kind.title, systemSymbol: kind.symbol)
+                            }
                         }
+                    } label: {
+                        Label("New Item", systemSymbol: .plusSquare)
                     }
+                    Button("New Folder…", systemSymbol: .folderBadgePlus) {
+                        vm.showsNewFolder = true
+                    }
+                    Button("New Tag…", systemSymbol: .tag) {
+                        vm.showsNewTag = true
+                    }
+                    .disabled(vm.selectedItemID == nil)
                 } label: {
-                    Label("New Item", systemSymbol: .plus)
+                    Label("New", systemSymbol: .plus)
                 } primaryAction: {
                     vm.startNew(kind: vm.defaultNewKind)
                 }
-                .help("New Item (⌘N)")
+                .help("New Item (⌘N). More in the menu.")
             }
         }
     }

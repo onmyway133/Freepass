@@ -13,7 +13,6 @@ struct SidebarView: View {
     @Environment(VaultStore.self) private var store
     @State private var folderToRename: Folder?
     @State private var folderName = ""
-    @State private var showsNewFolder = false
 
     var body: some View {
         List(selection: $vm.sidebar) {
@@ -24,13 +23,7 @@ struct SidebarView: View {
             tagsSection
         }
         .listStyle(.sidebar)
-        .safeAreaInset(edge: .top, spacing: 0) { SidebarHeader(vm: vm) }
         .safeAreaInset(edge: .bottom, spacing: 0) { StorageStatusView() }
-        .alert("New Folder", isPresented: $showsNewFolder) {
-            TextField("Name", text: $folderName)
-            Button("Create") { createFolder() }
-            Button("Cancel", role: .cancel) {}
-        }
         .alert("Rename Folder", isPresented: renameBinding) {
             TextField("Name", text: $folderName)
             Button("Rename") { renameFolder() }
@@ -98,21 +91,7 @@ struct SidebarView: View {
                     }
             }
         } header: {
-            HStack {
-                Text("Folders")
-                Spacer()
-                Button {
-                    folderName = ""
-                    showsNewFolder = true
-                } label: {
-                    Image(systemSymbol: .plus)
-                }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .controlSize(.mini)
-                .help("New Folder")
-                .accessibilityLabel("New Folder")
-            }
+            Text("Folders")
         }
     }
 
@@ -169,16 +148,6 @@ struct SidebarView: View {
         Binding(get: { folderToRename != nil }, set: { if !$0 { folderToRename = nil } })
     }
 
-    private func createFolder() {
-        let name = folderName.trimmingCharacters(in: .whitespaces)
-        guard !name.isEmpty else { return }
-        var folder = Folder(name: name)
-        if let vaultID = vm.vaultID, vaultID != Vault.defaultID { folder.vaultID = vaultID }
-        Task {
-            if await store.saveFolder(folder) { vm.sidebar = .folder(folder.id) }
-        }
-    }
-
     private func renameFolder() {
         let name = folderName.trimmingCharacters(in: .whitespaces)
         guard var folder = folderToRename, !name.isEmpty else { return }
@@ -226,41 +195,5 @@ struct CountPill: View {
             .padding(.horizontal, 7)
             .frame(minWidth: 22, minHeight: 18)
             .background(highlight.map(AnyShapeStyle.init) ?? AnyShapeStyle(.quaternary.opacity(0.7)), in: .capsule)
-    }
-}
-
-struct SidebarHeader: View {
-    @Bindable var vm: MainViewModel
-    @Environment(VaultStore.self) private var store
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Button {
-                vm.startNew(kind: vm.defaultNewKind)
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemSymbol: .plus)
-                        .fontWeight(.bold)
-                    Text("New Item")
-                        .fontWeight(.semibold)
-                    Spacer(minLength: 4)
-                    Text("⌘N")
-                        .font(.caption.weight(.semibold))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(.white.opacity(0.22), in: .rect(cornerRadius: 5))
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 6)
-                .frame(maxWidth: .infinity, minHeight: 26)
-            }
-            .buttonStyle(.glassProminent)
-            .buttonBorderShape(.capsule)
-            .controlSize(.large)
-            .help("New Item (⌘N)")
-        }
-        .padding(.horizontal, 14)
-        .padding(.top, 4)
-        .padding(.bottom, 8)
     }
 }

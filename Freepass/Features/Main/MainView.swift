@@ -13,6 +13,7 @@ struct MainView: View {
     @State private var vm = MainViewModel()
     @Environment(ReminderService.self) private var reminders
     @State private var inbox = SharedItemInbox.shared
+    @State private var newName = ""
 
     var body: some View {
         NavigationSplitView {
@@ -28,7 +29,7 @@ struct MainView: View {
             detail
                 .background { WindowBackdrop() }
         }
-        .searchable(text: $vm.searchText, placement: .sidebar, prompt: "Search")
+        .searchable(text: $vm.searchText, placement: .toolbar, prompt: "Search")
         .sheet(item: $vm.editor) { request in
             ItemEditorView(item: request.item, isNew: request.isNew) { saved in
                 vm.selectedItemID = saved.id
@@ -45,6 +46,21 @@ struct MainView: View {
             }
         }
         .overlay(alignment: .bottom) { CopyToast() }
+        .alert("New Folder", isPresented: $vm.showsNewFolder) {
+            TextField("Name", text: $newName)
+            Button("Create") { createFolder() }
+            Button("Cancel", role: .cancel) {}
+        }
+        .alert("New Tag", isPresented: $vm.showsNewTag) {
+            TextField("Name", text: $newName)
+            Button("Add") { addTag() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Adds the tag to “\(selectedItem?.title ?? "")”.")
+        }
+        .onChange(of: vm.showsNewFolder || vm.showsNewTag) { _, shows in
+            if shows { newName = "" }
+        }
 
         .confirmationDialog(
             "Delete “\(vm.pendingDelete?.title ?? "")”?",
@@ -75,6 +91,27 @@ struct MainView: View {
         vm.vaultID = item.resolvedVaultID
         vm.sidebar = .all
         vm.selectedItemID = id
+    }
+
+    private var selectedItem: VaultItem? {
+        vm.selectedItemID.flatMap { store.item(id: $0) }
+    }
+
+    private func createFolder() {
+        let name = newName.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return }
+        var folder = Folder(name: name)
+        if let vaultID = vm.vaultID, vaultID != Vault.defaultID { folder.vaultID = vaultID }
+        Task {
+            if await store.saveFolder(folder) { vm.sidebar = .folder(folder.id) }
+        }
+    }
+
+    private func addTag() {
+        let name = newName.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty, var item = selectedItem else { return }
+        item.tags.append(name)
+        Task { await store.save(item) }
     }
 
     private var deleteBinding: Binding<Bool> {
