@@ -37,6 +37,12 @@ enum SnapshotDriver {
                 vm.sidebar = .kind(.apiCredential)
                 vm.selectedItemID = store.items.first { $0.kind == .apiCredential }?.id
             }),
+            ("api-narrow", {
+                NSApp.windows.max(by: { $0.frame.width < $1.frame.width })?.setContentSize(CGSize(width: 820, height: 640))
+            }),
+            ("api-wide", {
+                NSApp.windows.max(by: { $0.frame.width < $1.frame.width })?.setContentSize(CGSize(width: 1000, height: 640))
+            }),
             ("expiring", { vm.sidebar = .expiry(.soon); vm.selectedItemID = nil }),
             ("card", { vm.sidebar = .kind(.card); vm.selectedItemID = store.items.first { $0.kind == .card }?.id }),
             ("license", { vm.sidebar = .kind(.license); vm.selectedItemID = store.items.first { $0.kind == .license }?.id }),
