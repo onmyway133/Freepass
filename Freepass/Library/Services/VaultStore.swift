@@ -14,6 +14,7 @@ final class VaultStore {
 
     private(set) var items: [VaultItem] = [] { didSet { mutationGeneration += 1 } }
     private(set) var folders: [Folder] = [] { didSet { mutationGeneration += 1 } }
+    private(set) var savedTags: [Tag] = [] { didSet { mutationGeneration += 1 } }
     private(set) var vaults: [Vault] = [.personal] { didSet { mutationGeneration += 1 } }
     private(set) var isLoaded = false
     var errorMessage: String?
@@ -41,6 +42,8 @@ final class VaultStore {
             let itemData = try await keychain.loadAll(.item)
             let folderData = try await keychain.loadAll(.folder)
             let vaultData = try await keychain.loadAll(.vault)
+            let tagData = try await keychain.loadAll(.tag)
+            savedTags = tagData.compactMap { try? VaultCoding.decoder.decode(Tag.self, from: $0) }
             vaults = Self.ordered(vaultData.compactMap { try? VaultCoding.decoder.decode(Vault.self, from: $0) })
             items = itemData.compactMap { try? VaultCoding.decoder.decode(VaultItem.self, from: $0) }
             folders = folderData
@@ -59,7 +62,8 @@ final class VaultStore {
         let generation = mutationGeneration
         guard let itemData = try? await keychain.loadAll(.item),
               let folderData = try? await keychain.loadAll(.folder),
-              let vaultData = try? await keychain.loadAll(.vault) else { return }
+              let vaultData = try? await keychain.loadAll(.vault),
+              let tagData = try? await keychain.loadAll(.tag) else { return }
         guard generation == mutationGeneration, isLoaded else { return }
 
         let newVaults = Self.ordered(vaultData.compactMap { try? VaultCoding.decoder.decode(Vault.self, from: $0) })
@@ -68,6 +72,8 @@ final class VaultStore {
             .compactMap { try? VaultCoding.decoder.decode(Folder.self, from: $0) }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
 
+        let newTags = tagData.compactMap { try? VaultCoding.decoder.decode(Tag.self, from: $0) }
+        if Set(newTags) != Set(savedTags) { savedTags = newTags }
         if newVaults != vaults { vaults = newVaults }
         if newFolders != folders { folders = newFolders }
         if Self.byID(newItems) != Self.byID(items) {
@@ -89,6 +95,7 @@ final class VaultStore {
     func clear() {
         items = []
         folders = []
+        savedTags = []
         vaults = [.personal]
         isLoaded = false
         isDemo = false
@@ -121,6 +128,7 @@ final class VaultStore {
         let sample = DemoData.make()
         items = sample.items
         folders = sample.folders
+        savedTags = []
         vaults = Self.ordered(sample.vaults)
         isDemo = true
         isLoaded = true
@@ -174,6 +182,19 @@ final class VaultStore {
         Self.tagCounts(of: items)
     }
 
+    func tagCounts(in items: [VaultItem]) -> [(tag: String, count: Int)] {
+        var result = Self.tagCounts(of: items)
+        let used = Set(result.map { $0.tag.lowercased() })
+        for tag in savedTags where !used.contains(tag.name.lowercased()) {
+            result.append((tag.name, 0))
+        }
+        return result.sorted { $0.tag.localizedStandardCompare($1.tag) == .orderedAscending }
+    }
+
+    var allTagNames: [String] {
+        tagCounts(in: items).map(\.tag)
+    }
+
     static func tagCounts(of items: [VaultItem]) -> [(tag: String, count: Int)] {
         var counts: [String: Int] = [:]
         for tag in items.flatMap(\.tags) {
@@ -194,6 +215,40 @@ final class VaultStore {
     func scheduleReminders() {
         guard !isDemo, isLoaded else { return }
         ReminderService.shared.reschedule(items)
+    }
+
+    @discardableResult
+    func createTag(_ name: String) async -> String? {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return nil }
+        if let existing = allTagNames.first(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) {
+            return existing
+        }
+        let tag = Tag(name: name)
+        do {
+            let data = try VaultCoding.encoder.encode(tag)
+            if !isDemo { try await keychain.save(data, id: tag.id, record: .tag) }
+            savedTags.append(tag)
+            return name
+        } catch {
+            errorMessage = error.localizedDescription
+            return nil
+        }
+    }
+
+    func deleteTag(_ name: String) async {
+        for var item in items where item.tags.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) {
+            item.tags.removeAll { $0.caseInsensitiveCompare(name) == .orderedSame }
+            await save(item)
+        }
+        for tag in savedTags where tag.name.caseInsensitiveCompare(name) == .orderedSame {
+            do {
+                if !isDemo { try await keychain.delete(id: tag.id, record: .tag) }
+                savedTags.removeAll { $0.id == tag.id }
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
     }
 
     @discardableResult

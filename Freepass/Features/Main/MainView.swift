@@ -53,10 +53,8 @@ struct MainView: View {
         }
         .alert("New Tag", isPresented: $vm.showsNewTag) {
             TextField("Name", text: $newName)
-            Button("Add") { addTag() }
+            Button("Create") { createTag() }
             Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Adds the tag to “\(selectedItem?.title ?? "")”.")
         }
         .onChange(of: vm.showsNewFolder || vm.showsNewTag) { _, shows in
             if shows { newName = "" }
@@ -93,10 +91,6 @@ struct MainView: View {
         vm.selectedItemID = id
     }
 
-    private var selectedItem: VaultItem? {
-        vm.selectedItemID.flatMap { store.item(id: $0) }
-    }
-
     private func createFolder() {
         let name = newName.trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty else { return }
@@ -107,11 +101,11 @@ struct MainView: View {
         }
     }
 
-    private func addTag() {
-        let name = newName.trimmingCharacters(in: .whitespaces)
-        guard !name.isEmpty, var item = selectedItem else { return }
-        item.tags.append(name)
-        Task { await store.save(item) }
+    private func createTag() {
+        let name = newName
+        Task {
+            if let tag = await store.createTag(name) { vm.sidebar = .tag(tag) }
+        }
     }
 
     private var deleteBinding: Binding<Bool> {

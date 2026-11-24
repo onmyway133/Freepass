@@ -13,12 +13,14 @@ actor KeychainService {
         case item = "com.onmyway133.Freepass.item"
         case folder = "com.onmyway133.Freepass.folder"
         case vault = "com.onmyway133.Freepass.vault"
+        case tag = "com.onmyway133.Freepass.tag"
 
         var label: String {
             switch self {
             case .item: "Freepass item"
             case .folder: "Freepass folder"
             case .vault: "Freepass vault"
+            case .tag: "Freepass tag"
             }
         }
     }

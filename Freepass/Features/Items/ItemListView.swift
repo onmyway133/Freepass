@@ -114,7 +114,6 @@ struct ItemListView: View {
                     Button("New Tag…", systemSymbol: .tag) {
                         vm.showsNewTag = true
                     }
-                    .disabled(vm.selectedItemID == nil)
                 } label: {
                     Label("New", systemSymbol: .plus)
                 } primaryAction: {

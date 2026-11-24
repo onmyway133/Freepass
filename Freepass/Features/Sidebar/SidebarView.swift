@@ -97,13 +97,19 @@ struct SidebarView: View {
 
     @ViewBuilder
     private var tagsSection: some View {
-        let tags = VaultStore.tagCounts(of: items)
+        let tags = store.tagCounts(in: items)
         if !tags.isEmpty {
             Section("Tags") {
                 ForEach(tags, id: \.tag) { entry in
                     row(entry.tag, .tagFill, .pink, count: entry.count, tag: .tag(entry.tag))
                         .dropDestination(for: ItemDragPayload.self) { payloads, _ in
                             update(payloads) { $0.tags.append(entry.tag) }
+                        }
+                        .contextMenu {
+                            Button("Delete Tag", systemSymbol: .trash, role: .destructive) {
+                                if vm.sidebar == .tag(entry.tag) { vm.sidebar = .all }
+                                Task { await store.deleteTag(entry.tag) }
+                            }
                         }
                 }
             }

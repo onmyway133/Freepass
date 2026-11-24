@@ -28,7 +28,7 @@ extension ItemEditorView {
                         Text(folder.name).tag(Folder.ID?.some(folder.id))
                     }
                 }
-                TagEditor(tags: $draft.tags, suggestions: store.tagCounts.map(\.tag))
+                TagEditor(tags: $draft.tags, suggestions: store.allTagNames)
                 Toggle("Favorite", isOn: $draft.isFavorite)
             }
         }
@@ -114,6 +114,7 @@ extension ItemEditorView {
                             Image(systemSymbol: .lock)
                         }
                         .toggleStyle(.button)
+                        .formButton()
                         .help("Secret")
                         .accessibilityLabel("Secret")
                         Button {
@@ -121,7 +122,7 @@ extension ItemEditorView {
                         } label: {
                             Image(systemSymbol: .minusCircle)
                         }
-                        .buttonStyle(.borderless)
+                        .formButton()
                         .accessibilityLabel("Remove field")
                     }
                     .labelsHidden()
@@ -131,7 +132,7 @@ extension ItemEditorView {
                 } label: {
                     Label("Add Field", systemSymbol: .plus)
                 }
-                .buttonStyle(.borderless)
+                .formButton()
             } header: {
                 Text("More Fields")
             }
