@@ -35,7 +35,7 @@ struct TagEditor: View {
     }
 
     private var chips: some View {
-        HStack(spacing: 4) {
+        FlowLayout(spacing: 4, lineSpacing: 4) {
             ForEach(tags, id: \.self) { tag in
                 Button {
                     tags.removeAll { $0 == tag }
@@ -46,10 +46,7 @@ struct TagEditor: View {
                     }
                     .font(.caption)
                 }
-                .buttonStyle(.borderless)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(.quaternary, in: .capsule)
+                .formButton()
                 .accessibilityLabel("Remove tag \(tag)")
             }
         }

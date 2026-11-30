@@ -80,7 +80,7 @@ struct FieldRow: View {
             .help("Copy \(label)")
             .accessibilityLabel("Copy \(label)")
         }
-        .buttonStyle(.borderless)
+        .formButton()
         .foregroundStyle(.secondary)
         .opacity(isHovered || isRevealed || didCopy ? 1 : 0)
         .animation(.easeOut(duration: 0.15), value: isHovered)

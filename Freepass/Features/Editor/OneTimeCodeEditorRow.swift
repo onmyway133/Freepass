@@ -36,7 +36,7 @@ struct OneTimeCodeEditorRow: View {
                     } label: {
                         Image(systemSymbol: isRevealed ? .eyeSlash : .eye)
                     }
-                    .buttonStyle(.borderless)
+                    .formButton()
                     .help(isRevealed ? "Hide" : "Reveal")
                     .accessibilityLabel(isRevealed ? "Hide \(label)" : "Reveal \(label)")
 
@@ -45,7 +45,7 @@ struct OneTimeCodeEditorRow: View {
                     } label: {
                         Image(systemSymbol: .qrcodeViewfinder)
                     }
-                    .buttonStyle(.borderless)
+                    .formButton()
                     .help("Paste a QR code image or setup link from the clipboard")
                     .accessibilityLabel("Paste setup code")
                 }

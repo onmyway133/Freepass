@@ -64,12 +64,13 @@ struct FieldEditorRow: View {
                     } label: {
                         Image(systemSymbol: .xmarkCircleFill)
                     }
-                    .buttonStyle(.plain)
+                    .formButton()
                     .foregroundStyle(.secondary)
                     .help("Clear")
                     .accessibilityLabel("Clear \(spec.label)")
                 } else {
                     Button("Add Date") { value = formatter.string(from: .now) }
+                        .formButton()
                 }
             }
         }
@@ -98,7 +99,7 @@ struct FieldEditorRow: View {
                 } label: {
                     Image(systemSymbol: isRevealed ? .eyeSlash : .eye)
                 }
-                .buttonStyle(.borderless)
+                .formButton()
                 .help(isRevealed ? "Hide" : "Reveal")
                 .accessibilityLabel(isRevealed ? "Hide \(spec.label)" : "Reveal \(spec.label)")
 
@@ -108,7 +109,7 @@ struct FieldEditorRow: View {
                     } label: {
                         Image(systemSymbol: .wandAndSparkles)
                     }
-                    .buttonStyle(.borderless)
+                    .formButton()
                     .help("Generate")
                     .accessibilityLabel("Generate \(spec.label)")
                     .popover(isPresented: $showsGenerator, arrowEdge: .trailing) {
