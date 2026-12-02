@@ -16,62 +16,92 @@ extension ItemDetailView {
         @Environment(ClipboardService.self) private var clipboard
 
         var body: some View {
-            HStack(alignment: .top, spacing: 16) {
-                ItemIcon(item: item, size: 64)
-                VStack(alignment: .leading, spacing: 6) {
+            VStack(spacing: 12) {
+                ItemIcon(item: item, size: 72)
+                VStack(spacing: 3) {
                     Text(item.title.isEmpty ? "Untitled" : item.title)
-                        .font(.title.bold())
+                        .font(.title2.bold())
+                        .multilineTextAlignment(.center)
                         .textSelection(.enabled)
-                        .lineLimit(3)
                         .fixedSize(horizontal: false, vertical: true)
-                    FlowLayout(spacing: 8, lineSpacing: 4) {
-                        Label(item.kind.title, systemSymbol: item.kind.symbol)
+                    Text(item.kind.title)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                if hasPlace {
+                    FlowLayout(spacing: 6, lineSpacing: 6, centersRows: true) {
                         if let vault {
-                            Label(vault.name, systemSymbol: vault.icon.symbol)
+                            HeroChip(text: vault.name, symbol: vault.icon.symbol, color: vault.tint.color)
                         }
                         if let folderName {
-                            Label(folderName, systemSymbol: .folder)
+                            HeroChip(text: folderName, symbol: .folderFill, color: .blue)
+                        }
+                        ForEach(item.tags, id: \.self) { tag in
+                            HeroChip(text: tag, symbol: .tagFill, color: Chip.color(forTag: tag))
                         }
                     }
-                    .lineLimit(1)
-                    .labelStyle(CompactLabelStyle())
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    if !item.tags.isEmpty {
-                        TagChips(tags: item.tags)
-                    }
-                    primaryAction
-                        .padding(.top, 4)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                actions
+                    .padding(.top, 2)
             }
-            .padding(.bottom, 4)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
         }
 
-        @ViewBuilder
-        private var primaryAction: some View {
-            if let secret = item.primarySecret {
-                let label = item.kind.fieldSpecs.first { $0.key == secret.key }?.label ?? "Secret"
-                Button {
-                    clipboard.copy(secret.value, label: label, kind: .secret)
-                } label: {
-                    Label("Copy", systemSymbol: .documentOnDocument)
+        private var hasPlace: Bool {
+            vault != nil || folderName != nil || !item.tags.isEmpty
+        }
+
+        private var actions: some View {
+            HStack(spacing: 8) {
+                if let secret = item.primarySecret {
+                    let label = item.kind.fieldSpecs.first { $0.key == secret.key }?.label ?? "Secret"
+                    Button {
+                        clipboard.copy(secret.value, label: label, kind: .secret)
+                    } label: {
+                        Label("Copy \(label)", systemSymbol: .documentOnDocument)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .keyboardShortcut("c", modifiers: [.command, .shift])
+                    .help("Copy \(label) (⇧⌘C)")
                 }
-                .accessibilityLabel("Copy \(label)")
-                .buttonStyle(.glassProminent)
-                .buttonBorderShape(.capsule)
-                .fixedSize()
-                .keyboardShortcut("c", modifiers: [.command, .shift])
-                .help("Copy \(label) (⇧⌘C)")
+                if let url = item.websiteURL {
+                    Button {
+                        NSWorkspace.shared.open(url)
+                    } label: {
+                        Label("Open", systemSymbol: .safari)
+                    }
+                    .buttonStyle(.glass)
+                    .help("Open \(url.host() ?? "website")")
+                }
             }
+            .buttonBorderShape(.capsule)
+            .fixedSize()
         }
     }
 
-    struct StatusCards: View {
+    struct HeroChip: View {
+        let text: String
+        let symbol: SFSymbol
+        let color: Color
+
+        var body: some View {
+            Label(text, systemSymbol: symbol)
+                .labelStyle(CompactLabelStyle())
+                .font(.callout.weight(.medium))
+                .lineLimit(1)
+                .foregroundStyle(color)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(color.opacity(0.14), in: .capsule)
+        }
+    }
+
+    struct StatusRows: View {
         let item: VaultItem
 
         var body: some View {
-            FlowLayout(spacing: 12, lineSpacing: 12, fillsRows: true) {
+            Group {
                 if let expiresAt = item.expiresAt {
                     card(
                         symbol: expirySymbol, color: expiryColor,
@@ -91,16 +121,13 @@ extension ItemDetailView {
 
         private func card(symbol: SFSymbol, color: Color, title: String, detail: String) -> some View {
             HStack(spacing: 10) {
-                IconBadge(symbol: symbol, color: color, size: 30)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.callout.weight(.semibold))
-                    Text(detail).font(.caption).foregroundStyle(.secondary)
+                IconBadge(symbol: symbol, color: color, size: 26)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).fontWeight(.medium)
+                    Text(detail).font(.callout).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(color.opacity(0.1), in: .rect(cornerRadius: 14, style: .continuous))
             .accessibilityElement(children: .combine)
         }
 
@@ -146,18 +173,6 @@ extension ItemDetailView {
             .foregroundStyle(.tertiary)
             .frame(maxWidth: .infinity)
             .padding(.top, 4)
-        }
-    }
-}
-
-struct TagChips: View {
-    let tags: [String]
-
-    var body: some View {
-        FlowLayout(spacing: 4, lineSpacing: 4) {
-            ForEach(tags, id: \.self) { tag in
-                Chip(text: tag, symbol: .tagFill, color: Chip.color(forTag: tag))
-            }
         }
     }
 }

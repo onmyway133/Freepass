@@ -16,21 +16,16 @@ struct ItemDetailView: View {
     var body: some View {
         Form {
             Section {
-            } header: {
-                VStack(alignment: .leading, spacing: 16) {
-                    HeroHeader(
-                        item: item,
-                        folderName: store.folder(id: item.folderID)?.name,
-                        vault: store.vaults.count > 1 ? store.vault(id: item.vaultID) : nil
-                    )
-                    if item.expiresAt != nil || item.allowsAgentAccess {
-                        StatusCards(item: item)
-                    }
+                HeroHeader(
+                    item: item,
+                    folderName: store.folder(id: item.folderID)?.name,
+                    vault: store.vault(id: item.vaultID)
+                )
+            }
+            if item.expiresAt != nil || item.allowsAgentAccess {
+                Section {
+                    StatusRows(item: item)
                 }
-                .textCase(nil)
-                .foregroundStyle(.primary)
-                .font(nil)
-                .padding(.bottom, 12)
             }
             fieldSections
             customFieldsSection

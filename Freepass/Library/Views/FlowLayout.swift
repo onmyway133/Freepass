@@ -11,20 +11,21 @@ struct FlowLayout: Layout {
     var spacing: CGFloat = 8
     var lineSpacing: CGFloat = 8
     var fillsRows = false
+    var centersRows = false
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? .infinity
         let lines = lines(for: subviews, width: width)
         let height = lines.map(\.height).reduce(0, +) + lineSpacing * CGFloat(max(lines.count - 1, 0))
         let usedWidth = lines.map(\.width).max() ?? 0
-        return CGSize(width: fillsRows && width.isFinite ? width : usedWidth, height: height)
+        return CGSize(width: (fillsRows || centersRows) && width.isFinite ? width : usedWidth, height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var y = bounds.minY
         for line in lines(for: subviews, width: bounds.width) {
             let extra = fillsRows ? (bounds.width - line.width) / CGFloat(line.indices.count) : 0
-            var x = bounds.minX
+            var x = centersRows && !fillsRows ? bounds.minX + (bounds.width - line.width) / 2 : bounds.minX
             for index in line.indices {
                 let width = Self.size(of: subviews[index], within: bounds.width).width + extra
                 subviews[index].place(
