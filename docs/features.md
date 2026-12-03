@@ -16,6 +16,9 @@ all). Drag an item onto a vault to move it. One unlock opens every vault.
 
 ## Folders, tags, favorites, search
 
+Make a folder or a tag from the toolbar's New menu, or type a tag in the item editor. Drag items
+onto a folder, a tag, or Favorites in the sidebar. Right-click a tag to delete it from every item.
+
 Search covers titles, usernames, websites, tags, and notes. It never searches secret values.
 
 ## Expiry and reminders
