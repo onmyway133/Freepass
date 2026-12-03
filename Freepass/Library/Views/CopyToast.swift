@@ -10,37 +10,36 @@ import SwiftUI
 
 struct CopyToast: View {
     @Environment(ClipboardService.self) private var clipboard
-    @State private var visibleUntil: Date?
+    @State private var isVisible = false
+    @State private var hideTask: Task<Void, Never>?
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            if let label = clipboard.lastCopiedLabel, let until = visibleUntil, until > context.date {
-                toast(label: label, now: context.date)
+        ZStack {
+            if isVisible, let label = clipboard.lastCopiedLabel {
+                toast(label: label)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.spring(duration: 0.3), value: visibleUntil)
+        .animation(.spring(duration: 0.3), value: isVisible)
         .padding(.bottom, 18)
         .onChange(of: clipboard.lastCopiedAt) {
-            visibleUntil = clipboard.clearsAt ?? Date.now.addingTimeInterval(2)
+            isVisible = true
+            hideTask?.cancel()
+            hideTask = Task {
+                try? await Task.sleep(for: .seconds(1.5))
+                guard !Task.isCancelled else { return }
+                isVisible = false
+            }
         }
     }
 
-    private func toast(label: String, now: Date) -> some View {
-        HStack(spacing: 8) {
-            Image(systemSymbol: .checkmarkCircleFill)
-                .foregroundStyle(.green)
-            if let clearsAt = clipboard.clearsAt, clearsAt > now {
-                Text("\(label) copied · clears in \(Int(clearsAt.timeIntervalSince(now).rounded()))s")
-                    .monospacedDigit()
-            } else {
-                Text("\(label) copied")
-            }
-        }
-        .font(.callout.weight(.medium))
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .glassEffect(.regular, in: .capsule)
-        .accessibilityElement(children: .combine)
+    private func toast(label: String) -> some View {
+        Label("\(label) copied", systemSymbol: .checkmarkCircleFill)
+            .symbolRenderingMode(.multicolor)
+            .font(.callout.weight(.medium))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .glassEffect(.regular, in: .capsule)
+            .accessibilityElement(children: .combine)
     }
 }
