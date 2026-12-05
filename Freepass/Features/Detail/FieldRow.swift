@@ -33,8 +33,9 @@ struct FieldRow: View {
     @ViewBuilder
     private var valueText: some View {
         if style.isSecret, !isRevealed {
-            Text(String(repeating: "•", count: min(max(value.count, 8), 18)))
+            Text(String(repeating: "•", count: 10))
                 .foregroundStyle(.secondary)
+                .fixedSize()
                 .accessibilityLabel("\(label) hidden")
         } else if style == .url, let url = URL(string: value.contains("://") ? value : "https://\(value)") {
             Link(value, destination: url)
@@ -44,8 +45,7 @@ struct FieldRow: View {
                 .font(style.isSecret ? .body.monospaced() : .body)
                 .textSelection(.enabled)
                 .multilineTextAlignment(.trailing)
-                .lineLimit(style == .multiline || style == .secretMultiline ? nil : 1)
-                .truncationMode(.middle)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

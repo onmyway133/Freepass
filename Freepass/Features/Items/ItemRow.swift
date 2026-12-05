@@ -42,7 +42,8 @@ struct ItemRow: View {
             HStack(spacing: 5) {
                 Text(item.title.isEmpty ? "Untitled" : item.title)
                     .font(.body)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                 if item.isFavorite {
                     Image(systemSymbol: .starFill)
                         .font(.caption2)
@@ -73,7 +74,7 @@ struct ItemRow: View {
     @ViewBuilder
     private var chips: some View {
         if vault != nil || !item.tags.isEmpty {
-            HStack(spacing: 4) {
+            FlowLayout(spacing: 4, lineSpacing: 4) {
                 if let vault {
                     Chip(text: vault.name, symbol: vault.icon.symbol, color: vault.tint.color)
                 }
@@ -183,6 +184,7 @@ struct Chip: View {
             Text(text)
                 .lineLimit(1)
         }
+        .fixedSize()
         .font(.caption2.weight(.semibold))
         .foregroundStyle(color)
         .padding(.horizontal, 6)
