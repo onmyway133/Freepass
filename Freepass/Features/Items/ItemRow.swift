@@ -20,11 +20,20 @@ struct ItemRow: View {
             ItemIcon(item: item, size: 42)
                 .shadow(color: item.kind.color.opacity(isSelected ? 0.4 : 0.18), radius: isSelected ? 6 : 3, y: 2)
             titles
+                .layoutPriority(1)
             Spacer(minLength: 6)
-            trailing
+            badges
+                .opacity(isHovered ? 0 : 1)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
+        .overlay(alignment: .trailing) {
+            if isHovered {
+                RowQuickActions(item: item)
+                    .padding(.trailing, 10)
+                    .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
+            }
+        }
         .background(background, in: .rect(cornerRadius: 14, style: .continuous))
         .shadow(color: .black.opacity(isSelected || isHovered ? 0.08 : 0.03), radius: isHovered ? 8 : 4, y: isHovered ? 3 : 1)
         .scaleEffect(isHovered && !isSelected ? 1.01 : 1)
@@ -86,19 +95,12 @@ struct ItemRow: View {
         }
     }
 
-    @ViewBuilder
-    private var trailing: some View {
-        if isHovered {
-            RowQuickActions(item: item)
-                .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
-        } else {
-            HStack(spacing: 6) {
-                if item.allowsAgentAccess {
-                    StatusDot(symbol: .cpu, color: .purple, help: "Agents can request this with Touch ID")
-                }
-                ExpiryBadge(status: item.expiryStatus())
+    private var badges: some View {
+        HStack(spacing: 6) {
+            if item.allowsAgentAccess {
+                StatusDot(symbol: .cpu, color: .purple, help: "Agents can request this with Touch ID")
             }
-            .transition(.opacity)
+            ExpiryBadge(status: item.expiryStatus())
         }
     }
 
