@@ -32,7 +32,7 @@ struct OneTimeCodeRow: View {
                         Image(systemSymbol: didCopy ? .checkmark : .documentOnDocument)
                             .contentTransition(.symbolEffect(.replace))
                     }
-                    .formButton()
+                    .formIconButton()
                     .foregroundStyle(.secondary)
                     .opacity(isHovered || didCopy ? 1 : 0)
                     .help("Copy \(label)")

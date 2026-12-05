@@ -114,15 +114,15 @@ extension ItemEditorView {
                             Image(systemSymbol: .lock)
                         }
                         .toggleStyle(.button)
-                        .formButton()
+                        .formIconButton()
                         .help("Secret")
                         .accessibilityLabel("Secret")
                         Button {
                             fields.removeAll { $0.id == field.id }
                         } label: {
-                            Image(systemSymbol: .minusCircle)
+                            Image(systemSymbol: .minus)
                         }
-                        .formButton()
+                        .formIconButton()
                         .accessibilityLabel("Remove field")
                     }
                     .labelsHidden()

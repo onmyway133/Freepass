@@ -8,9 +8,13 @@
 import SwiftUI
 
 extension View {
-    func formButton() -> some View {
+    func formButton(iconOnly: Bool = false) -> some View {
         buttonStyle(.glass)
-            .buttonBorderShape(.capsule)
+            .buttonBorderShape(iconOnly ? .circle : .capsule)
             .controlSize(.small)
+    }
+
+    func formIconButton() -> some View {
+        formButton(iconOnly: true)
     }
 }
