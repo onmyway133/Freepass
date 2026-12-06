@@ -11,6 +11,7 @@ import SwiftUI
 struct ItemIcon: View {
     let item: VaultItem
     var size: CGFloat = 36
+    var showsKindBadge = true
 
     var body: some View {
         tile
@@ -37,7 +38,7 @@ struct ItemIcon: View {
 
     @ViewBuilder
     private var kindBadge: some View {
-        if monogram != nil {
+        if showsKindBadge, monogram != nil {
             Image(systemSymbol: item.kind.symbol)
                 .font(.system(size: size * 0.2, weight: .bold))
                 .foregroundStyle(.white)
@@ -55,7 +56,7 @@ struct ItemIcon: View {
         return String(letter).uppercased()
     }
 
-    private var color: Color {
+    var color: Color {
         guard monogram != nil else { return item.kind.color }
         return Self.palette[Self.stableIndex(for: item.title.lowercased(), count: Self.palette.count)]
     }
