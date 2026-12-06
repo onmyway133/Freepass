@@ -27,11 +27,13 @@ struct FlowLayout: Layout {
             let extra = fillsRows ? (bounds.width - line.width) / CGFloat(line.indices.count) : 0
             var x = centersRows && !fillsRows ? bounds.minX + (bounds.width - line.width) / 2 : bounds.minX
             for index in line.indices {
+                let natural = subviews[index].sizeThatFits(.unspecified)
+                let fits = natural.width <= bounds.width
                 let width = Self.size(of: subviews[index], within: bounds.width).width + extra
-                subviews[index].place(
-                    at: CGPoint(x: x, y: y),
-                    proposal: ProposedViewSize(width: width, height: line.height)
-                )
+                let proposal = fits && extra == 0
+                    ? ProposedViewSize.unspecified
+                    : ProposedViewSize(width: width, height: line.height)
+                subviews[index].place(at: CGPoint(x: x, y: y), proposal: proposal)
                 x += width + spacing
             }
             y += line.height + lineSpacing

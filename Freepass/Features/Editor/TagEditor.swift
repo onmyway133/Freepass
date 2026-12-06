@@ -45,8 +45,10 @@ struct TagEditor: View {
                         Image(systemSymbol: .xmark).font(.caption2)
                     }
                     .font(.caption)
+                    .fixedSize()
                 }
                 .formButton()
+                .fixedSize()
                 .accessibilityLabel("Remove tag \(tag)")
             }
         }

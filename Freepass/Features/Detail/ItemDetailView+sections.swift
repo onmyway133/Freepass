@@ -94,6 +94,7 @@ extension ItemDetailView {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
                 .background(color.opacity(0.14), in: .capsule)
+                .fixedSize()
         }
     }
 
