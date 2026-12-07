@@ -15,29 +15,29 @@ struct ItemRow: View {
     let isSelected: Bool
     @State private var isHovered = false
 
-    private static let iconSize: CGFloat = 76
-    private static let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-
     var body: some View {
-        titles
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.trailing, Self.iconSize * 0.72)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .frame(minHeight: 84)
-            .background(alignment: .trailing) { bigIcon }
-            .background(background)
-            .clipShape(Self.shape)
-            .overlay(alignment: .trailing) {
-                if isHovered {
-                    RowQuickActions(item: item)
-                        .padding(.trailing, 10)
-                        .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
-                }
+        HStack(spacing: 12) {
+            ItemIcon(item: item, size: 42)
+                .shadow(color: item.kind.color.opacity(isSelected ? 0.4 : 0.18), radius: isSelected ? 6 : 3, y: 2)
+            titles
+                .layoutPriority(1)
+            Spacer(minLength: 6)
+            badges
+                .opacity(isHovered ? 0 : 1)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .overlay(alignment: .trailing) {
+            if isHovered {
+                RowQuickActions(item: item)
+                    .padding(.trailing, 10)
+                    .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
             }
-            .shadow(color: tint.opacity(isHovered ? 0.22 : 0.1), radius: isHovered ? 10 : 5, y: isHovered ? 4 : 2)
-            .scaleEffect(isHovered && !isSelected ? 1.01 : 1)
-            .contentShape(Self.shape)
+        }
+        .background(background, in: .rect(cornerRadius: 14, style: .continuous))
+        .shadow(color: .black.opacity(isSelected || isHovered ? 0.08 : 0.03), radius: isHovered ? 8 : 4, y: isHovered ? 3 : 1)
+        .scaleEffect(isHovered && !isSelected ? 1.01 : 1)
+        .contentShape(.rect(cornerRadius: 14, style: .continuous))
         .onHover { isHovered = $0 }
         .animation(.snappy(duration: 0.2), value: isSelected)
         .animation(.easeOut(duration: 0.15), value: isHovered)
@@ -46,28 +46,11 @@ struct ItemRow: View {
         .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
     }
 
-    private var bigIcon: some View {
-        ItemIcon(item: item, size: Self.iconSize, showsKindBadge: false)
-            .shadow(color: .black.opacity(0.18), radius: 6, y: 3)
-            .rotationEffect(.degrees(-12))
-            .offset(x: Self.iconSize * 0.22, y: 6)
-            .scaleEffect(isHovered ? 1.06 : 1, anchor: .trailing)
-            .opacity(isHovered ? 0.35 : 1)
-    }
-
-    private var tint: Color {
-        ItemIcon(item: item).color
-    }
-
     private var titles: some View {
         VStack(alignment: .leading, spacing: 3) {
-            if hasBadges {
-                badges
-                    .padding(.bottom, 2)
-            }
             HStack(spacing: 5) {
                 Text(item.title.isEmpty ? "Untitled" : item.title)
-                    .font(.body.weight(.medium))
+                    .font(.body)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 if item.isFavorite {
@@ -112,13 +95,6 @@ struct ItemRow: View {
         }
     }
 
-    private var hasBadges: Bool {
-        item.allowsAgentAccess || item.expiryStatus() == .expired || {
-            if case .expiringSoon = item.expiryStatus() { return true }
-            return false
-        }()
-    }
-
     private var badges: some View {
         HStack(spacing: 6) {
             if item.allowsAgentAccess {
@@ -128,16 +104,17 @@ struct ItemRow: View {
         }
     }
 
-    private var background: some View {
-        let wash = isSelected ? Color.accentColor : tint
-        return ZStack {
-            Rectangle().fill(.background.secondary)
-            LinearGradient(
-                colors: [wash.opacity(isSelected ? 0.3 : 0.07), wash.opacity(isSelected ? 0.5 : 0.24)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
+    private var background: AnyShapeStyle {
+        if isSelected {
+            return AnyShapeStyle(
+                LinearGradient(
+                    colors: [Color.accentColor.opacity(0.24), Color.accentColor.opacity(0.1)],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
             )
         }
+        return AnyShapeStyle(.background.secondary.opacity(isHovered ? 1 : 0.6))
     }
 
     private var accessibilityText: String {
