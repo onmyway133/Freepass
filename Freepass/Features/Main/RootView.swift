@@ -22,6 +22,7 @@ struct RootView: View {
             }
             if lock.phase != .unlocked {
                 LockView()
+                    .ignoresSafeArea()
             }
         }
         .frame(minWidth: 780, minHeight: 480)
