@@ -73,6 +73,9 @@ enum SnapshotDriver {
                 }
             }),
             ("close-shared", { SharedItemInbox.shared.pending = nil }),
+            ("new-folder", { vm.showsNewFolder = true }),
+            ("new-tag", { vm.showsNewFolder = false; vm.showsNewTag = true }),
+            ("close-new-tag", { vm.showsNewTag = false }),
             ("login-editor", {
                 if let item = store.items.first(where: { $0.oneTimePassword != nil }) { vm.startEdit(item) }
             }),

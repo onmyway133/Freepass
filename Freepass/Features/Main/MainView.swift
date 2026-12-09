@@ -13,7 +13,6 @@ struct MainView: View {
     @State private var vm = MainViewModel()
     @Environment(ReminderService.self) private var reminders
     @State private var inbox = SharedItemInbox.shared
-    @State private var newName = ""
 
     var body: some View {
         NavigationSplitView {
@@ -46,19 +45,8 @@ struct MainView: View {
             }
         }
         .overlay(alignment: .bottom) { CopyToast() }
-        .alert("New Folder", isPresented: $vm.showsNewFolder) {
-            TextField("Name", text: $newName)
-            Button("Create") { createFolder() }
-            Button("Cancel", role: .cancel) {}
-        }
-        .alert("New Tag", isPresented: $vm.showsNewTag) {
-            TextField("Name", text: $newName)
-            Button("Create") { createTag() }
-            Button("Cancel", role: .cancel) {}
-        }
-        .onChange(of: vm.showsNewFolder || vm.showsNewTag) { _, shows in
-            if shows { newName = "" }
-        }
+        .sheet(isPresented: $vm.showsNewFolder) { NewGroupSheet(kind: .folder, vm: vm) }
+        .sheet(isPresented: $vm.showsNewTag) { NewGroupSheet(kind: .tag, vm: vm) }
 
         .confirmationDialog(
             "Delete “\(vm.pendingDelete?.title ?? "")”?",
@@ -89,23 +77,6 @@ struct MainView: View {
         vm.vaultID = item.resolvedVaultID
         vm.sidebar = .all
         vm.selectedItemID = id
-    }
-
-    private func createFolder() {
-        let name = newName.trimmingCharacters(in: .whitespaces)
-        guard !name.isEmpty else { return }
-        var folder = Folder(name: name)
-        if let vaultID = vm.vaultID, vaultID != Vault.defaultID { folder.vaultID = vaultID }
-        Task {
-            if await store.saveFolder(folder) { vm.sidebar = .folder(folder.id) }
-        }
-    }
-
-    private func createTag() {
-        let name = newName
-        Task {
-            if let tag = await store.createTag(name) { vm.sidebar = .tag(tag) }
-        }
     }
 
     private var deleteBinding: Binding<Bool> {
