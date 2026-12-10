@@ -25,7 +25,7 @@ struct NoSelectionView: View {
                 Text("Or press ⌘N to add one.")
                     .foregroundStyle(.secondary)
             }
-            HStack(spacing: 10) {
+            FlowLayout(spacing: 10, lineSpacing: 10, centersRows: true) {
                 stat("\(items.count)", "Items", .squareStack3dUpFill, .blue)
                 stat("\(items.filter(\.allowsAgentAccess).count)", "For agents", .cpu, .purple)
                 stat("\(expiringCount)", "Expiring", .hourglass, expiringCount > 0 ? .red : .gray)
@@ -45,18 +45,44 @@ struct NoSelectionView: View {
     }
 
     private func stat(_ value: String, _ title: String, _ symbol: SFSymbol, _ color: Color) -> some View {
-        VStack(spacing: 6) {
-            IconBadge(symbol: symbol, color: color, size: 26)
+        StatCard(value: value, title: title, symbol: symbol, color: color)
+    }
+}
+
+private struct StatCard: View {
+    let value: String
+    let title: String
+    let symbol: SFSymbol
+    let color: Color
+
+    private static let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
             Text(value)
-                .font(.title2.bold())
+                .font(.title.bold())
                 .monospacedDigit()
             Text(title)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(.subheadline.weight(.medium))
+                .opacity(0.9)
         }
-        .frame(width: 96)
-        .padding(.vertical, 14)
-        .glassEffect(.regular, in: .rect(cornerRadius: 16))
+        .foregroundStyle(.white)
+        .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, 14)
+        .padding(.trailing, 44)
+        .frame(width: 128, height: 80)
+        .background(alignment: .trailing) {
+            Image(systemSymbol: symbol)
+                .font(.system(size: 54, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.85))
+                .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
+                .rotationEffect(.degrees(-14))
+                .offset(x: 16, y: 12)
+        }
+        .background(color.gradient)
+        .clipShape(Self.shape)
+        .shadow(color: color.opacity(0.3), radius: 8, y: 3)
         .accessibilityElement(children: .combine)
     }
 }
