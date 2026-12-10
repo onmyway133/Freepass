@@ -93,13 +93,15 @@ extension ItemListView {
                         .foregroundStyle(.secondary)
                 }
                 GlassEffectContainer(spacing: 8) {
-                    HStack(spacing: 8) {
+                    FlowLayout(spacing: 8, lineSpacing: 8, centersRows: true) {
                         ForEach([VaultItem.Kind.login, .apiCredential, .card]) { kind in
                             Button {
                                 vm.startNew(kind: kind)
                             } label: {
                                 Label(kind.title, systemSymbol: kind.symbol)
+                                    .lineLimit(1)
                             }
+                            .fixedSize()
                         }
                     }
                     .buttonStyle(.glass)
