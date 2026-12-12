@@ -42,11 +42,10 @@ struct ItemEditorView: View {
 
     private var form: some View {
         Form {
-            basicsSection
+            Section { EditorHero(draft: $draft, titlePrompt: titlePrompt) }
             fieldsSection
             CustomFieldsSection(fields: $draft.customFields)
             notesSection
-            OrganizeSection(draft: $draft)
             SecuritySection(draft: $draft)
         }
         .formStyle(.grouped)
@@ -70,12 +69,6 @@ struct ItemEditorView: View {
         .controlSize(.large)
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
-    }
-
-    private var basicsSection: some View {
-        Section {
-            TextField("Title", text: $draft.title, prompt: Text(titlePrompt))
-        }
     }
 
     @ViewBuilder

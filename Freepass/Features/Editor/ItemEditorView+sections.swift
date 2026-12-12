@@ -9,42 +9,6 @@ import SFSafeSymbols
 import SwiftUI
 
 extension ItemEditorView {
-    struct OrganizeSection: View {
-        @Binding var draft: VaultItem
-        @Environment(VaultStore.self) private var store
-
-        var body: some View {
-            Section("Organize") {
-                if store.vaults.count > 1 {
-                    Picker("Vault", selection: vaultBinding) {
-                        ForEach(store.vaults) { vault in
-                            Text(vault.name).tag(vault.id)
-                        }
-                    }
-                }
-                Picker("Folder", selection: $draft.folderID) {
-                    Text("None").tag(Folder.ID?.none)
-                    ForEach(store.folders(in: draft.resolvedVaultID)) { folder in
-                        Text(folder.name).tag(Folder.ID?.some(folder.id))
-                    }
-                }
-                TagEditor(tags: $draft.tags, suggestions: store.allTagNames)
-                Toggle("Favorite", isOn: $draft.isFavorite)
-            }
-        }
-
-        private var vaultBinding: Binding<Vault.ID> {
-            Binding {
-                draft.resolvedVaultID
-            } set: { id in
-                draft.vaultID = id == Vault.defaultID ? nil : id
-                if let folder = store.folder(id: draft.folderID), folder.resolvedVaultID != id {
-                    draft.folderID = nil
-                }
-            }
-        }
-    }
-
     struct SecuritySection: View {
         @Binding var draft: VaultItem
 
