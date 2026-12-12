@@ -14,7 +14,7 @@ struct KindList: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(spacing: 8) {
+                LazyVStack(spacing: 2) {
                     ForEach(VaultItem.Kind.allCases) { kind in
                         KindCard(kind: kind, isSelected: kind == selection) {
                             withAnimation(.snappy(duration: 0.25)) { selection = kind }
@@ -22,7 +22,7 @@ struct KindList: View {
                         .id(kind)
                     }
                 }
-                .padding(12)
+                .padding(10)
             }
             .onAppear { proxy.scrollTo(selection, anchor: .center) }
         }
@@ -38,41 +38,30 @@ private struct KindCard: View {
     let action: () -> Void
     @State private var isHovered = false
 
-    private static let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+    private static let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
 
     var body: some View {
         Button(action: action) {
-            Text(kind.title)
-                .font(.headline)
-                .foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 14)
-                .padding(.trailing, 78)
-                .frame(height: 64)
-                .background(alignment: .trailing) {
-                    Image(systemSymbol: kind.symbol)
-                        .font(.system(size: 60, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.9))
-                        .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
-                        .rotationEffect(.degrees(-14))
-                        .offset(x: 14, y: 10)
-                        .scaleEffect(isHovered || isSelected ? 1.08 : 1, anchor: .trailing)
-                }
-                .background(kind.color.gradient)
-                .clipShape(Self.shape)
-                .saturation(isSelected || isHovered ? 1 : 0.75)
-                .opacity(isSelected ? 1 : (isHovered ? 0.95 : 0.8))
-                .shadow(color: kind.color.opacity(isSelected ? 0.45 : 0), radius: 8, y: 3)
-                .scaleEffect(isSelected ? 1 : 0.97)
-                .contentShape(Self.shape)
+            HStack(spacing: 10) {
+                IconBadge(symbol: kind.symbol, color: kind.color, size: 28)
+                Text(kind.title)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .background(background, in: Self.shape)
+            .contentShape(Self.shape)
         }
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
         .animation(.easeOut(duration: 0.15), value: isHovered)
         .accessibilityLabel(kind.title)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+    }
+
+    private var background: AnyShapeStyle {
+        if isSelected { return AnyShapeStyle(Color.accentColor.opacity(0.2)) }
+        return AnyShapeStyle(isHovered ? Color.primary.opacity(0.06) : .clear)
     }
 }
