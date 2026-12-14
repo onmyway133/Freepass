@@ -47,24 +47,40 @@ actor KeychainService {
     }
 
     func loadAll(_ record: Record) throws -> [Data] {
+        var accounts: [String] = []
         var records: [Data] = []
         let status = run {
             var query = self.baseQuery(record)
             query[kSecAttrSynchronizable] = kSecAttrSynchronizableAny
             query[kSecMatchLimit] = kSecMatchLimitAll
-            query[kSecReturnData] = true
+            query[self.usesDataProtectionKeychain ? kSecReturnData : kSecReturnAttributes] = true
             var result: CFTypeRef?
             let status = SecItemCopyMatching(query as CFDictionary, &result)
             records = (result as? [Data]) ?? []
+            accounts = (result as? [[CFString: Any]])?.compactMap { $0[kSecAttrAccount] as? String } ?? []
             return status
         }
         switch status {
         case errSecSuccess:
-            return records
+            return try records + accounts.compactMap { try load(account: $0, record: record) }
         case errSecItemNotFound:
             return []
         default:
             throw Failure.status(status)
+        }
+    }
+
+    private func load(account: String, record: Record) throws -> Data? {
+        var query = baseQuery(record)
+        query[kSecAttrAccount] = account
+        query[kSecAttrSynchronizable] = kSecAttrSynchronizableAny
+        query[kSecReturnData] = true
+        var result: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        switch status {
+        case errSecSuccess: return result as? Data
+        case errSecItemNotFound: return nil
+        default: throw Failure.status(status)
         }
     }
 
