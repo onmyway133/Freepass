@@ -11,11 +11,10 @@ import SwiftUI
 struct ItemListView: View {
     @Bindable var vm: MainViewModel
     @Environment(VaultStore.self) private var store
-    @ObservedObject private var settings: Settings = .shared
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        let sections = settings.listSort.sections(of: vm.visibleItems(in: store))
+        let sections = ItemSection.sections(of: vm.visibleItems(in: store))
         let ordered = sections.flatMap(\.items)
         ScrollViewReader { proxy in
             ScrollView {
@@ -83,44 +82,31 @@ struct ItemListView: View {
     }
 
     private var toolbarContent: some ToolbarContent {
-        Group {
-            ToolbarItem(placement: .automatic) {
+        ToolbarItem(placement: .primaryAction) {
+            Menu {
                 Menu {
-                    Picker("Sort By", selection: $settings.listSort) {
-                        ForEach(ItemSort.allCases) { Text($0.title).tag($0) }
-                    }
-                    .pickerStyle(.inline)
-                } label: {
-                    Label("Sort", systemSymbol: .arrowUpArrowDown)
-                }
-                .help("Sort and group")
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Menu {
-                        ForEach(VaultItem.Kind.allCases) { kind in
-                            Button {
-                                vm.startNew(kind: kind)
-                            } label: {
-                                Label(kind.title, systemSymbol: kind.symbol)
-                            }
+                    ForEach(VaultItem.Kind.allCases) { kind in
+                        Button {
+                            vm.startNew(kind: kind)
+                        } label: {
+                            Label(kind.title, systemSymbol: kind.symbol)
                         }
-                    } label: {
-                        Label("New Item", systemSymbol: .plusSquare)
-                    }
-                    Button("New Folder…", systemSymbol: .folderBadgePlus) {
-                        vm.showsNewFolder = true
-                    }
-                    Button("New Tag…", systemSymbol: .tag) {
-                        vm.showsNewTag = true
                     }
                 } label: {
-                    Label("New", systemSymbol: .plus)
-                } primaryAction: {
-                    vm.startNew(kind: vm.defaultNewKind)
+                    Label("New Item", systemSymbol: .plusSquare)
                 }
-                .help("New Item (⌘N). More in the menu.")
+                Button("New Folder…", systemSymbol: .folderBadgePlus) {
+                    vm.showsNewFolder = true
+                }
+                Button("New Tag…", systemSymbol: .tag) {
+                    vm.showsNewTag = true
+                }
+            } label: {
+                Label("New", systemSymbol: .plus)
+            } primaryAction: {
+                vm.startNew(kind: vm.defaultNewKind)
             }
+            .help("New Item (⌘N). More in the menu.")
         }
     }
 

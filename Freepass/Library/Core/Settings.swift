@@ -18,7 +18,6 @@ final class Settings: ObservableObject {
     @AppStorage("privacy.hideFromCapture") var hidesFromScreenCapture = true
     @AppStorage("sync.icloud") var syncsWithICloud = true
     @AppStorage("appearance.unlockAnimation") var playsUnlockAnimation = true
-    @AppStorage("list.sort") var listSort: ItemSort = .name
     @AppStorage("reminders.enabled") var remindsBeforeExpiry = true
     @AppStorage("reminders.leadDays") var reminderLeadDays = 7
     @AppStorage("agent.enabled") var agentAccessEnabled = true
