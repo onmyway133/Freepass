@@ -15,11 +15,10 @@ struct RootView: View {
         ZStack {
             if lock.isUnlocked {
                 MainView()
-                    .scaleEffect(lock.phase == .opening ? 0.97 : 1)
-                    .blur(radius: lock.phase == .opening ? 6 : 0)
-                    .animation(.smooth(duration: 0.6), value: lock.phase)
-                    .transition(.opacity)
             }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay {
             if lock.phase != .unlocked {
                 LockView()
                     .ignoresSafeArea()
