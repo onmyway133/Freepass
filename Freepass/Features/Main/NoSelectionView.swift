@@ -27,7 +27,7 @@ struct NoSelectionView: View {
             }
             FlowLayout(spacing: 10, lineSpacing: 10, centersRows: true) {
                 stat("\(items.count)", "Items", .squareStack3dUpFill, .blue)
-                stat("\(items.filter(\.allowsAgentAccess).count)", "For agents", .cpu, .purple)
+                stat("\(items.filter(\.allowsAgentAccess).count)", "For agents", .cpu, .cyan)
                 stat("\(expiringCount)", "Expiring", .hourglass, expiringCount > 0 ? .red : .gray)
             }
         }

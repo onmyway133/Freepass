@@ -98,7 +98,7 @@ struct ItemRow: View {
     private var badges: some View {
         HStack(spacing: 6) {
             if item.allowsAgentAccess {
-                StatusDot(symbol: .cpu, color: .purple, help: "Agents can request this with Touch ID")
+                StatusDot(symbol: .cpu, color: .cyan, help: "Agents can request this with Touch ID")
             }
             ExpiryBadge(status: item.expiryStatus())
         }
@@ -194,7 +194,7 @@ struct Chip: View {
         .background(color.opacity(0.14), in: .capsule)
     }
 
-    private static let palette: [Color] = [.pink, .orange, .green, .teal, .blue, .indigo, .purple, .brown]
+    private static let palette: [Color] = [.pink, .orange, .green, .teal, .blue, .cyan, .red, .brown]
 
     static func color(forTag tag: String) -> Color {
         palette[ItemIcon.stableIndex(for: tag.lowercased(), count: palette.count)]

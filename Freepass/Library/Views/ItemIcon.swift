@@ -61,7 +61,7 @@ struct ItemIcon: View {
         return Self.palette[Self.stableIndex(for: item.title.lowercased(), count: Self.palette.count)]
     }
 
-    private static let palette: [Color] = [.blue, .indigo, .purple, .pink, .red, .orange, .green, .teal, .cyan, .brown]
+    private static let palette: [Color] = [.blue, .mint, .gray, .pink, .red, .orange, .green, .teal, .cyan, .brown]
 
     nonisolated static func stableIndex(for text: String, count: Int) -> Int {
         let sum = text.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0x7fff_ffff }

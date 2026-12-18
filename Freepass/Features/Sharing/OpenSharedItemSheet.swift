@@ -21,7 +21,7 @@ struct OpenSharedItemSheet: View {
             Form {
                 Section {
                     HStack(spacing: 12) {
-                        IconBadge(symbol: .lockDocFill, color: .indigo, size: 40)
+                        IconBadge(symbol: .lockDocFill, color: .blue, size: 40)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Open Shared Item")
                                 .font(.headline)

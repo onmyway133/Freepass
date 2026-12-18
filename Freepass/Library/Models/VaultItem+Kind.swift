@@ -75,11 +75,11 @@ nonisolated extension VaultItem {
         var color: Color {
             switch self {
             case .login: .blue
-            case .apiCredential: .indigo
+            case .apiCredential: .cyan
             case .card: .orange
             case .note: .yellow
             case .identity: .green
-            case .license: .purple
+            case .license: .brown
             case .bankAccount: .mint
             case .document: .red
             case .membership: .pink

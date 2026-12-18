@@ -36,7 +36,7 @@ struct StorageStatusView: View {
             }
         }
         .padding(10)
-        .background(store.isDemo ? Color.purple.opacity(0.12) : .clear, in: .rect(cornerRadius: 12))
+        .background(store.isDemo ? Color.orange.opacity(0.12) : .clear, in: .rect(cornerRadius: 12))
         .glassEffect(.regular, in: .rect(cornerRadius: 12))
         .padding(10)
         .help(detail)
@@ -57,7 +57,7 @@ struct StorageStatusView: View {
         case .iCloud: .blue
         case .thisMac: .secondary
         case .loginKeychain: .orange
-        case .demo: .purple
+        case .demo: .orange
         }
     }
 

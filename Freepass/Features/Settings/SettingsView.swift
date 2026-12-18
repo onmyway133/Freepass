@@ -45,7 +45,7 @@ struct SettingsView: View {
             case .security: .blue
             case .reminders: .red
             case .clipboard: .orange
-            case .agents: .purple
+            case .agents: .cyan
             case .about: .gray
             }
         }
