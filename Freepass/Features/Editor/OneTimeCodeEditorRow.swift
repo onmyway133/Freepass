@@ -17,40 +17,45 @@ struct OneTimeCodeEditorRow: View {
     @State private var message: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            LabeledContent(label) {
-                HStack(spacing: 6) {
-                    Group {
-                        if isRevealed {
-                            TextField(label, text: $value, prompt: Text("Secret or otpauth:// link"))
-                                .font(.body.monospaced())
-                        } else {
-                            SecureField(label, text: $value, prompt: Text("Secret or otpauth:// link"))
+        Group {
+            VStack(alignment: .leading, spacing: 6) {
+                LabeledContent(label) {
+                    HStack(spacing: 6) {
+                        Group {
+                            if isRevealed {
+                                TextField(label, text: $value, prompt: Text("Secret or otpauth:// link"))
+                                    .font(.body.monospaced())
+                            } else {
+                                SecureField(label, text: $value, prompt: Text("Secret or otpauth:// link"))
+                            }
                         }
-                    }
-                    .labelsHidden()
-                    .autocorrectionDisabled()
+                        .labelsHidden()
+                        .autocorrectionDisabled()
 
-                    Button {
-                        isRevealed.toggle()
-                    } label: {
-                        Image(systemSymbol: isRevealed ? .eyeSlash : .eye)
-                    }
-                    .formIconButton()
-                    .help(isRevealed ? "Hide" : "Reveal")
-                    .accessibilityLabel(isRevealed ? "Hide \(label)" : "Reveal \(label)")
+                        Button {
+                            isRevealed.toggle()
+                        } label: {
+                            Image(systemSymbol: isRevealed ? .eyeSlash : .eye)
+                        }
+                        .formIconButton()
+                        .help(isRevealed ? "Hide" : "Reveal")
+                        .accessibilityLabel(isRevealed ? "Hide \(label)" : "Reveal \(label)")
 
-                    Button {
-                        pasteFromClipboard()
-                    } label: {
-                        Image(systemSymbol: .qrcodeViewfinder)
+                        Button {
+                            pasteFromClipboard()
+                        } label: {
+                            Image(systemSymbol: .qrcodeViewfinder)
+                        }
+                        .formIconButton()
+                        .help("Paste a QR code image or setup link from the clipboard")
+                        .accessibilityLabel("Paste setup code")
                     }
-                    .formIconButton()
-                    .help("Paste a QR code image or setup link from the clipboard")
-                    .accessibilityLabel("Paste setup code")
                 }
+                status
             }
-            status
+            if message == nil, let otp = OneTimePassword(value) {
+                liveCode(otp)
+            }
         }
         .background(
             isDropTargeted ? AnyShapeStyle(Color.accentColor.opacity(0.12)) : AnyShapeStyle(.clear),
@@ -72,24 +77,29 @@ struct OneTimeCodeEditorRow: View {
             Text("Paste the setup key, or copy the site's QR code and click \(Image(systemSymbol: .qrcodeViewfinder)). You can also drop a QR image here.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-        } else if let otp = OneTimePassword(value) {
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                HStack(spacing: 8) {
-                    Image(systemSymbol: .checkmarkCircleFill)
-                        .foregroundStyle(.green)
-                    Text(summary(of: otp))
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Text(OneTimePassword.formatted(otp.code(at: context.date)))
-                        .font(.body.monospacedDigit().weight(.medium))
-                    CountdownRing(remaining: otp.secondsRemaining(at: context.date), period: otp.period, size: 20)
-                }
-                .font(.caption)
-            }
-        } else {
+        } else if OneTimePassword(value) == nil {
             Label("This isn't a valid setup key or otpauth:// link.", systemSymbol: .exclamationmarkTriangleFill)
                 .font(.caption)
                 .foregroundStyle(.orange)
+        }
+    }
+
+    private func liveCode(_ otp: OneTimePassword) -> some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            HStack(spacing: 10) {
+                Image(systemSymbol: .checkmarkCircleFill)
+                    .foregroundStyle(.green)
+                Text(summary(of: otp))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                Spacer(minLength: 12)
+                Text(OneTimePassword.formatted(otp.code(at: context.date)))
+                    .font(.title3.monospacedDigit().weight(.medium))
+                    .fixedSize()
+                CountdownRing(remaining: otp.secondsRemaining(at: context.date), period: otp.period, size: 24)
+            }
+            .padding(.vertical, 2)
         }
     }
 
