@@ -29,94 +29,129 @@ struct VaultEditorView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            header
-            iconGrid
-            colorRow
+        VStack(spacing: 0) {
+            Form {
+                Section {
+                    hero
+                }
+                Section {
+                    TextField("Name", text: $draft.name, prompt: Text("Work"))
+                        .focused($isNameFocused)
+                        .onSubmit(save)
+                }
+                Section("Icon") {
+                    iconGrid
+                }
+                Section("Color") {
+                    colorRow
+                }
+            }
+            .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+            Divider()
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
+                Button("Cancel") { dismiss() }
+                    .buttonStyle(.glass)
                     .keyboardShortcut(.cancelAction)
-                Button(request.isNew ? "Create Vault" : "Save") { save() }
+                Button(request.isNew ? "Create" : "Save") { save() }
                     .buttonStyle(.glassProminent)
                     .keyboardShortcut(.defaultAction)
                     .disabled(trimmedName.isEmpty)
             }
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+            .padding(16)
         }
-        .padding(22)
-        .frame(width: 420)
+        .frame(width: 440, height: 640)
         .onAppear { isNameFocused = true }
     }
 
-    private var header: some View {
-        HStack(spacing: 14) {
-            Image(systemSymbol: draft.icon.symbol)
-                .font(.system(size: 26, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 56, height: 56)
-                .background(draft.tint.color.gradient, in: .rect(cornerRadius: 16, style: .continuous))
+    private var hero: some View {
+        VStack(spacing: 10) {
+            IconBadge(symbol: draft.icon.symbol, color: draft.tint.color, size: 64)
                 .contentTransition(.symbolEffect(.replace))
-            VStack(alignment: .leading, spacing: 4) {
-                Text(request.isNew ? "New Vault" : "Edit Vault")
-                    .font(.headline)
-                TextField("Name, e.g. Work", text: $draft.name)
-                    .textFieldStyle(.roundedBorder)
-                    .focused($isNameFocused)
-            }
+                .shadow(color: draft.tint.color.opacity(0.35), radius: 10, y: 4)
+            Text(trimmedName.isEmpty ? "New Vault" : trimmedName)
+                .font(.title2.bold())
+                .foregroundStyle(trimmedName.isEmpty ? .secondary : .primary)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
+                .contentTransition(.opacity)
+            Text("Keep items apart, like work and family. All vaults open with the same unlock.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
     }
 
     private var iconGrid: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.fixed(36), spacing: 8), count: 8), spacing: 8) {
-            ForEach(Vault.Icon.allCases) { icon in
-                Button {
-                    withAnimation(.snappy(duration: 0.2)) { draft.icon = icon }
-                } label: {
-                    Image(systemSymbol: icon.symbol)
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(draft.icon == icon ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
-                        .frame(width: 36, height: 36)
-                        .background(
-                            draft.icon == icon ? AnyShapeStyle(draft.tint.color.gradient) : AnyShapeStyle(.quaternary.opacity(0.5)),
-                            in: .rect(cornerRadius: 10, style: .continuous)
-                        )
-                        .contentShape(.rect)
+        GlassEffectContainer {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 8), spacing: 8) {
+                ForEach(Vault.Icon.allCases) { icon in
+                    let isSelected = draft.icon == icon
+                    Button {
+                        withAnimation(.snappy(duration: 0.2)) { draft.icon = icon }
+                    } label: {
+                        Image(systemSymbol: icon.symbol)
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 36)
+                            .background(isSelected ? draft.tint.color : .clear, in: Self.tile)
+                            .glassEffect(.regular.interactive(), in: Self.tile)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(icon.rawValue)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(icon.rawValue)
-                .accessibilityAddTraits(draft.icon == icon ? .isSelected : [])
             }
         }
+        .padding(.vertical, 4)
     }
 
     private var colorRow: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 0) {
             ForEach(Vault.Tint.allCases) { tint in
+                let isSelected = draft.tint == tint
                 Button {
                     withAnimation(.snappy(duration: 0.2)) { draft.tint = tint }
                 } label: {
                     Circle()
                         .fill(tint.color.gradient)
-                        .frame(width: 22, height: 22)
+                        .frame(width: 26, height: 26)
                         .overlay {
-                            if draft.tint == tint {
-                                Circle().strokeBorder(.white, lineWidth: 2).padding(3)
-                            }
+                            Image(systemSymbol: .checkmark)
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(.white)
+                                .opacity(isSelected ? 1 : 0)
+                                .scaleEffect(isSelected ? 1 : 0.5)
                         }
-                        .contentShape(.circle)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 36)
+                        .background(isSelected ? tint.color.opacity(0.2) : .clear, in: Self.tile)
+                        .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(tint.rawValue)
-                .accessibilityAddTraits(draft.tint == tint ? .isSelected : [])
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
+        .padding(.vertical, 4)
     }
+
+    private static let tile = RoundedRectangle(cornerRadius: 10, style: .continuous)
 
     private var trimmedName: String {
         draft.name.trimmingCharacters(in: .whitespaces)
     }
 
     private func save() {
+        guard !trimmedName.isEmpty else { return }
         var vault = draft
         vault.name = trimmedName
         Task {
