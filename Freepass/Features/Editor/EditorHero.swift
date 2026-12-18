@@ -32,11 +32,12 @@ extension ItemEditorView {
                         vaultMenu
                     }
                     folderMenu
+                    favoriteToggle
                     ForEach(draft.tags, id: \.self) { tag in
                         tagChip(tag)
+                            .transition(.scale(scale: 0.7).combined(with: .opacity))
                     }
-                    TagField(tags: $draft.tags, suggestions: store.allTagNames)
-                    favoriteChip
+                    TagPicker(tags: $draft.tags, suggestions: store.allTagNames)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -80,7 +81,7 @@ extension ItemEditorView {
 
         private func tagChip(_ tag: String) -> some View {
             Button {
-                draft.tags.removeAll { $0 == tag }
+                withAnimation(.snappy(duration: 0.25)) { draft.tags.removeAll { $0 == tag } }
             } label: {
                 chipLabel(tag, symbol: .tagFill, color: Chip.color(forTag: tag), trailing: .xmark)
             }
@@ -89,13 +90,17 @@ extension ItemEditorView {
             .accessibilityLabel("Remove tag \(tag)")
         }
 
-        private var favoriteChip: some View {
+        private var favoriteToggle: some View {
             Button {
                 draft.isFavorite.toggle()
             } label: {
-                chipLabel("Favorite", symbol: draft.isFavorite ? .starFill : .star, color: draft.isFavorite ? .yellow : .secondary)
+                Image(systemSymbol: draft.isFavorite ? .starFill : .star)
+                    .foregroundStyle(draft.isFavorite ? .yellow : .secondary)
+                    .contentTransition(.symbolEffect(.replace))
             }
-            .buttonStyle(.plain)
+            .formIconButton()
+            .help(draft.isFavorite ? "Remove from Favorites" : "Add to Favorites")
+            .accessibilityLabel("Favorite")
             .accessibilityAddTraits(draft.isFavorite ? .isSelected : [])
         }
 
@@ -132,52 +137,6 @@ extension ItemEditorView {
                     draft.folderID = nil
                 }
             }
-        }
-    }
-
-    struct TagField: View {
-        @Binding var tags: [String]
-        let suggestions: [String]
-        @State private var input = ""
-
-        var body: some View {
-            HStack(spacing: 4) {
-                Image(systemSymbol: .plus)
-                    .foregroundStyle(.secondary)
-                TextField("Add tag", text: $input, prompt: Text("Add tag"))
-                    .labelsHidden()
-                    .textFieldStyle(.plain)
-                    .frame(width: 70)
-                    .onSubmit(commit)
-                    .onChange(of: input) { _, newValue in
-                        if newValue.contains(",") { commit() }
-                    }
-                    .textInputSuggestions {
-                        ForEach(filteredSuggestions, id: \.self) { tag in
-                            Text(tag).textInputCompletion(tag)
-                        }
-                    }
-            }
-            .font(.callout.weight(.medium))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(.secondary.opacity(0.14), in: .capsule)
-            .fixedSize()
-        }
-
-        private var filteredSuggestions: [String] {
-            let query = input.trimmingCharacters(in: .whitespaces)
-            return suggestions
-                .filter { tag in !tags.contains { $0.caseInsensitiveCompare(tag) == .orderedSame } }
-                .filter { query.isEmpty || $0.localizedStandardContains(query) }
-                .prefix(8)
-                .map { $0 }
-        }
-
-        private func commit() {
-            let new = input.split(separator: ",").map { String($0) }
-            tags = VaultStore.normalizedTags(tags + new)
-            input = ""
         }
     }
 }

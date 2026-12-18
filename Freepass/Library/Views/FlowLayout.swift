@@ -33,7 +33,8 @@ struct FlowLayout: Layout {
                 let proposal = fits && extra == 0
                     ? ProposedViewSize.unspecified
                     : ProposedViewSize(width: width, height: line.height)
-                subviews[index].place(at: CGPoint(x: x, y: y), proposal: proposal)
+                let dy = centersRows ? (line.height - subviews[index].sizeThatFits(proposal).height) / 2 : 0
+                subviews[index].place(at: CGPoint(x: x, y: y + dy), proposal: proposal)
                 x += width + spacing
             }
             y += line.height + lineSpacing
