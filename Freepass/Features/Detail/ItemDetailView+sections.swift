@@ -112,7 +112,7 @@ extension ItemDetailView {
                 }
                 if item.allowsAgentAccess {
                     card(
-                        symbol: .cpu, color: .purple,
+                        symbol: .cpu, color: .cyan,
                         title: "Agent access",
                         detail: "Each request asks for Touch ID"
                     )
@@ -149,6 +149,46 @@ extension ItemDetailView {
             case .expired: .red
             case .expiringSoon: .orange
             case .valid, .none: .green
+            }
+        }
+    }
+
+    struct SecureNoteRow: View {
+        let text: String
+        @Environment(ClipboardService.self) private var clipboard
+        @State private var isRevealed = false
+
+        var body: some View {
+            HStack(alignment: .top, spacing: 8) {
+                if isRevealed {
+                    Text(text)
+                        .textSelection(.enabled)
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(String(repeating: "•", count: 24))
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel("Secure note hidden")
+                }
+                Spacer(minLength: 0)
+                HStack(spacing: 4) {
+                    Button {
+                        withAnimation(.snappy(duration: 0.25)) { isRevealed.toggle() }
+                    } label: {
+                        Image(systemSymbol: isRevealed ? .eyeSlash : .eye)
+                    }
+                    .help(isRevealed ? "Hide" : "Reveal")
+                    .accessibilityLabel(isRevealed ? "Hide secure note" : "Reveal secure note")
+                    Button {
+                        clipboard.copy(text, label: "Secure Note", kind: .secret)
+                    } label: {
+                        Image(systemSymbol: .documentOnDocument)
+                    }
+                    .help("Copy Secure Note")
+                    .accessibilityLabel("Copy secure note")
+                }
+                .formIconButton()
+                .foregroundStyle(.secondary)
             }
         }
     }

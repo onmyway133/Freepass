@@ -28,8 +28,8 @@ struct ItemDetailView: View {
                 }
             }
             fieldSections
-            customFieldsSection
             notesSection
+            customFieldsSection
             Section {
             } footer: {
                 MetadataFooter(item: item)
@@ -81,13 +81,17 @@ struct ItemDetailView: View {
     private var notesSection: some View {
         if !item.notes.isEmpty {
             Section {
-                Text(item.notes)
-                    .textSelection(.enabled)
-                    .lineSpacing(3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                if item.kind == .note {
+                    Text(item.notes)
+                        .textSelection(.enabled)
+                        .lineSpacing(3)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    SecureNoteRow(text: item.notes)
+                }
             } header: {
                 if item.kind != .note {
-                    SectionTitle("Notes")
+                    SectionTitle("Secure Note")
                 }
             }
         }

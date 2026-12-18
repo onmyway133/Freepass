@@ -6,6 +6,9 @@ Logins, API credentials, credit cards, software licenses, bank accounts, secure 
 identities, documents (passports, IDs), memberships, servers, and Wi-Fi. Long forms are grouped
 into sections, and any item can have custom fields.
 
+Every item also has a **Secure Note**. It stays hidden like a password until you reveal it, and
+copying it follows the same clipboard rules as any other secret.
+
 A software license holds the key plus extra keys, license type, version, publisher, registered
 email, order number, purchase date, price, seats, and when updates end.
 
@@ -16,10 +19,12 @@ all). Drag an item onto a vault to move it. One unlock opens every vault.
 
 ## Folders, tags, favorites, search
 
-Make a folder or a tag from the toolbar's New menu, or type a tag in the item editor. Drag items
-onto a folder, a tag, or Favorites in the sidebar. Right-click a tag to delete it from every item.
+Make a folder or a tag from the toolbar's New menu. In the item editor, **Add Tag** lists every
+tag: click to turn them on or off, or type a new name and press Return. Drag items onto a folder,
+a tag, or Favorites in the sidebar. Right-click a tag to delete it from every item.
 
-Search covers titles, usernames, websites, tags, and notes. It never searches secret values.
+Search covers titles, usernames, websites, tags, and notes, including the Secure Note on any
+item. It never searches passwords, keys, or other secret fields.
 
 ## Expiry and reminders
 

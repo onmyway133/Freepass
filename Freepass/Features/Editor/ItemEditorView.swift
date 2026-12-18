@@ -44,8 +44,8 @@ struct ItemEditorView: View {
         Form {
             Section { EditorHero(draft: $draft, titlePrompt: titlePrompt) }
             fieldsSection
-            CustomFieldsSection(fields: $draft.customFields)
             notesSection
+            CustomFieldsSection(fields: $draft.customFields)
             SecuritySection(draft: $draft)
         }
         .formStyle(.grouped)
@@ -85,7 +85,7 @@ struct ItemEditorView: View {
     }
 
     private var notesSection: some View {
-        Section(draft.kind == .note ? "Note" : "Notes") {
+        Section(draft.kind == .note ? "Note" : "Secure Note") {
             TextEditor(text: $draft.notes)
                 .font(.body)
                 .frame(minHeight: draft.kind == .note ? 200 : 70)
