@@ -15,6 +15,10 @@ enum SnapshotDriver {
     }
 
     static func run(vm: MainViewModel) {
+        if UserDefaults.standard.string(forKey: "FreepassScenes") != nil {
+            runScenes(vm: vm)
+            return
+        }
         guard let directory else { return }
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let mode = UserDefaults.standard.string(forKey: "FreepassAppearance") ?? "light"
@@ -26,9 +30,7 @@ enum SnapshotDriver {
             ("all-vaults", { vm.vaultID = nil }),
             ("work-vault", { vm.vaultID = store.vaults.first { $0.name == "Work" }?.id }),
             ("personal", { vm.vaultID = Vault.defaultID }),
-            ("sorted-kind", { Settings.shared.listSort = .kind }),
             ("note", {
-                Settings.shared.listSort = .name
                 vm.selectedItemID = store.items.first { $0.kind == .note }?.id
             }),
             ("login", { vm.selectedItemID = store.items.first { $0.kind == .login }?.id }),
@@ -95,6 +97,14 @@ enum SnapshotDriver {
                 }
                 saveWindows(named: name, mode: mode, in: directory)
             }
+            let vaults: [(String, VaultEditorView.Request)] = [
+                ("new-vault", .init(vault: Vault(name: "", icon: .briefcase, tint: .teal), isNew: true)),
+                ("edit-vault", .init(vault: Vault(name: "Family", icon: .family, tint: .pink), isNew: false)),
+            ]
+            for (name, request) in vaults {
+                save(view: VaultEditorView(request: request) { _ in }.environment(store), size: CGSize(width: 440, height: 640),
+                     to: directory.appending(path: "\(name)-\(mode).png"))
+            }
             for pane in SettingsView.Pane.allCases {
                 save(view: SettingsSnapshot(pane: pane), size: CGSize(width: 680, height: 480),
                      to: directory.appending(path: "settings-\(pane.rawValue)-\(mode).png"))
@@ -105,6 +115,99 @@ enum SnapshotDriver {
             print("SNAPSHOT done \(directory.path)")
             NSApp.terminate(nil)
         }
+    }
+
+    private static var hasRunScenes = false
+
+    static func runScenes(vm: MainViewModel) {
+        guard !hasRunScenes else { return }
+        hasRunScenes = true
+        let mode = UserDefaults.standard.string(forKey: "FreepassAppearance") ?? "light"
+        NSApp.appearance = NSAppearance(named: mode == "dark" ? .darkAqua : .aqua)
+        let store = VaultStore.shared
+
+        func show(_ sidebar: MainViewModel.SidebarSelection, _ title: String?) {
+            vm.editor = nil
+            vm.sharing = nil
+            vm.vaultID = nil
+            vm.sidebar = sidebar
+            vm.selectedItemID = store.items.first { $0.title == title }?.id
+        }
+
+        let scenes: [(String, () -> Void)] = [
+            ("overview", { show(.all, nil) }),
+            ("login", { show(.all, "Mail") }),
+            ("api-key", { show(.agentAccess, "AI Provider") }),
+            ("license", { show(.kind(.license), "Photo Editor Pro") }),
+            ("card", { show(.kind(.card), "Travel Card") }),
+            ("editor", {
+                show(.all, "Mail")
+                if let item = store.items.first(where: { $0.title == "Mail" }) { vm.startEdit(item) }
+            }),
+            ("new-item", { show(.all, "Mail"); vm.startNew(kind: .login) }),
+            ("send", { show(.all, "Mail"); vm.sharing = store.items.first { $0.title == "Mail" } }),
+            ("lock", { show(.all, nil); LockService.shared.lock() }),
+        ]
+
+        Task {
+            while LockService.shared.phase != .unlocked {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+            guard let window = NSApp.windows.filter(\.isVisible).max(by: { $0.frame.width < $1.frame.width }) else { return }
+            window.setContentSize(CGSize(width: 1180, height: 760))
+            window.center()
+            window.ignoresMouseEvents = true
+            NSApp.activate()
+            let backing = makeBacking(behind: window, isDark: mode == "dark")
+            defer { backing.close() }
+
+            signal(SIGUSR1, SIG_IGN)
+            let source = DispatchSource.makeSignalSource(signal: SIGUSR1, queue: .main)
+            let (captured, continuation) = AsyncStream.makeStream(of: Void.self)
+            source.setEventHandler { continuation.yield() }
+            source.resume()
+            var next = captured.makeAsyncIterator()
+
+            if UserDefaults.standard.string(forKey: "FreepassScenes") == "door" {
+                LockService.shared.lock()
+                try? await Task.sleep(for: .seconds(1))
+                FileHandle.standardOutput.write(Data("SCENE door \(window.windowNumber) \(getpid())\n".utf8))
+                await next.next()
+                LockService.shared.unlockDemo()
+                try? await Task.sleep(for: .seconds(5))
+                NSApp.terminate(nil)
+                return
+            }
+
+            try? await Task.sleep(for: .seconds(1))
+            for (name, step) in scenes {
+                if window.attachedSheet != nil {
+                    vm.editor = nil
+                    vm.sharing = nil
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
+                step()
+                try? await Task.sleep(for: .milliseconds(900))
+                repeat {
+                    if !NSApp.isActive {
+                        while !NSApp.isActive { try? await Task.sleep(for: .milliseconds(50)) }
+                        try? await Task.sleep(for: .milliseconds(500))
+                    }
+                    FileHandle.standardOutput.write(Data("SCENE \(name) \(window.windowNumber) \(getpid())\n".utf8))
+                    await next.next()
+                } while !NSApp.isActive
+            }
+            NSApp.terminate(nil)
+        }
+    }
+
+    private static func makeBacking(behind window: NSWindow, isDark: Bool) -> NSWindow {
+        let frame = (window.screen ?? NSScreen.main)?.frame ?? window.frame
+        let backing = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        backing.isReleasedWhenClosed = false
+        backing.backgroundColor = isDark ? NSColor(white: 0.16, alpha: 1) : NSColor(white: 0.97, alpha: 1)
+        backing.order(.below, relativeTo: window.windowNumber)
+        return backing
     }
 
     private static func saveWindows(named name: String, mode: String, in directory: URL) {

@@ -9,11 +9,11 @@ import Foundation
 
 enum DemoData {
     static func make() -> (items: [VaultItem], folders: [Folder], vaults: [Vault]) {
-        let workVault = Vault(name: "Work", icon: .briefcase, tint: .purple)
-        let familyVault = Vault(name: "Family", icon: .family, tint: .orange)
+        let workVault = Vault(name: "Work", icon: .briefcase, tint: .green)
+        let familyVault = Vault(name: "Family", icon: .family, tint: .pink)
         var work = Folder(name: "Projects")
         work.vaultID = workVault.id
-        let personal = Folder(name: "Personal")
+        let personal = Folder(name: "Everyday")
         let day: TimeInterval = 86_400
 
         var mail = VaultItem(kind: .login, title: "Mail")
@@ -22,7 +22,8 @@ enum DemoData {
         mail[.website] = "mail.example.com"
         mail.folderID = personal.id
         mail.isFavorite = true
-        mail.tags = ["personal"]
+        mail.tags = ["email"]
+        mail.notes = "Recovery phone is the old number.\nAsk for a human if the reset fails."
         mail[.oneTimeCode] = "otpauth://totp/Mail:khoa@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Mail"
 
         var git = VaultItem(kind: .login, title: "Code Host")
