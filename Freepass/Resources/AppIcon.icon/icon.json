@@ -1,9 +1,12 @@
 {
-  "fill" : { "linear-gradient" : [ "srgb:0.16000,0.19000,0.32000,1.00000", "srgb:0.05000,0.06000,0.13000,1.00000" ] },
+  "fill-specializations" : [
+    { "value" : { "solid" : "srgb:1.00000,1.00000,1.00000,1.00000" } },
+    { "appearance" : "dark", "value" : { "solid" : "srgb:1.00000,1.00000,1.00000,1.00000" } }
+  ],
   "groups" : [
     {
       "layers" : [
-        { "glass" : false, "image-name" : "laurel-key.png", "name" : "laurel-key", "position" : { "scale" : 0.86, "translation-in-points" : [ 0, 0 ] } }
+        { "glass" : false, "image-name" : "laurel-key.png", "name" : "laurel-key", "position" : { "scale" : 0.9, "translation-in-points" : [ 0, 0 ] } }
       ],
       "shadow" : { "kind" : "layer-color", "opacity" : 0.6 },
       "translucency" : { "enabled" : false, "value" : 0 }
