@@ -1,41 +1,35 @@
 <p align="center"><img src="docs/images/icon.png" width="128" alt="Freepass icon"></p>
 
-# Freepass
+<h1 align="center">Freepass</h1>
 
-An open-source password and credential manager for macOS. Everything lives in your iCloud Keychain:
-no account, no server.
+<p align="center">A free, open source password manager for Mac.<br>Everything lives in your iCloud Keychain. No account, no server.</p>
 
-![Freepass showing a software license in the Work vault](docs/images/all-vaults.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/login-dark.png"><img src="docs/images/login-light.png" alt="Freepass showing a login with a live two-factor code"></picture>
 
-## Features
+## Get it
 
-- **Every kind of secret.** Logins, API keys, cards, software licenses, bank accounts, notes,
-  identities, documents, memberships, servers, and Wi-Fi, plus your own fields.
-- **Vaults.** Personal, Work, and Family on a rail.
-- **Expiry reminders.** See what's expired or due soon, and get a notification before it lapses.
-- **Two-factor codes.** Paste a setup key, an `otpauth://` link, or a QR code screenshot, and
-  copy the current code from the item or the list.
-- **Send one item.** Share a single item as a passphrase-encrypted file through AirDrop,
-  Messages, or Mail. The other person opens it in Freepass.
-- **Touch ID.** Unlock with Touch ID or your Mac password. Locks itself when idle or asleep.
-- **Safe clipboard.** Copied secrets skip clipboard history and clear after 30 seconds.
-- **Agents, with your OK.** Claude Code and other MCP clients can ask for the keys you share.
-  Each request shows a Touch ID prompt.
-- **Sandbox mode.** Switch to sample data from the vault rail, and back.
+[Download the latest release](https://github.com/onmyway133/Freepass/releases/latest), open the DMG,
+and drag Freepass to Applications. Requires macOS 26 or later.
 
-| Unlock | Credit card |
+## What it does
+
+- Keeps logins, API keys, cards, licenses, notes, and more, in separate vaults
+- Shows two-factor codes next to the password
+- Lets coding agents ask for a key, and you approve each request with Touch ID
+- Reminds you before something expires
+- Sends one item as an encrypted file
+
+| Keys for agents | New item |
 | --- | --- |
-| ![Lock screen](docs/images/lock.png) | ![Credit card detail](docs/images/card.png) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/api-key-dark.png"><img src="docs/images/api-key-light.png" alt="An API key that agents can request with Touch ID"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/new-item-dark.png"><img src="docs/images/new-item-light.png" alt="Choosing a kind for a new item"></picture> |
 
-Requires macOS 26.
+## Learn more
 
-## Docs
-
+- [Features](docs/features.md)
 - [Agents and MCP](docs/mcp.md)
-- [Features in detail](docs/features.md)
 - [How data is stored](docs/storage.md)
-- [Building and contributing](CONTRIBUTING.md)
+- [Build it and contribute](CONTRIBUTING.md)
 
 ## License
 
-[AGPL-3.0](LICENSE). By Khoa Pham.
+[AGPL-3.0](LICENSE)

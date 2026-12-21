@@ -4,13 +4,21 @@ Thanks for helping. Freepass holds people's passwords, so changes are reviewed w
 
 ## Reporting a bug
 
-Open an issue with:
+Open an [issue](https://github.com/onmyway133/Freepass/issues) with:
 
 - your macOS version and Freepass version (Settings > About)
 - the steps to reproduce it
 - what you expected, and what happened
 
-**Security issues:** please don't open a public issue. Contact the author privately first.
+Leave real passwords, keys, and names out of the report. If you need a screenshot, switch to
+Sandbox mode first (the theater masks in the vault rail), so it only shows sample data. Freepass
+hides its windows from screenshots by default; you can turn that off in Settings > Security.
+
+## Reporting a security problem
+
+Please don't open a public issue. Use
+[Report a vulnerability](https://github.com/onmyway133/Freepass/security/advisories/new) so only
+the maintainer sees it.
 
 ## Proposing changes
 
@@ -18,32 +26,17 @@ Open an issue with:
 - Bigger changes (new item kinds, storage format, agent protocol): open an issue first so we can
   agree on the approach.
 
-Pull request rules:
-
-- One change per pull request.
-- Follow the style of the surrounding code: Swift 6, SwiftUI, `Features/<Feature>/` and
-  `Library/<Kind>/`, a file header on every Swift file.
-- Add a Swift Testing test for any logic you add (parsing, expiry rules, generators).
-- Never log, print, or send secret values anywhere. Freepass has no network access, and it stays that way.
-
-## License
-
-By sending a pull request, you agree that your contribution is licensed under the
-[AGPL-3.0](LICENSE), the same license as the rest of Freepass.
-
 ## Building
 
-Requirements: Xcode 27.2 or later on macOS 26 or later.
+You need Xcode 27.2 or later on macOS 26 or later. Xcode fetches the one dependency,
+[SFSafeSymbols](https://github.com/SFSafeSymbols/SFSafeSymbols).
 
 ```sh
 git clone https://github.com/onmyway133/Freepass
 cd Freepass
-open Freepass.xcodeproj
 ```
 
-iCloud Keychain sync and agent access need the app to be signed with a team that owns the
-`com.onmyway133.Freepass` keychain group and app group. To build without that team, sign ad hoc
-with the local entitlements:
+You don't need an Apple developer account. Build with ad hoc signing and the local entitlements:
 
 ```sh
 xcodebuild -project Freepass.xcodeproj -scheme Freepass -derivedDataPath build \
@@ -51,16 +44,57 @@ xcodebuild -project Freepass.xcodeproj -scheme Freepass -derivedDataPath build \
   CODE_SIGN_ENTITLEMENTS=Support/FreepassLocal.entitlements build
 ```
 
-That build keeps the vault in your local login keychain without sync. Agent access is not
-available in it.
+That build keeps the vault in your local login keychain. iCloud Keychain sync and agent access
+don't work in it, because they need the keychain group and app group of the official signing team.
 
-Tests:
+To try it with sample data and no unlock prompt:
+
+```sh
+build/Build/Products/Debug/Freepass.app/Contents/MacOS/Freepass -FreepassDemo YES
+```
+
+## Testing
 
 ```sh
 xcodebuild -project Freepass.xcodeproj -scheme FreepassTests -derivedDataPath build \
   CODE_SIGNING_ALLOWED=NO test
 ```
 
-Any build can switch to Sandbox mode (sample data) from the vault rail. Debug builds can also open it at launch:
-`Freepass.app/Contents/MacOS/Freepass -FreepassDemo YES`. `tools/snap.sh` renders every page in
-light and dark mode from that sample vault.
+Tests use Swift Testing and cover logic, not views.
+
+For UI changes, `tools/snap.sh` renders every page in light and dark mode into
+`/tmp/Freepass-shots`. It needs the build above and no extra permission, but leaves out Liquid
+Glass. `tools/screenshots.sh` photographs the real window instead, and is how the README images are
+made. It needs Screen Recording permission for your terminal.
+
+## Where things are
+
+| Path | What's there |
+| --- | --- |
+| `Freepass/Features/` | One folder per screen: items, detail, editor, lock, settings |
+| `Freepass/Library/Models/` | Items, fields, vaults, folders, one-time codes |
+| `Freepass/Library/Services/` | Keychain, locking, clipboard, sharing, reminders, agent requests |
+| `freepass-cli/` | The bundled command line tool and MCP server |
+| `Shared/` | The protocol between the app and the command line tool |
+| `FreepassTests/` | Tests |
+
+[How data is stored](docs/storage.md) and [Agents and MCP](docs/mcp.md) explain the parts that
+matter most for security.
+
+Working with a coding agent? Point it at this file and the `docs` folder. They have the build and
+test commands and the rules it should follow. Read what it wrote before you open a pull request.
+
+## Pull requests
+
+- One change per pull request.
+- Follow the style of the surrounding code: Swift 6, SwiftUI, 4 spaces, a file header on every
+  Swift file.
+- Add a test for any logic you add (parsing, expiry rules, generators).
+- Include light and dark screenshots for UI changes.
+- Never log, print, or send secret values. Freepass has no network access, and it stays that way.
+- Don't change the storage format without a way to read existing items.
+
+## License
+
+By sending a pull request, you agree that your contribution is licensed under the
+[AGPL-3.0](LICENSE), the same license as the rest of Freepass.
