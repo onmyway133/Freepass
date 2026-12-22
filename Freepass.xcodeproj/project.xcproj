@@ -17,6 +17,12 @@
       "version": {
         "up-to-next-major-version": "7.0.0",
       },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/sparkle-project/Sparkle",
+      "version": {
+        "up-to-next-major-version": "2.11.0",
+      },
     },
   ],
   "files": [
@@ -58,6 +64,10 @@
         {
           "package": "SFSafeSymbols",
           "product-name": "SFSafeSymbols",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "Sparkle",
+          "product-name": "Sparkle",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],

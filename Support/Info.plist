@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Merged with the generated Info.plist. Declares the encrypted .freepass item file. -->
+<!-- Merged with the generated Info.plist. Declares the encrypted .freepass item file and sets up
+     Sparkle updates. Sparkle's downloader and installer run as separate services, so the app
+     itself needs no network entitlement. -->
 <plist version="1.0">
 <dict>
 	<key>CFBundleDocumentTypes</key>
@@ -38,5 +40,17 @@
 			</dict>
 		</dict>
 	</array>
+	<key>SUFeedURL</key>
+	<string>https://raw.githubusercontent.com/onmyway133/archives/master/Freepass.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>pZM9DGN4f1avTzJhJQ1MdfMOIyih2oz0ramXnfn5JU8=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+	<key>SUEnableDownloaderService</key>
+	<true/>
+	<key>SUEnableInstallerLauncherService</key>
+	<true/>
 </dict>
 </plist>

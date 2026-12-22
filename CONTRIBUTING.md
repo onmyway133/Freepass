@@ -91,7 +91,8 @@ test commands and the rules it should follow. Read what it wrote before you open
   Swift file.
 - Add a test for any logic you add (parsing, expiry rules, generators).
 - Include light and dark screenshots for UI changes.
-- Never log, print, or send secret values. Freepass has no network access, and it stays that way.
+- Never log, print, or send secret values. The app has no network access, and it stays that way.
+  Only Sparkle's separate downloader service goes online, to fetch updates.
 - Don't change the storage format without a way to read existing items.
 
 ## License

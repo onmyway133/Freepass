@@ -124,12 +124,29 @@ extension SettingsView {
     }
 
     struct AboutPane: View {
+        @State private var checksAutomatically = UpdaterService.shared.automaticallyChecksForUpdates.wrappedValue
+
         var body: some View {
             Form {
                 Section {
                     LabeledContent("Version", value: Bundle.main.versionString)
                     LabeledContent("Author", value: "Khoa Pham")
                     Link("Source code on GitHub", destination: URL(string: "https://github.com/onmyway133/Freepass")!)
+                }
+                Section {
+                    Toggle("Check for updates automatically", isOn: $checksAutomatically)
+                        .onChange(of: checksAutomatically) { _, isOn in
+                            UpdaterService.shared.automaticallyChecksForUpdates.wrappedValue = isOn
+                        }
+                    LabeledContent("New version") {
+                        Button("Check Now") { UpdaterService.shared.checkForUpdates() }
+                            .buttonStyle(.glass)
+                            .buttonBorderShape(.capsule)
+                    }
+                } header: {
+                    Text("Updates")
+                } footer: {
+                    Text("Update checks ask GitHub for the latest version. They never include anything from your vault.")
                 }
             }
         }
