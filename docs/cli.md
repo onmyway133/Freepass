@@ -33,7 +33,7 @@ The tool only sees items you share:
 | Command | What it does |
 | --- | --- |
 | `freepass list` | Lists shared items with their variable names and expiry dates. No secrets. |
-| `freepass run <name>... -- <command>` | Runs a command with secrets in its environment |
+| `freepass run <name>... -- <command>` | Runs a command with secrets in its environment, and hides them from its output |
 | `freepass get <name>` | Prints the item's main secret |
 | `freepass get <name> --field <field>` | Prints another field of the item |
 | `freepass code <name>` | Prints the current two-factor code |
@@ -57,6 +57,9 @@ freepass run OPENAI_API_KEY -- npm run eval
 freepass run OPENAI_API_KEY GITHUB_TOKEN -- ./deploy.sh
 ```
 
+The Touch ID prompt shows the command. A long command, or one with several lines, opens in a window
+first so you can read all of it.
+
 You approve once for all the names, up to 20. Each secret goes into the item's **Environment
 Variable**. If that's empty, the name you typed is used, so it has to be a valid variable name.
 
@@ -65,6 +68,16 @@ have the value:
 
 ```sh
 freepass run API_TOKEN -- sh -c 'curl -H "Authorization: Bearer $API_TOKEN" https://api.example.com'
+```
+
+Secrets that show up in the output are replaced with `<concealed by Freepass>`. That includes base64,
+hex, URL-encoded, and JSON-escaped copies. Secrets shorter than 4 characters aren't hidden.
+
+To hide secrets, `run` reads the command's output before you see it, so the command isn't connected
+to your terminal directly. For editors, colored output, and other interactive programs, turn that off:
+
+```sh
+freepass run DB_PASSWORD --no-masking -- ./console
 ```
 
 ### Print one value
@@ -86,6 +99,10 @@ don't have one, so they can't be shared this way. Common `--field` names:
 
 For a custom field, use its label. Empty fields aren't returned. `get` prints the secret in your
 terminal, so prefer `run` when a command needs it.
+
+`get` only prints to a terminal. Piping it to another program, or using `$(freepass get ...)` in a
+script, is refused, because that's also how a coding agent would read it. Use `run` instead, or turn on
+**Let agents read secret values** in Settings > Agents. `code` works everywhere, since codes expire.
 
 ## Keep tokens out of mcp.json
 
@@ -112,12 +129,20 @@ You approve each time the server starts. Freepass has to be open by then.
 The server, and anything it starts, can read the token while it runs. This keeps the token out of
 files. It doesn't protect you from an MCP server you don't trust.
 
+## With coding agents
+
+An agent that sees a secret sends it to its model provider, and may save it in a session file on your
+Mac. Let it use `freepass run`, or the [MCP server](mcp.md), so it only sees the command's output.
+
 ## When something doesn't work
 
 | Message | What to do |
 | --- | --- |
 | `Freepass is not running` | Open Freepass, and check that Settings > Agents says Listening |
-| `No credentials are shared with agents` | Run `freepass ping` first: `list` also says this when it can't reach Freepass. Then share an item. |
+| `No credentials are shared with agents` | Turn on **Allow agent access** on an item |
+| `Freepass doesn't hand secret values to agents or other programs` | Use `run`. See [Print one value](#print-one-value). |
+| `Freepass only answers its own command line tool` | Restart your agent or MCP server. It still runs the tool from before an update. |
+| `isn't a genuine copy of Freepass` | Something else is answering in place of Freepass. Quit it, and open the official app. |
 | `No credential named "..." is shared with agents` | Check the name, and turn on **Allow agent access** for the item |
 | `"..." has expired` | Renew the item in Freepass. Expired items are refused. |
 | `Request was not approved` | The Touch ID prompt was cancelled or failed. Run the command again. |
