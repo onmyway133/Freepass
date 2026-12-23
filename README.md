@@ -18,6 +18,7 @@ and drag Freepass to Applications. Requires macOS 26 or later.
 - Lets coding agents ask for a key, and you approve each request with Touch ID
 - Reminds you before something expires
 - Sends one item as an encrypted file
+- Imports from 1Password, Apple Passwords, Bitwarden, and CSV files
 
 | Keys for agents | New item |
 | --- | --- |

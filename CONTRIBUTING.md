@@ -73,7 +73,7 @@ made. It needs Screen Recording permission for your terminal.
 | --- | --- |
 | `Freepass/Features/` | One folder per screen: items, detail, editor, lock, settings |
 | `Freepass/Library/Models/` | Items, fields, vaults, folders, one-time codes |
-| `Freepass/Library/Services/` | Keychain, locking, clipboard, sharing, reminders, agent requests |
+| `Freepass/Library/Services/` | Keychain, locking, clipboard, sharing, import, reminders, agent requests |
 | `freepass-cli/` | The bundled command line tool and MCP server |
 | `Shared/` | The protocol between the app and the command line tool |
 | `FreepassTests/` | Tests |
@@ -87,8 +87,9 @@ test commands and the rules it should follow. Read what it wrote before you open
 ## Pull requests
 
 - One change per pull request.
-- Follow the style of the surrounding code: Swift 6, SwiftUI, 4 spaces, a file header on every
-  Swift file.
+- Follow the style of the surrounding code: Swift 6, SwiftUI, 4 spaces.
+- Start every Swift file with the copyright header the others have, and add no other comments. Put
+  what people need to know in `docs`.
 - Add a test for any logic you add (parsing, expiry rules, generators).
 - Include light and dark screenshots for UI changes.
 - Never log, print, or send secret values. The app has no network access, and it stays that way.

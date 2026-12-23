@@ -59,6 +59,24 @@ rounds, random salt). A wrong passphrase or a changed file won't open. The copy 
 change when you edit the original, and there's no way to take it back, so change the password if
 it went to the wrong person.
 
+## Importing
+
+Choose File > Import from Another App (⇧⌘I) and pick a file you exported from:
+
+| App | Format | What comes over |
+| --- | --- | --- |
+| 1Password | `.1pux` | Every item kind, custom fields, tags, favorites, two-factor codes |
+| Bitwarden | `.json` or `.zip`, not encrypted | Every item kind, custom fields, folders, favorites, two-factor codes |
+| Apple Passwords | `.csv` | Logins, notes, two-factor codes |
+| Other apps and browsers | `.csv` with a header row and a password column | Logins. Unknown columns become hidden custom fields |
+
+You see what will be added, and choose the vault, before anything is saved. Several 1Password
+vaults become folders. Archived items get an "Archived" tag. Items already in the vault are skipped,
+so importing the same file twice is safe.
+
+Passkeys, attached files, and old passwords aren't imported. The file is read in memory and never
+copied, but the export itself isn't encrypted, so delete it when you're done.
+
 ## Clipboard
 
 Copied secrets are marked `org.nspasteboard.ConcealedType` and `TransientType` (plus
