@@ -105,6 +105,11 @@ extension SettingsView {
                     .onChange(of: settings.agentAccessEnabled) { _, isOn in
                         isOn ? server.start() : server.stop()
                     }
+                    Toggle(isOn: $settings.agentsCanReadValues) {
+                        Text("Let agents read secret values")
+                        Text("Off is safer. A value an agent reads is sent to its model provider, and may be saved in its session files. With this off, agents can still run commands that use the secret.")
+                    }
+                    .disabled(!settings.agentAccessEnabled)
                     LabeledContent("Status") {
                         Text(server.isRunning ? "Listening" : (server.lastError ?? "Off"))
                             .foregroundStyle(server.isRunning ? .green : .secondary)
@@ -116,7 +121,7 @@ extension SettingsView {
                 } header: {
                     Text("MCP")
                 } footer: {
-                    Text("Agents call list_credentials and get_credential. Each get shows a Touch ID prompt in Freepass first.")
+                    Text("Agents call list_credentials and run_with_credentials. You see each command in the Touch ID prompt, and secrets are hidden from its output. Reconnect your agent after you change what it can read.")
                 }
                 AccessLogSection()
             }

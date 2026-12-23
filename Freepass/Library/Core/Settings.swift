@@ -21,4 +21,5 @@ final class Settings: ObservableObject {
     @AppStorage("reminders.enabled") var remindsBeforeExpiry = true
     @AppStorage("reminders.leadDays") var reminderLeadDays = 7
     @AppStorage("agent.enabled") var agentAccessEnabled = true
+    @AppStorage("agent.readsValues") var agentsCanReadValues = false
 }

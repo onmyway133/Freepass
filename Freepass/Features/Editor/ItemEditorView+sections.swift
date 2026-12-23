@@ -34,7 +34,7 @@ extension ItemEditorView {
                         if draft.expiresAt == nil {
                             Text("Tip: set an expiry date on credentials you share with agents.")
                         }
-                        Text("Agents ask for it as `freepass get \(agentName)`.")
+                        Text("Agents use it with `freepass run \(agentName) -- <command>`.")
                     }
                 }
             }

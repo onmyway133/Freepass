@@ -85,9 +85,16 @@ final class LockService {
         phase = .locked
     }
 
-    nonisolated static func authenticate(reason: String) async throws {
-        let context = LAContext()
+    nonisolated static func authenticate(reason: String, timeout: Duration? = nil) async throws {
+        nonisolated(unsafe) let context = LAContext()
         context.localizedFallbackTitle = "Use Password"
+        let expiry = timeout.map { timeout in
+            Task {
+                try await Task.sleep(for: timeout)
+                context.invalidate()
+            }
+        }
+        defer { expiry?.cancel() }
         try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)
     }
 

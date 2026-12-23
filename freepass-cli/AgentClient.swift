@@ -15,12 +15,14 @@ struct AgentClient {
         case notRunning
         case denied(String)
         case broken
+        case untrusted
 
         var description: String {
             switch self {
             case .notRunning: "Freepass is not running. Open Freepass and turn on agent access in Settings."
             case .denied(let message): message
-            case .broken: "Freepass sent an unreadable reply."
+            case .broken: "Freepass sent an unreadable reply. Update Freepass, then restart your agent."
+            case .untrusted: "The app answering isn't a genuine copy of Freepass, so nothing was sent."
             }
         }
     }
@@ -33,21 +35,45 @@ struct AgentClient {
         try send(.init(operation: .list, client: Self.clientName, purpose: purpose)).items ?? []
     }
 
-    func get(_ names: [String]) -> [AgentProtocol.Credential] {
-        do {
-            let response = try send(.init(operation: .get, names: names, client: Self.clientName, purpose: purpose))
-            guard let credentials = response.credentials, credentials.count == names.count else {
-                throw Failure.broken
-            }
-            return credentials
-        } catch {
-            fail("\(error)")
-        }
+    func allowsReading() -> Bool {
+        (try? send(.init(operation: .ping)))?.allowsReading == true
     }
 
-    func getThrowing(_ names: [String], purpose: String?) throws -> [AgentProtocol.Credential] {
-        let response = try send(.init(operation: .get, names: names, client: Self.clientName, purpose: purpose ?? self.purpose))
-        guard let credentials = response.credentials else { throw Failure.broken }
+    func read(
+        _ name: String, field: String? = nil, purpose: String? = nil, to destination: AgentProtocol.Request.Destination
+    ) throws -> AgentProtocol.Credential {
+        try credentials(.init(
+            operation: .get, names: [name], client: Self.clientName, purpose: purpose ?? self.purpose,
+            field: field, destination: destination
+        ))[0]
+    }
+
+    func code(_ name: String) throws -> String {
+        try credentials(.init(operation: .code, names: [name], client: Self.clientName, purpose: purpose))[0].value
+    }
+
+    func secrets(
+        for names: [String], toRun command: [String], masksOutput: Bool, purpose: String? = nil
+    ) throws -> [String: String] {
+        let credentials = try credentials(.init(
+            operation: .run, names: names, client: Self.clientName, purpose: purpose ?? self.purpose,
+            command: command, masksOutput: masksOutput
+        ))
+        var secrets: [String: String] = [:]
+        for (name, credential) in zip(names, credentials) {
+            let variable = credential.envVariable ?? name
+            guard variable.range(of: #"^[A-Za-z_][A-Za-z0-9_]*$"#, options: .regularExpression) != nil else {
+                throw Failure.denied("\"\(variable)\" is not a valid environment variable name")
+            }
+            secrets[variable] = credential.value
+        }
+        return secrets
+    }
+
+    private func credentials(_ request: AgentProtocol.Request) throws -> [AgentProtocol.Credential] {
+        guard let credentials = try send(request).credentials, credentials.count == request.names.count else {
+            throw Failure.broken
+        }
         return credentials
     }
 
@@ -67,6 +93,7 @@ struct AgentClient {
             }
         }
         guard connected == 0 else { throw Failure.notRunning }
+        guard PeerTrust.isTrusted(fd, identifier: AgentProtocol.appIdentifier) else { throw Failure.untrusted }
 
         var payload = try AgentProtocol.encoder.encode(request)
         payload.append(0x0A)
@@ -76,7 +103,7 @@ struct AgentClient {
         var data = Data()
         var buffer = [UInt8](repeating: 0, count: 4096)
         while data.count < AgentProtocol.maxMessageBytes {
-            let count = read(fd, &buffer, buffer.count)
+            let count = Darwin.read(fd, &buffer, buffer.count)
             guard count > 0 else { break }
             data.append(contentsOf: buffer[0..<count])
             if buffer[0..<count].contains(0x0A) { break }

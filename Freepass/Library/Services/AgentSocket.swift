@@ -12,6 +12,7 @@ nonisolated final class AgentSocket: @unchecked Sendable {
     struct Peer: Sendable {
         let pid: pid_t
         let path: String?
+        let isTrusted: Bool
     }
 
     typealias Handler = @Sendable (AgentProtocol.Request, Peer) async -> AgentProtocol.Response
@@ -131,6 +132,6 @@ nonisolated final class AgentSocket: @unchecked Sendable {
         var buffer = [UInt8](repeating: 0, count: Int(MAXPATHLEN) * 4)
         let length = proc_pidpath(pid, &buffer, UInt32(buffer.count))
         let path = length > 0 ? String(decoding: buffer.prefix(Int(length)), as: UTF8.self) : nil
-        return Peer(pid: pid, path: path)
+        return Peer(pid: pid, path: path, isTrusted: PeerTrust.isTrusted(fd, identifier: AgentProtocol.toolIdentifier))
     }
 }

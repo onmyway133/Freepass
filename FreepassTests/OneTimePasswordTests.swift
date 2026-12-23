@@ -77,8 +77,7 @@ struct OneTimePasswordTests {
         var item = VaultItem(kind: .login, title: "Mail")
         item[.password] = "pw"
         item[.oneTimeCode] = "JBSWY3DPEHPK3PXP"
-        let credential = AgentServer.credential(from: item, secret: "pw")
-        let code = credential.fields["oneTimeCode"]
+        let code = AgentServer.fields(of: item).first { $0.name == "oneTimeCode" }?.value
         #expect(code?.count == 6)
         #expect(code?.allSatisfy(\.isNumber) == true)
         #expect(code != "JBSWY3DPEHPK3PXP")

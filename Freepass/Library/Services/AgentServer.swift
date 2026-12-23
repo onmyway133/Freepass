@@ -18,6 +18,7 @@ final class AgentServer {
         var items: [String]
         var granted: Bool
         var reason: String?
+        var command: String?
     }
 
     static let shared = AgentServer()
@@ -27,6 +28,8 @@ final class AgentServer {
     private(set) var lastError: String?
 
     private var socket: AgentSocket?
+    private var lastRequest: Task<Void, Never>?
+    private static let approvalTimeout = Duration.seconds(120)
     private let keychain = KeychainService.shared
     private static let maxLogEntries = 200
     private static let logKey = "agent.log"
@@ -87,7 +90,12 @@ final class AgentServer {
     }
 
     func handle(_ request: AgentProtocol.Request, peer: AgentSocket.Peer) async -> AgentProtocol.Response {
-        let client = Self.clientName(request: request, peer: peer)
+        guard peer.isTrusted else {
+            let name = peer.path.map { ($0 as NSString).lastPathComponent } ?? "Unknown app"
+            record(name, request, items: [], granted: false, reason: "Not the Freepass command line tool")
+            return .failure("Freepass only answers its own command line tool. If you just updated Freepass, restart your agent.")
+        }
+        let client = Self.clientName(request)
         guard Settings.shared.agentAccessEnabled else {
             record(client, request, items: request.names, granted: false, reason: "Agent access is off")
             return .failure("Agent access is turned off in Freepass Settings.")
@@ -95,11 +103,17 @@ final class AgentServer {
 
         switch request.operation {
         case .ping:
-            return AgentProtocol.Response(ok: true)
+            return AgentProtocol.Response(ok: true, allowsReading: Settings.shared.agentsCanReadValues)
         case .list:
             return await list(request, client: client)
-        case .get:
-            return await get(request, client: client)
+        case .get, .code, .run:
+            let previous = lastRequest
+            let task = Task {
+                await previous?.value
+                return await release(request, client: client)
+            }
+            lastRequest = Task { _ = await task.value }
+            return await task.value
         }
     }
 
@@ -122,45 +136,96 @@ final class AgentServer {
         return AgentProtocol.Response(ok: true, items: summaries)
     }
 
-    private func get(_ request: AgentProtocol.Request, client: String) async -> AgentProtocol.Response {
+    private func release(_ request: AgentProtocol.Request, client: String) async -> AgentProtocol.Response {
         let names = request.names.filter { !$0.isEmpty }
-        guard !names.isEmpty, names.count <= 20 else {
-            return .failure("Ask for between 1 and 20 credentials.")
+        func deny(_ message: String, _ reason: String) -> AgentProtocol.Response {
+            record(client, request, items: names, granted: false, reason: reason)
+            return .failure(message)
         }
 
-        var reason = "give \(client) access to \(names.joined(separator: ", "))"
-        if let purpose = request.purpose?.prefix(120), !purpose.isEmpty {
-            reason += " (\(purpose))"
+        if let message = Self.refusal(of: request, names: names, allowsReading: Settings.shared.agentsCanReadValues) {
+            return deny(message, "Refused")
+        }
+
+        var expected: [VaultItem]?
+        do {
+            if VaultStore.shared.isLoaded, !VaultStore.shared.isDemo, let items = await sharedItems(authReason: nil) {
+                expected = try Self.resolve(names, in: items)
+            }
+        } catch {
+            return deny(error.message, error.reason)
+        }
+
+        let approval = AgentApproval(client: client, items: expected?.map(\.title) ?? names, request: request)
+        if approval.needsReview {
+            guard await CommandReviewPanel.review(approval, timeout: Self.approvalTimeout) else {
+                return deny("Request was not approved.", "Not approved")
+            }
         }
         do {
-            try await LockService.authenticate(reason: reason)
+            try await LockService.authenticate(reason: approval.reason, timeout: Self.approvalTimeout)
         } catch {
-            record(client, request, items: names, granted: false, reason: "Not approved")
-            return .failure("Request was not approved.")
-        }
-        guard let items = await sharedItems(authReason: nil) else {
-            record(client, request, items: names, granted: false, reason: "Vault unavailable")
-            return .failure("Could not read the vault.")
+            return deny("Request was not approved.", "Not approved")
         }
 
-        var credentials: [AgentProtocol.Credential] = []
+        guard Settings.shared.agentAccessEnabled, let items = await sharedItems(authReason: nil) else {
+            return deny("Could not read the vault.", "Vault unavailable")
+        }
+        do {
+            let resolved = try Self.resolve(names, in: items)
+            if let expected, expected.map(\.id) != resolved.map(\.id) {
+                return deny("The items changed while you were asked. Try again.", "Items changed")
+            }
+            var credentials: [AgentProtocol.Credential] = []
+            for item in resolved { credentials.append(try Self.credential(from: item, for: request)) }
+            record(client, request, items: resolved.map(\.title), granted: true, reason: nil, command: approval.command)
+            return AgentProtocol.Response(ok: true, credentials: credentials)
+        } catch {
+            return deny(error.message, error.reason)
+        }
+    }
+
+    struct Refusal: Error {
+        var message: String
+        var reason: String
+    }
+
+    static func refusal(of request: AgentProtocol.Request, names: [String], allowsReading: Bool) -> String? {
+        guard !names.isEmpty, names.count <= 20, names.allSatisfy({ $0.count <= 200 }) else {
+            return "Ask for between 1 and 20 credentials."
+        }
+        switch request.operation {
+        case .run:
+            guard let command = request.command, let program = command.first, !program.isEmpty else {
+                return "There is no command to run."
+            }
+            if command.reduce(0, { $0 + $1.count }) > AgentProtocol.maxCommandLength {
+                return "The command is too long to review. Put it in a script file and run that."
+            }
+        case .get where request.destination != .terminal && !allowsReading:
+            return """
+                Freepass doesn't hand secret values to agents or other programs. Use run_with_credentials, or \
+                freepass run <name> -- <command>, which keeps the value out of the conversation. To allow this \
+                anyway, turn on “Let agents read secret values” in Freepass Settings > Agents.
+                """
+        default:
+            break
+        }
+        return nil
+    }
+
+    static func resolve(_ names: [String], in items: [VaultItem]) throws(Refusal) -> [VaultItem] {
+        var resolved: [VaultItem] = []
         for name in names {
-            guard let item = Self.find(name, in: items) else {
-                record(client, request, items: names, granted: false, reason: "Not found: \(name)")
-                return .failure("No credential named \"\(name)\" is shared with agents.")
+            guard let item = find(name, in: items) else {
+                throw Refusal(message: "No credential named \"\(name)\" is shared with agents.", reason: "Not found: \(name)")
             }
             if item.expiryStatus() == .expired {
-                record(client, request, items: names, granted: false, reason: "Expired: \(item.title)")
-                return .failure("\"\(item.title)\" has expired. Renew it in Freepass first.")
+                throw Refusal(message: "\"\(item.title)\" has expired. Renew it in Freepass first.", reason: "Expired: \(item.title)")
             }
-            guard let secret = item.primarySecret else {
-                record(client, request, items: names, granted: false, reason: "No secret: \(item.title)")
-                return .failure("\"\(item.title)\" has no secret to share.")
-            }
-            credentials.append(Self.credential(from: item, secret: secret.value))
+            resolved.append(item)
         }
-        record(client, request, items: credentials.map(\.title), granted: true, reason: nil)
-        return AgentProtocol.Response(ok: true, credentials: credentials)
+        return resolved
     }
 
     private func sharedItems(authReason: String?) async -> [VaultItem]? {
@@ -170,7 +235,7 @@ final class AgentServer {
         }
         if let authReason {
             do {
-                try await LockService.authenticate(reason: authReason)
+                try await LockService.authenticate(reason: authReason, timeout: Self.approvalTimeout)
             } catch {
                 return nil
             }
@@ -186,41 +251,59 @@ final class AgentServer {
             ?? items.first { $0.title.caseInsensitiveCompare(name) == .orderedSame }
     }
 
-    static func credential(from item: VaultItem, secret: String) -> AgentProtocol.Credential {
-        var fields: [String: String] = [:]
-        for spec in item.kind.fieldSpecs where spec.key != item.kind.primarySecretKey {
-            if spec.key == .oneTimeCode {
-                if let otp = item.oneTimePassword { fields[spec.key.rawValue] = otp.code() }
-                continue
+    static func credential(
+        from item: VaultItem, for request: AgentProtocol.Request
+    ) throws(Refusal) -> AgentProtocol.Credential {
+        let fields = fields(of: item)
+        let value: String
+        if request.operation == .code {
+            guard let code = item.oneTimePassword?.code() else {
+                throw Refusal(message: "\"\(item.title)\" has no two-factor code set up.", reason: "No code: \(item.title)")
             }
-            let value = item[spec.key]
-            if !value.isEmpty { fields[spec.key.rawValue] = value }
-        }
-        for field in item.customFields where !field.label.isEmpty {
-            fields[field.label] = field.value
+            value = code
+        } else if request.operation == .get, let name = request.field {
+            guard let field = fields.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) else {
+                throw Refusal(message: "\"\(item.title)\" has no field \"\(name)\".", reason: "No field: \(name)")
+            }
+            value = field.value
+        } else {
+            guard let secret = item.primarySecret else {
+                throw Refusal(message: "\"\(item.title)\" has no secret to share.", reason: "No secret: \(item.title)")
+            }
+            value = secret.value
         }
         return AgentProtocol.Credential(
             title: item.title,
             envVariable: item[.envVariable].isEmpty ? nil : item[.envVariable],
-            value: secret,
-            fields: fields
+            value: value,
+            availableFields: request.operation == .get ? fields.map(\.name) : nil
         )
     }
 
-    private static func clientName(request: AgentProtocol.Request, peer: AgentSocket.Peer) -> String {
-        let reported = String((request.client ?? "").prefix(60).filter { !$0.isNewline })
-        let name = reported.isEmpty ? "an agent" : reported
-        if let path = peer.path, !path.hasSuffix("/freepass") {
-            return "\(name) via \((path as NSString).lastPathComponent)"
+    static func fields(of item: VaultItem) -> [(name: String, value: String)] {
+        var fields: [(name: String, value: String)] = []
+        for spec in item.kind.fieldSpecs {
+            let value = spec.key == .oneTimeCode ? item.oneTimePassword?.code() ?? "" : item[spec.key]
+            if !value.isEmpty { fields.append((spec.key.rawValue, value)) }
         }
-        return name
+        for field in item.customFields where !field.label.isEmpty {
+            fields.append((field.label, field.value))
+        }
+        return fields
+    }
+
+    private static func clientName(_ request: AgentProtocol.Request) -> String {
+        let reported = AgentApproval.visible(String((request.client ?? "").prefix(60)), keepsNewlines: false)
+        return reported.isEmpty ? "an agent" : reported
     }
 
     private func record(
-        _ client: String, _ request: AgentProtocol.Request, items: [String], granted: Bool, reason: String?
+        _ client: String, _ request: AgentProtocol.Request, items: [String], granted: Bool, reason: String?,
+        command: String? = nil
     ) {
         log.insert(LogEntry(
-            client: client, operation: request.operation.rawValue, items: items, granted: granted, reason: reason
+            client: client, operation: request.operation.rawValue, items: items, granted: granted, reason: reason,
+            command: command.map { AgentApproval.visible(String($0.prefix(300)), keepsNewlines: false) }
         ), at: 0)
         if log.count > Self.maxLogEntries { log.removeLast(log.count - Self.maxLogEntries) }
         persistLog()

@@ -51,6 +51,7 @@ struct AccessLogRow: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                    .help(entry.command ?? "")
             }
             Spacer()
             Text(entry.date, format: .relative(presentation: .named))
@@ -64,7 +65,7 @@ struct AccessLogRow: View {
     }
 
     private var subtitle: String {
-        [entry.items.isEmpty ? nil : entry.client, entry.reason].compactMap { $0 }.joined(separator: " · ")
+        [entry.items.isEmpty ? nil : entry.client, entry.command, entry.reason].compactMap { $0 }.joined(separator: " · ")
     }
 }
 
