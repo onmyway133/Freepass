@@ -80,6 +80,19 @@ so importing the same file twice is safe.
 Passkeys, attached files, and old passwords aren't imported. The file is read in memory and never
 copied, but the export itself isn't encrypted, so delete it when you're done.
 
+## Exporting everything
+
+Choose File > Export All Data to save every vault, item, folder, and tag to one encrypted
+`.freepassbackup` file. Freepass asks for Touch ID or your Mac password each time, then where to
+save it. Favorites, agent access, colors, and dates are included. App settings aren't.
+
+Freepass suggests a five-word passphrase, and you can type your own. Keep it somewhere other than
+Freepass: without it nobody can open the file, and Freepass can't recover it. The file uses the same
+encryption as a sent item.
+
+If something in the keychain can't be read, the export screen says how many entries are left out.
+Export is off in Sandbox mode, and agents and the command line tool can't start one.
+
 ## Clipboard
 
 Copied secrets are marked `org.nspasteboard.ConcealedType` and `TransientType` (plus

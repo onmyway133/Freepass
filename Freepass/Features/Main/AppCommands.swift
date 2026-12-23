@@ -46,6 +46,8 @@ struct AppCommands: Commands {
             Button("Import from Another App…") { vm?.startImport() }
                 .keyboardShortcut("i", modifiers: [.command, .shift])
                 .disabled(vm == nil)
+            Button("Export All Data…") { vm?.startExport() }
+                .disabled(vm == nil || VaultStore.shared.isDemo)
             Divider()
             Button("Lock Vault") {
                 LockService.shared.lock()

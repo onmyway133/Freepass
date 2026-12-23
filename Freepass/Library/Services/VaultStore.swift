@@ -17,6 +17,7 @@ final class VaultStore {
     private(set) var savedTags: [Tag] = [] { didSet { mutationGeneration += 1 } }
     private(set) var vaults: [Vault] = [.personal] { didSet { mutationGeneration += 1 } }
     private(set) var isLoaded = false
+    private(set) var unreadableCount = 0
     var errorMessage: String?
     @ObservationIgnored private var mutationGeneration = 0
 
@@ -43,12 +44,16 @@ final class VaultStore {
             let folderData = try await keychain.loadAll(.folder)
             let vaultData = try await keychain.loadAll(.vault)
             let tagData = try await keychain.loadAll(.tag)
-            savedTags = tagData.compactMap { try? VaultCoding.decoder.decode(Tag.self, from: $0) }
-            vaults = Self.ordered(vaultData.compactMap { try? VaultCoding.decoder.decode(Vault.self, from: $0) })
-            items = itemData.compactMap { try? VaultCoding.decoder.decode(VaultItem.self, from: $0) }
-            folders = folderData
-                .compactMap { try? VaultCoding.decoder.decode(Folder.self, from: $0) }
+            let tags = VaultCoding.decodeAll(Tag.self, from: tagData)
+            let storedVaults = VaultCoding.decodeAll(Vault.self, from: vaultData)
+            let storedItems = VaultCoding.decodeAll(VaultItem.self, from: itemData)
+            let storedFolders = VaultCoding.decodeAll(Folder.self, from: folderData)
+            savedTags = tags.records
+            vaults = Self.ordered(storedVaults.records)
+            items = storedItems.records
+            folders = storedFolders.records
                 .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            unreadableCount = tags.unreadable + storedVaults.unreadable + storedItems.unreadable + storedFolders.unreadable
             isLoaded = true
             await refreshStorageMode()
             scheduleReminders()
@@ -66,13 +71,17 @@ final class VaultStore {
               let tagData = try? await keychain.loadAll(.tag) else { return }
         guard generation == mutationGeneration, isLoaded else { return }
 
-        let newVaults = Self.ordered(vaultData.compactMap { try? VaultCoding.decoder.decode(Vault.self, from: $0) })
-        let newItems = itemData.compactMap { try? VaultCoding.decoder.decode(VaultItem.self, from: $0) }
-        let newFolders = folderData
-            .compactMap { try? VaultCoding.decoder.decode(Folder.self, from: $0) }
+        let storedTags = VaultCoding.decodeAll(Tag.self, from: tagData)
+        let storedVaults = VaultCoding.decodeAll(Vault.self, from: vaultData)
+        let storedItems = VaultCoding.decodeAll(VaultItem.self, from: itemData)
+        let storedFolders = VaultCoding.decodeAll(Folder.self, from: folderData)
+        let newVaults = Self.ordered(storedVaults.records)
+        let newItems = storedItems.records
+        let newFolders = storedFolders.records
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        let newTags = storedTags.records
 
-        let newTags = tagData.compactMap { try? VaultCoding.decoder.decode(Tag.self, from: $0) }
+        unreadableCount = storedTags.unreadable + storedVaults.unreadable + storedItems.unreadable + storedFolders.unreadable
         if Set(newTags) != Set(savedTags) { savedTags = newTags }
         if newVaults != vaults { vaults = newVaults }
         if newFolders != folders { folders = newFolders }
@@ -97,8 +106,14 @@ final class VaultStore {
         folders = []
         savedTags = []
         vaults = [.personal]
+        unreadableCount = 0
         isLoaded = false
         isDemo = false
+    }
+
+    func backup() -> VaultBackup? {
+        guard isLoaded else { return nil }
+        return VaultBackup(vaults: vaults, folders: folders, tags: savedTags, items: items)
     }
 
     #if DEBUG
@@ -129,6 +144,7 @@ final class VaultStore {
         items = sample.items
         folders = sample.folders
         savedTags = []
+        unreadableCount = 0
         vaults = Self.ordered(sample.vaults)
         isDemo = true
         isLoaded = true
@@ -458,5 +474,10 @@ nonisolated enum VaultCoding {
     static var decoder: JSONDecoder {
         let decoder = JSONDecoder()
         return decoder
+    }
+
+    static func decodeAll<Record: Decodable>(_ type: Record.Type, from data: [Data]) -> (records: [Record], unreadable: Int) {
+        let records = data.compactMap { try? decoder.decode(type, from: $0) }
+        return (records, data.count - records.count)
     }
 }

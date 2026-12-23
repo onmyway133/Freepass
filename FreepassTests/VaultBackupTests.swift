@@ -100,6 +100,43 @@ struct VaultBackupTests {
         #expect(throws: PassphraseSeal.Failure.damaged) { try VaultBackup.open(data, passphrase: Self.passphrase) }
     }
 
+    @Test("Counts stored entries it can't read")
+    func unreadableCount() throws {
+        let good = try VaultCoding.encoder.encode(Freepass.Tag(name: "work"))
+        let result = VaultCoding.decodeAll(Freepass.Tag.self, from: [good, Data("{}".utf8), good, Data("x".utf8)])
+        #expect(result.records.map(\.name) == ["work", "work"])
+        #expect(result.unreadable == 2)
+    }
+
+    @Test("The store backs up every vault, and nothing once it's locked")
+    @MainActor
+    func storeBackup() {
+        let sample = Self.sample
+        let store = VaultStore()
+        #expect(store.backup() == nil)
+        store.loadForTesting(items: sample.items, folders: sample.folders, vaults: sample.vaults)
+        #expect(store.backup()?.items == sample.items)
+        #expect(store.backup()?.vaults == sample.vaults)
+        #expect(store.backup()?.folders == sample.folders)
+        store.clear()
+        #expect(store.backup() == nil)
+    }
+
+    @Test("Writes a file that opens again, and fails when it can't be saved")
+    func writing() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let sample = Self.sample
+        let url = folder.appending(path: VaultBackup.fileName())
+        try await ExportModel.write(sample, to: url, passphrase: Self.passphrase, iterations: 1_000)
+        #expect(try VaultBackup.open(Data(contentsOf: url), passphrase: Self.passphrase) == sample)
+        let missing = folder.appending(path: "missing/a.freepassbackup")
+        await #expect(throws: (any Error).self) {
+            try await ExportModel.write(sample, to: missing, passphrase: Self.passphrase, iterations: 1_000)
+        }
+    }
+
     @Test("Names the file after the day")
     func fileName() {
         #expect(VaultBackup.fileName(on: Date(timeIntervalSince1970: 1_700_000_000)).hasPrefix("Freepass 2023-11-1"))

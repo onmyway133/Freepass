@@ -47,6 +47,9 @@ struct MainView: View {
         .sheet(item: $vm.importer) { model in
             ImportSheet(model: model)
         }
+        .sheet(item: $vm.exporter) { model in
+            ExportSheet(model: model)
+        }
         .overlay(alignment: .bottom) { CopyToast() }
         .sheet(item: $vm.groupEditor) { GroupEditorView(request: $0, vm: vm) }
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Merged with the generated Info.plist. Declares the encrypted .freepass item file and sets up
+<!-- Merged with the generated Info.plist. Declares the encrypted .freepass item and .freepassbackup files and sets up
      Sparkle updates. Sparkle's downloader and installer run as separate services, so the app
      itself needs no network entitlement. -->
 <plist version="1.0">
@@ -36,6 +36,23 @@
 				<key>public.filename-extension</key>
 				<array>
 					<string>freepass</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.onmyway133.freepass.backup</string>
+			<key>UTTypeDescription</key>
+			<string>Freepass Backup</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>freepassbackup</string>
 				</array>
 			</dict>
 		</dict>

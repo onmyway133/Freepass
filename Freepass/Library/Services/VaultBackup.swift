@@ -6,6 +6,11 @@
 //
 
 import Foundation
+import UniformTypeIdentifiers
+
+extension UTType {
+    nonisolated static let freepassBackup = UTType(exportedAs: "com.onmyway133.freepass.backup", conformingTo: .data)
+}
 
 nonisolated struct VaultBackup: Codable, Equatable, Sendable {
     static let fileExtension = "freepassbackup"

@@ -25,6 +25,7 @@ final class MainViewModel {
     var groupEditor: GroupEditorView.Request?
     var sharing: VaultItem?
     var importer: ImportModel?
+    var exporter: ExportModel?
 
     enum SidebarSelection: Hashable {
         case all
@@ -104,6 +105,10 @@ final class MainViewModel {
 
     func startImport() {
         importer = ImportModel(vaultID: vaultID ?? Vault.defaultID)
+    }
+
+    func startExport() {
+        exporter = ExportModel()
     }
 
     func startEdit(_ item: VaultItem) {
