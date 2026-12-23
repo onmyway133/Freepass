@@ -82,4 +82,13 @@ struct ItemSharingTests {
     func suggested() {
         #expect(ItemSharing.suggestedPassphrase().count >= ItemSharing.minimumPassphraseLength)
     }
+
+    @Test("Opens a file sealed by Freepass 1.0.4")
+    func olderFile() throws {
+        let file = #"{"salt":"ltf5Y7wg7zSC9fNpzCko6Q==","version":1,"kdf":"pbkdf2-sha256","iterations":1000,"sealed":"QufHuUm5F0Fr68pif4QtGVdJtzN9aDjo3psc\/7KYV\/WNTcATOj4YZXziZSykd5exJ4tFXC\/GaA+XpXShsjTQ6tZLoJHixoE38jPk5y0PwNbFpBYsFK9H\/vDBrhXriOqzChiDoVh8rEDmdiyqUAJ8OhASRMpVdnd485LRCFMUxjihqC29T\/lxrJl03k+7lELDS73V34RFM5eo3orZC0mQfq1drwV9HDTidLWhpKn9ow\/nygwnO+taWm26BuIviYazkSOEOIE8+aKXbuNj0Vk2oTyDYw+\/pBqzU6ffIPlRL8\/aUZFO8JYg9Qpb\/xEF3A5ClPctlyv6URl3JMVWZQlA9hEvCNWZnBoysKTLEjrVXfUdapcOqmuZuahcnLt0fE3k3GwT","format":"freepass-item"}"#
+        let opened = try ItemSharing.open(Data(file.utf8), passphrase: Self.passphrase)
+        #expect(opened.title == "Mail")
+        #expect(opened[.password] == "hunter2-hunter2")
+        #expect(opened.tags == ["work"])
+    }
 }
