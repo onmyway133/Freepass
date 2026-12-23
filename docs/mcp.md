@@ -26,16 +26,10 @@ The server has two tools:
    Settings > Agents.
 
 Only items with **Allow agent access** turned on are visible. Expired credentials are refused,
-and Sandbox mode data is never shared. Freepass has to be running and unlocked.
+and Sandbox mode data is never shared. Freepass has to be running. It can stay locked, because every
+`get_credential` asks for Touch ID anyway.
 
 ## Command line
 
-The same binary works in a terminal:
-
-```sh
-FP=/Applications/Freepass.app/Contents/Helpers/freepass
-$FP list                                  # names, env variables, expiry
-$FP get OPENAI_API_KEY                    # prints the secret after Touch ID
-$FP code GitHub                           # prints the current two-factor code
-$FP run OPENAI_API_KEY -- npm run eval    # runs a command with the key in its environment
-```
+The same binary works in a terminal, and can start other MCP servers with their tokens so you don't
+keep them in `mcp.json`. See [Command line](cli.md).

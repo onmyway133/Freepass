@@ -16,6 +16,7 @@ and drag Freepass to Applications. Requires macOS 26 or later.
 - Keeps logins, API keys, cards, licenses, notes, and more, in separate vaults
 - Shows two-factor codes next to the password
 - Lets coding agents ask for a key, and you approve each request with Touch ID
+- Runs terminal commands and MCP servers with your keys, so tokens stay out of config files
 - Reminds you before something expires
 - Sends one item as an encrypted file
 - Imports from 1Password, Apple Passwords, Bitwarden, and CSV files
@@ -27,6 +28,7 @@ and drag Freepass to Applications. Requires macOS 26 or later.
 ## Learn more
 
 - [Features](docs/features.md)
+- [Command line](docs/cli.md)
 - [Agents and MCP](docs/mcp.md)
 - [How data is stored](docs/storage.md)
 - [Build it and contribute](CONTRIBUTING.md)
