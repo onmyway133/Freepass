@@ -25,6 +25,8 @@ struct RootView: View {
             }
         }
         .frame(minWidth: 780, minHeight: 480)
+        .toolbar(removing: lock.isUnlocked ? nil : .title)
+        .toolbarBackgroundVisibility(lock.isUnlocked ? .automatic : .hidden, for: .windowToolbar)
         .alert("Something went wrong", isPresented: errorBinding) {
             Button("OK", role: .cancel) {}
         } message: {
