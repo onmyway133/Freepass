@@ -256,13 +256,13 @@ final class VaultStore {
     }
 
     @discardableResult
-    func createTag(_ name: String) async -> String? {
+    func createTag(_ name: String, tint: Vault.Tint? = nil) async -> String? {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return nil }
         if let existing = allTagNames.first(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) {
             return existing
         }
-        let tag = Tag(name: name)
+        let tag = Tag(name: name, tint: tint)
         do {
             let data = try VaultCoding.encoder.encode(tag)
             if !isDemo { try await keychain.save(data, id: tag.id, record: .tag) }
@@ -272,6 +272,61 @@ final class VaultStore {
             errorMessage = error.localizedDescription
             return nil
         }
+    }
+
+    func tint(forTag name: String) -> Vault.Tint? {
+        savedTags.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }?.tint
+    }
+
+    func otherTag(named name: String, than current: String?) -> String? {
+        allTagNames.first {
+            $0.caseInsensitiveCompare(name) == .orderedSame
+                && current?.caseInsensitiveCompare($0) != .orderedSame
+        }
+    }
+
+    @discardableResult
+    func updateTag(_ name: String, to newName: String, tint: Vault.Tint?) async -> Bool {
+        let newName = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !newName.isEmpty, otherTag(named: newName, than: name) == nil else { return false }
+
+        var records = savedTags.filter { $0.name.caseInsensitiveCompare(name) == .orderedSame }
+        if records.isEmpty, tint != nil { records = [Tag(name: newName)] }
+
+        let affected = items.filter { item in
+            item.tags.contains { $0.caseInsensitiveCompare(name) == .orderedSame && $0 != newName }
+        }
+        var changed: [VaultItem] = []
+        for original in affected {
+            guard var item = item(id: original.id) else { continue }
+            let previous = item
+            item.tags = item.tags.map { $0.caseInsensitiveCompare(name) == .orderedSame ? newName : $0 }
+            guard await save(item) else {
+                await restore(changed)
+                return false
+            }
+            changed.append(previous)
+        }
+
+        do {
+            for var tag in records {
+                tag.name = newName
+                tag.tint = tint
+                let data = try VaultCoding.encoder.encode(tag)
+                if !isDemo { try await keychain.save(data, id: tag.id, record: .tag) }
+                savedTags.removeAll { $0.id == tag.id }
+                savedTags.append(tag)
+            }
+            return true
+        } catch {
+            await restore(changed)
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    private func restore(_ previous: [VaultItem]) async {
+        for item in previous { await save(item) }
     }
 
     func deleteTag(_ name: String) async {

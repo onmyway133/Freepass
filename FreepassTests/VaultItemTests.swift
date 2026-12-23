@@ -88,6 +88,41 @@ struct VaultTests {
         let folderJSON = #"{"id":"3F2504E0-4F89-11D3-9A0C-0305E82C3302","name":"Work","createdAt":0}"#
         let folder = try VaultCoding.decoder.decode(Folder.self, from: Data(folderJSON.utf8))
         #expect(folder.resolvedVaultID == Vault.defaultID)
+        #expect(folder.tint == nil)
+    }
+
+    @Test("Folder and tag colors round-trip, and unknown colors keep the entry")
+    func groupColors() throws {
+        let folder = Folder(name: "Work", tint: .teal)
+        #expect(try VaultCoding.decoder.decode(Folder.self, from: VaultCoding.encoder.encode(folder)) == folder)
+        let tag = Tag(name: "dev", tint: .red)
+        #expect(try VaultCoding.decoder.decode(Tag.self, from: VaultCoding.encoder.encode(tag)) == tag)
+
+        let json = #"{"id":"3F2504E0-4F89-11D3-9A0C-0305E82C3302","name":"Work","createdAt":0,"tint":"nope"}"#
+        #expect(try VaultCoding.decoder.decode(Folder.self, from: Data(json.utf8)).tint == nil)
+        #expect(try VaultCoding.decoder.decode(Tag.self, from: Data(json.utf8)).name == "Work")
+    }
+
+    @Test("Renaming a tag updates its items and refuses a taken name")
+    func updateTag() async {
+        let store = VaultStore()
+        var a = VaultItem(kind: .login, title: "A")
+        a.tags = ["Dev", "email"]
+        var b = VaultItem(kind: .login, title: "B")
+        b.tags = ["dev"]
+        store.loadForTesting(items: [a, b])
+
+        #expect(await !store.updateTag("dev", to: "EMAIL", tint: .red))
+        #expect(store.item(id: a.id)?.tags == ["Dev", "email"])
+
+        #expect(await store.updateTag("dev", to: "code", tint: .red))
+        #expect(store.item(id: a.id)?.tags == ["code", "email"])
+        #expect(store.item(id: b.id)?.tags == ["code"])
+        #expect(store.tint(forTag: "Code") == .red)
+
+        #expect(await store.updateTag("code", to: "Code", tint: nil))
+        #expect(store.allTagNames == ["Code", "email"])
+        #expect(store.tint(forTag: "code") == nil)
     }
 
     @Test("Vault id round-trips and unknown icons fall back")
