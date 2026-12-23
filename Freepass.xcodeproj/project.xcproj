@@ -36,8 +36,10 @@
       ],
     },
     { "kind": "folder", "path": "Freepass", "target-membership": [ "Freepass" ] },
+    { "kind": "folder", "path": "FreepassCore", "target-membership": [ "Freepass" ] },
     { "kind": "folder", "path": "FreepassTests", "target-membership": [ "FreepassTests" ] },
     { "kind": "folder", "path": "Shared", "target-membership": [ "Freepass", "freepass-cli" ] },
+    { "kind": "folder", "path": "Standalone", "target-membership": [ "Freepass" ] },
     { "kind": "folder", "path": "freepass-cli", "target-membership": [ "freepass-cli" ] },
   ],
   "targets": [

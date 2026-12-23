@@ -5,7 +5,7 @@
 //  Copyright © 2026 Khoa Pham.
 //
 
-import AppKit
+import Foundation
 import Observation
 
 @Observable
@@ -36,12 +36,9 @@ final class RestoreModel: Identifiable {
         }
     }
 
-    func chooseFile() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.freepassBackup]
-        panel.message = "Choose a .freepassbackup file"
-        panel.prompt = "Open"
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+    func choose(_ url: URL) {
+        let isScoped = url.startAccessingSecurityScopedResource()
+        defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
         do {
             file = .init(name: url.lastPathComponent, data: try Data(contentsOf: url))
             errorMessage = nil

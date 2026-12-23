@@ -5,7 +5,7 @@
 //  Copyright © 2026 Khoa Pham.
 //
 
-import AppKit
+import Foundation
 import Observation
 import UniformTypeIdentifiers
 
@@ -36,15 +36,14 @@ final class ImportModel: Identifiable {
         }
     }
 
-    func chooseFile() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.json, .commaSeparatedText, .zip] + [UTType(filenameExtension: "1pux")].compactMap { $0 }
-        panel.message = "Choose the file you exported"
-        panel.prompt = "Open"
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+    static let fileTypes = [.json, .commaSeparatedText, .zip] + [UTType(filenameExtension: "1pux")].compactMap { $0 }
+
+    func open(_ url: URL) {
         fileURL = url
         read(name: url.lastPathComponent) {
-            try Data(contentsOf: url, options: .mappedIfSafe)
+            let isScoped = url.startAccessingSecurityScopedResource()
+            defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
+            return try Data(contentsOf: url, options: .mappedIfSafe)
         }
     }
 

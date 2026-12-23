@@ -142,9 +142,3 @@ struct ImportSheet: View {
         }
     }
 }
-
-enum ImportText {
-    static func items(_ count: Int) -> String {
-        count == 1 ? "1 Item" : "\(count) Items"
-    }
-}

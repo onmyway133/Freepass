@@ -5,7 +5,7 @@
 //  Copyright © 2026 Khoa Pham.
 //
 
-import AppKit
+import Foundation
 import Observation
 
 @Observable
@@ -29,7 +29,7 @@ final class ExportModel: Identifiable {
         !isBusy && passphrase.count >= PassphraseSeal.minimumPassphraseLength
     }
 
-    func start(from store: VaultStore) {
+    func start(from store: VaultStore, chooseDestination: @escaping () async -> URL?) {
         guard canExport, !store.isDemo else { return }
         stage = .working
         errorMessage = nil
@@ -61,14 +61,5 @@ final class ExportModel: Identifiable {
         try await Task.detached {
             try backup.seal(passphrase: passphrase, iterations: iterations).write(to: url, options: .atomic)
         }.value
-    }
-
-    private func chooseDestination() async -> URL? {
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.freepassBackup]
-        panel.nameFieldStringValue = VaultBackup.fileName()
-        panel.message = "Choose where to save the encrypted backup"
-        panel.prompt = "Export"
-        return await panel.begin() == .OK ? panel.url : nil
     }
 }

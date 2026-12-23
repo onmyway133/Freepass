@@ -5,7 +5,7 @@
 //  Copyright © 2026 Khoa Pham.
 //
 
-import AppKit
+import Foundation
 import LocalAuthentication
 import Observation
 
@@ -28,9 +28,6 @@ final class LockService {
     private let store: VaultStore
     private var hasPromptedAtLaunch = false
     private var lastActivity = Date()
-    private var idleTask: Task<Void, Never>?
-    private var observers: [NSObjectProtocol] = []
-    private var eventMonitor: Any?
 
     init(store: VaultStore = .shared) {
         self.store = store
@@ -87,7 +84,9 @@ final class LockService {
 
     nonisolated static func authenticate(reason: String, timeout: Duration? = nil) async throws {
         nonisolated(unsafe) let context = LAContext()
+        #if os(macOS)
         context.localizedFallbackTitle = "Use Password"
+        #endif
         let expiry = timeout.map { timeout in
             Task {
                 try await Task.sleep(for: timeout)
@@ -103,53 +102,15 @@ final class LockService {
         return [.userCancel, .systemCancel, .appCancel].contains(error.code)
     }
 
-    func startMonitoring() {
-        guard observers.isEmpty else { return }
-        let workspace = NSWorkspace.shared.notificationCenter
-        for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
-                     NSWorkspace.sessionDidResignActiveNotification] {
-            observers.append(workspace.addObserver(forName: name, object: nil, queue: .main) { _ in
-                MainActor.assumeIsolated { LockService.shared.lockIfSettingAllows() }
-            })
-        }
-        let distributed = DistributedNotificationCenter.default()
-        observers.append(distributed.addObserver(
-            forName: .init("com.apple.screenIsLocked"), object: nil, queue: .main
-        ) { _ in
-            MainActor.assumeIsolated { LockService.shared.lockIfSettingAllows() }
-        })
-        observers.append(NotificationCenter.default.addObserver(
-            forName: NSApplication.didHideNotification, object: nil, queue: .main
-        ) { _ in
-            MainActor.assumeIsolated {
-                if Settings.shared.locksOnHide { LockService.shared.lock() }
-            }
-        })
-
-        eventMonitor = NSEvent.addLocalMonitorForEvents(
-            matching: [.keyDown, .leftMouseDown, .rightMouseDown, .scrollWheel]
-        ) { event in
-            MainActor.assumeIsolated { LockService.shared.noteActivity() }
-            return event
-        }
-
-        idleTask = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(10))
-                self?.lockIfIdle()
-            }
-        }
-    }
-
     func noteActivity() {
         lastActivity = .now
     }
 
-    private func lockIfSettingAllows() {
+    func lockIfSettingAllows() {
         if Settings.shared.locksOnSleep { lock() }
     }
 
-    private func lockIfIdle() {
+    func lockIfIdle() {
         let minutes = Settings.shared.autoLockMinutes
         guard minutes > 0, isUnlocked else { return }
         if Date.now.timeIntervalSince(lastActivity) >= Double(minutes) * 60 {

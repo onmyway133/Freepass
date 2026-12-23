@@ -12,7 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var cancellables: Set<AnyCancellable> = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        LockService.shared.startMonitoring()
+        LockMonitor.shared.start()
         AgentServer.shared.start()
         UpdaterService.shared.start()
         _ = ReminderService.shared

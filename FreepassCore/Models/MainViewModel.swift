@@ -22,7 +22,7 @@ final class MainViewModel {
     var selectedItemID: VaultItem.ID?
     var editor: EditorRequest?
     var pendingDelete: VaultItem?
-    var groupEditor: GroupEditorView.Request?
+    var groupEditor: GroupRequest?
     var sharing: VaultItem?
     var importer: ImportModel?
     var exporter: ExportModel?

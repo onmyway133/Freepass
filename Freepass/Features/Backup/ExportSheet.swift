@@ -128,7 +128,7 @@ struct ExportSheet: View {
                     .keyboardShortcut(.cancelAction)
                     .disabled(model.isBusy)
                 Button {
-                    model.start(from: store)
+                    model.start(from: store, chooseDestination: ExportModel.chooseDestination)
                 } label: {
                     if model.isBusy {
                         ProgressView().controlSize(.small)
