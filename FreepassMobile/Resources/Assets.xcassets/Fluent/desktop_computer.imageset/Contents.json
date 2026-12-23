@@ -1,0 +1,12 @@
+{
+  "images": [
+    {
+      "filename": "desktop_computer.png",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
