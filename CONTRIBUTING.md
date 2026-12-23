@@ -6,7 +6,7 @@ Thanks for helping. Freepass holds people's passwords, so changes are reviewed w
 
 Open an [issue](https://github.com/onmyway133/Freepass/issues) with:
 
-- your macOS version and Freepass version (Settings > About)
+- your macOS or iOS version and Freepass version (Settings > About)
 - the steps to reproduce it
 - what you expected, and what happened
 
@@ -47,7 +47,23 @@ xcodebuild -project Freepass.xcodeproj -scheme Freepass -derivedDataPath build \
 That build keeps the vault in your local login keychain. iCloud Keychain sync and agent access
 don't work in it, because they need the keychain group and app group of the official signing team.
 
-To try it with sample data and no unlock prompt:
+The project has three apps:
+
+| Scheme | What it builds |
+| --- | --- |
+| `Freepass` | The direct download for Mac, with updates, the command line tool, and agent access |
+| `FreepassAppStore` | The Mac App Store edition, without those three |
+| `FreepassMobile` | The iPhone and iPad app |
+
+All three products are named Freepass, so give each scheme its own `-derivedDataPath`. The iOS app
+builds for the simulator without signing:
+
+```sh
+xcodebuild -project Freepass.xcodeproj -scheme FreepassMobile -derivedDataPath build/ios \
+  -destination 'generic/platform=iOS Simulator' build
+```
+
+To try the Mac app with sample data and no unlock prompt:
 
 ```sh
 build/Build/Products/Debug/Freepass.app/Contents/MacOS/Freepass -FreepassDemo YES
@@ -56,7 +72,7 @@ build/Build/Products/Debug/Freepass.app/Contents/MacOS/Freepass -FreepassDemo YE
 ## Testing
 
 ```sh
-xcodebuild -project Freepass.xcodeproj -scheme FreepassTests -derivedDataPath build \
+xcodebuild -project Freepass.xcodeproj -scheme Freepass -derivedDataPath build \
   CODE_SIGNING_ALLOWED=NO test
 ```
 
@@ -71,12 +87,17 @@ made. It needs Screen Recording permission for your terminal.
 
 | Path | What's there |
 | --- | --- |
-| `Freepass/Features/` | One folder per screen: items, detail, editor, lock, settings |
-| `Freepass/Library/Models/` | Items, fields, vaults, folders, one-time codes |
-| `Freepass/Library/Services/` | Keychain, locking, clipboard, sharing, import, reminders, agent requests |
+| `FreepassCore/Models/` | Items, fields, vaults, folders, one-time codes, shared by every app |
+| `FreepassCore/Services/` | Keychain, locking, sharing, import, backup, reminders, shared by every app |
+| `Freepass/` | The Mac interface, used by both Mac apps |
+| `FreepassMobile/` | The iPhone and iPad interface |
+| `Standalone/` | Updates and agent requests, only in the direct download |
 | `freepass-cli/` | The bundled command line tool and MCP server |
 | `Shared/` | The protocol between the app and the command line tool |
 | `FreepassTests/` | Tests |
+
+The emoji in the iOS app are Microsoft's Fluent Emoji (MIT). To add one, put its name in
+`tools/fluent-emoji.txt` and run `node tools/fluent-emoji.mjs`.
 
 [How data is stored](docs/storage.md) and [Agents and MCP](docs/mcp.md) explain the parts that
 matter most for security.
@@ -90,10 +111,12 @@ test commands and the rules it should follow. Read what it wrote before you open
 - Follow the style of the surrounding code: Swift 6, SwiftUI, 4 spaces.
 - Start every Swift file with the copyright header the others have, and add no other comments. Put
   what people need to know in `docs`.
+- Build all three apps when you change `FreepassCore`.
 - Add a test for any logic you add (parsing, expiry rules, generators).
 - Include light and dark screenshots for UI changes.
 - Never log, print, or send secret values. The app has no network access, and it stays that way.
-  Only Sparkle's separate downloader service goes online, to fetch updates.
+  In the direct download, only Sparkle's separate
+  downloader service goes online, to fetch updates.
 - Don't change the storage format without a way to read existing items.
 
 ## License

@@ -15,9 +15,13 @@ A backup from File > Export All Data is one JSON envelope with the format name, 
 random salt, and the AES-256-GCM sealed data. Everything else, including counts and the export date,
 is inside the sealed part. The unencrypted data never touches the disk.
 
-The app is sandboxed, can only read or write files you pick, uses the hardened runtime, and has no network entitlement.
+The Mac apps are sandboxed, can only read or write files you pick, use the hardened runtime, and have
+no network entitlement. Every edition uses the same keychain group, so they share one vault.
 
-Updates use [Sparkle](https://sparkle-project.org), whose separate downloader service fetches the
+On iPhone and iPad, a copied secret is marked as local to the device and expires after the time you
+choose in Settings.
+
+Updates in the direct download use [Sparkle](https://sparkle-project.org), whose separate downloader service fetches the
 list of versions and new versions from GitHub. It never gets anything from your vault, and every
 update must carry a valid signature before it's opened. You can turn automatic checks off in
 Settings > About.

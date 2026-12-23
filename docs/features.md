@@ -1,5 +1,23 @@
 # Features
 
+## Editions
+
+| | Direct download | Mac App Store | iPhone and iPad |
+| --- | --- | --- | --- |
+| Items, vaults, two-factor codes, generator | Yes | Yes | Yes |
+| Import, export, restore, sending an item | Yes | Yes | Yes |
+| iCloud Keychain sync between them | Yes | Yes | Yes |
+| Agents, command line, MCP | Yes | No | No |
+| Updates | In the app | App Store | App Store |
+
+The App Store doesn't allow the bundled command line tool, because it runs other programs. Items
+that allow agent access keep that setting when you edit them in another edition.
+
+The rest of this page describes the Mac app. On iPhone, the tabs are Vault, Codes, Generator,
+Settings, and Search. On iPad, the same places are in a sidebar. To add a two-factor code there,
+scan the QR code with the camera or pick a photo of it. The iOS app locks after you leave it for
+the time you choose, and covers its content in the app switcher.
+
 ## Item kinds
 
 Logins, API credentials, credit cards, software licenses, bank accounts, secure notes,
