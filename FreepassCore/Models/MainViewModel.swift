@@ -46,9 +46,12 @@ final class MainViewModel {
     }
 
     func visibleItems(in store: VaultStore, now: Date = .now) -> [VaultItem] {
-        store.items(in: vaultID)
-            .filter { matchesSidebar($0, now: now) }
+        items(for: sidebar ?? .all, in: store, now: now)
             .filter { $0.matches(query: searchText) }
+    }
+
+    func items(for selection: SidebarSelection, in store: VaultStore, now: Date = .now) -> [VaultItem] {
+        store.items(in: vaultID).filter { Self.matches($0, selection, now: now) }
     }
 
     func moveSelection(by offset: Int, in ordered: [VaultItem]) {
@@ -62,7 +65,11 @@ final class MainViewModel {
     }
 
     func title(in store: VaultStore) -> String {
-        switch sidebar ?? .all {
+        title(for: sidebar ?? .all, in: store)
+    }
+
+    func title(for selection: SidebarSelection, in store: VaultStore) -> String {
+        switch selection {
         case .all: "All Items"
         case .favorites: "Favorites"
         case .expiry(let bucket): bucket == .expired ? "Expired" : "Expiring · \(bucket.title)"
@@ -74,8 +81,8 @@ final class MainViewModel {
         }
     }
 
-    private func matchesSidebar(_ item: VaultItem, now: Date) -> Bool {
-        switch sidebar ?? .all {
+    private static func matches(_ item: VaultItem, _ selection: SidebarSelection, now: Date) -> Bool {
+        switch selection {
         case .all: true
         case .favorites: item.isFavorite
         case .expiry(let bucket): item.expiryBucket(now: now) == bucket

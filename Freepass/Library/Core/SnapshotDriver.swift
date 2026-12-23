@@ -214,7 +214,7 @@ enum SnapshotDriver {
                 try? await Task.sleep(for: .seconds(1))
                 FileHandle.standardOutput.write(Data("SCENE door \(window.windowNumber) \(getpid())\n".utf8))
                 await next.next()
-                LockService.shared.unlockDemo()
+                LockService.shared.openSandbox()
                 try? await Task.sleep(for: .seconds(5))
                 NSApp.terminate(nil)
                 return

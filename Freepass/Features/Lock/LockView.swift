@@ -121,7 +121,7 @@ struct LockView: View {
         try? await Task.sleep(for: .milliseconds(300))
         #if DEBUG
         if LockService.isDemoLaunch {
-            lock.unlockDemo()
+            lock.openSandbox()
             return
         }
         #endif
