@@ -19,7 +19,7 @@ and drag Freepass to Applications. Requires macOS 26 or later.
 - Runs terminal commands and MCP servers with your keys, so tokens stay out of config files
 - Reminds you before something expires
 - Sends one item as an encrypted file
-- Exports everything to one encrypted file
+- Exports everything to one encrypted file, and restores it
 - Imports from 1Password, Apple Passwords, Bitwarden, and CSV files
 
 | Keys for agents | New item |

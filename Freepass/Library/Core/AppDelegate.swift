@@ -37,7 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        for url in urls where url.pathExtension == ItemSharing.fileExtension {
+        for url in urls where [ItemSharing.fileExtension, VaultBackup.fileExtension].contains(url.pathExtension.lowercased()) {
             SharedItemInbox.shared.receive(url)
         }
         NSApp.activate()

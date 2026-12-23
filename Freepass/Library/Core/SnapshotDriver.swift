@@ -89,6 +89,17 @@ enum SnapshotDriver {
             ("export", { vm.startExport() }),
             ("export-done", { vm.exporter?.finish(URL(filePath: "/tmp/\(VaultBackup.fileName())"), itemCount: store.items.count) }),
             ("close-export", { vm.exporter = nil }),
+            ("restore", { vm.startRestore() }),
+            ("restore-passphrase", {
+                guard var backup = store.backup() else { return }
+                backup.items[0].notes += " (older)"
+                backup.items.append(VaultItem(kind: .login, title: "Restored"))
+                let data = (try? backup.seal(passphrase: "snapshot-passphrase", iterations: 1_000)) ?? Data()
+                vm.startRestore(.init(name: VaultBackup.fileName(), data: data))
+            }),
+            ("restore-review", { vm.restorer?.passphrase = "snapshot-passphrase"; vm.restorer?.open() }),
+            ("restore-done", { vm.restorer?.start(in: store) }),
+            ("close-restore", { vm.restorer = nil }),
             ("new-folder", { vm.groupEditor = .newFolder }),
             ("close-new-folder", { vm.groupEditor = nil }),
             ("new-tag", { vm.groupEditor = .newTag }),

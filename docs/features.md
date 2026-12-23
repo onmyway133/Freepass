@@ -93,6 +93,17 @@ encryption as a sent item.
 If something in the keychain can't be read, the export screen says how many entries are left out.
 Export is off in Sandbox mode, and agents and the command line tool can't start one.
 
+## Restoring a backup
+
+Choose File > Restore from Backup, or double-click a `.freepassbackup` file, and enter its passphrase.
+You see what will be added before anything is saved.
+
+Restoring only adds what's missing. An item that's already in Freepass stays as it is, even if the
+backup has a different version, and the review shows how many were kept. A folder with the same name
+in the same vault is reused. Restoring the same file twice adds nothing new.
+
+An item you deleted after the backup comes back. Restore is off in Sandbox mode.
+
 ## Clipboard
 
 Copied secrets are marked `org.nspasteboard.ConcealedType` and `TransientType` (plus

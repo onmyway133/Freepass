@@ -98,6 +98,7 @@ final class SharedItemInbox {
     }
 
     var pending: File?
+    var pendingBackup: File?
 
     func receive(_ url: URL) {
         let scoped = url.startAccessingSecurityScopedResource()
@@ -106,7 +107,12 @@ final class SharedItemInbox {
             VaultStore.shared.errorMessage = "Couldn't read “\(url.lastPathComponent)”."
             return
         }
-        pending = File(name: url.lastPathComponent, data: data)
+        let file = File(name: url.lastPathComponent, data: data)
+        if url.pathExtension.lowercased() == VaultBackup.fileExtension {
+            pendingBackup = file
+        } else {
+            pending = file
+        }
     }
 
     nonisolated static func cleanUpTemporaryFiles() {

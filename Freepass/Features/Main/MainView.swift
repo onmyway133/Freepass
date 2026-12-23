@@ -50,6 +50,10 @@ struct MainView: View {
         .sheet(item: $vm.exporter) { model in
             ExportSheet(model: model)
         }
+        .sheet(item: $vm.restorer) { model in
+            RestoreSheet(model: model)
+        }
+        .onChange(of: inbox.pendingBackup?.id, initial: true) { openBackup() }
         .overlay(alignment: .bottom) { CopyToast() }
         .sheet(item: $vm.groupEditor) { GroupEditorView(request: $0, vm: vm) }
 
@@ -74,6 +78,16 @@ struct MainView: View {
         #if DEBUG
         .task { SnapshotDriver.run(vm: vm) }
         #endif
+    }
+
+    private func openBackup() {
+        guard let file = inbox.pendingBackup else { return }
+        inbox.pendingBackup = nil
+        if store.isDemo {
+            store.errorMessage = "Leave Sandbox mode to restore a backup."
+        } else {
+            vm.startRestore(file)
+        }
     }
 
     private func openReminder(_ id: VaultItem.ID?) {

@@ -26,6 +26,7 @@ final class MainViewModel {
     var sharing: VaultItem?
     var importer: ImportModel?
     var exporter: ExportModel?
+    var restorer: RestoreModel?
 
     enum SidebarSelection: Hashable {
         case all
@@ -109,6 +110,11 @@ final class MainViewModel {
 
     func startExport() {
         exporter = ExportModel()
+    }
+
+    func startRestore(_ file: SharedItemInbox.File? = nil) {
+        guard restorer?.isBusy != true else { return }
+        restorer = RestoreModel(file: file)
     }
 
     func startEdit(_ item: VaultItem) {

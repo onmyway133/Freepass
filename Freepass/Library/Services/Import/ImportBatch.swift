@@ -29,6 +29,11 @@ nonisolated struct ImportPlan: Sendable {
     var folders: [Folder] = []
     var duplicates = 0
 
+    init(items: [VaultItem], folders: [Folder]) {
+        self.items = items
+        self.folders = folders
+    }
+
     init(_ batch: ImportBatch, into vaultID: Vault.ID, items existing: [VaultItem], folders existingFolders: [Folder]) {
         let storedVaultID = vaultID == Vault.defaultID ? nil : vaultID
         let known = Set(existing.filter { $0.resolvedVaultID == vaultID }.map(Fingerprint.init))

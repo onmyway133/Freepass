@@ -226,6 +226,23 @@ final class VaultStore {
         await refreshStorageMode()
     }
 
+    func restore(_ plan: RestorePlan, progress: (Int) -> Void) async throws {
+        await keychain.setSyncsWithICloud(Settings.shared.syncsWithICloud)
+        for vault in plan.vaults {
+            guard isLoaded else { throw CancellationError() }
+            guard await saveVault(vault) else { throw CocoaError(.fileWriteUnknown) }
+        }
+        for tag in plan.tags {
+            guard isLoaded else { throw CancellationError() }
+            let data = try VaultCoding.encoder.encode(tag)
+            if !isDemo { try await keychain.save(data, id: tag.id, record: .tag) }
+            guard isLoaded else { throw CancellationError() }
+            savedTags.removeAll { $0.id == tag.id }
+            savedTags.append(tag)
+        }
+        try await importItems(ImportPlan(items: plan.items, folders: plan.folders), progress: progress)
+    }
+
     func toggleFavorite(_ item: VaultItem) async {
         var item = item
         item.isFavorite.toggle()
