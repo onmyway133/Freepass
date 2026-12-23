@@ -168,13 +168,13 @@ struct GroupEditorView: View {
                 Section("Existing Tags") {
                     FlowLayout(spacing: 6, lineSpacing: 6) {
                         ForEach(tags, id: \.self) { tag in
-                            Label(tag, systemSymbol: .tagFill)
+                            Label(tag, systemSymbol: .circleFill)
                                 .labelStyle(CompactLabelStyle())
                                 .font(.callout.weight(.medium))
-                                .foregroundStyle(Chip.color(forTag: tag))
+                                .foregroundStyle(store.color(forTag: tag))
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
-                                .background(Chip.color(forTag: tag).opacity(0.14), in: .capsule)
+                                .background(store.color(forTag: tag).opacity(0.14), in: .capsule)
                                 .fixedSize()
                         }
                     }
@@ -194,7 +194,7 @@ struct GroupEditorView: View {
     }
 
     private var automaticColor: Color {
-        trimmed.isEmpty ? .pink : Chip.color(forTag: trimmed)
+        trimmed.isEmpty ? .pink : Chip.automaticColor(forTag: trimmed)
     }
 
     private var duplicate: String? {

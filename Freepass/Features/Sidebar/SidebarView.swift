@@ -67,7 +67,7 @@ struct SidebarView: View {
     private var foldersSection: some View {
         Section {
             ForEach(store.folders(in: vm.vaultID)) { folder in
-                row(folder.name, .folderFill, .blue,
+                row(folder.name, .folderFill, folder.color,
                     count: items.filter { $0.folderID == folder.id }.count, tag: .folder(folder.id))
                     .dropDestination(for: ItemDragPayload.self) { payloads, _ in
                         update(payloads) { $0.folderID = folder.id }
@@ -92,7 +92,7 @@ struct SidebarView: View {
         if !tags.isEmpty {
             Section("Tags") {
                 ForEach(tags, id: \.tag) { entry in
-                    row(entry.tag, .tagFill, .pink, count: entry.count, tag: .tag(entry.tag))
+                    tagRow(entry.tag, count: entry.count)
                         .dropDestination(for: ItemDragPayload.self) { payloads, _ in
                             update(payloads) { $0.tags.append(entry.tag) }
                         }
@@ -117,17 +117,34 @@ struct SidebarView: View {
         _ title: String, _ symbol: SFSymbol, _ color: Color, count: Int, tag: MainViewModel.SidebarSelection, highlight: Color? = nil
     ) -> some View {
         Label {
-            HStack {
-                Text(title).lineLimit(1)
-                Spacer()
-                if count > 0 {
-                    CountPill(count: count, highlight: highlight)
-                }
-            }
+            rowTitle(title, count: count, highlight: highlight)
         } icon: {
             IconBadge(symbol: symbol, color: color)
         }
         .tag(tag)
+    }
+
+    private func tagRow(_ name: String, count: Int) -> some View {
+        Label {
+            rowTitle(name, count: count)
+        } icon: {
+            Circle()
+                .fill(store.color(forTag: name))
+                .frame(width: 12, height: 12)
+                .frame(width: 20, height: 20)
+                .accessibilityHidden(true)
+        }
+        .tag(MainViewModel.SidebarSelection.tag(name))
+    }
+
+    private func rowTitle(_ title: String, count: Int, highlight: Color? = nil) -> some View {
+        HStack {
+            Text(title).lineLimit(1)
+            Spacer()
+            if count > 0 {
+                CountPill(count: count, highlight: highlight)
+            }
+        }
     }
 
     @discardableResult

@@ -73,7 +73,7 @@ extension ItemEditorView {
                 .pickerStyle(.inline)
                 .labelsHidden()
             } label: {
-                chipLabel(folder?.name ?? "No Folder", symbol: .folderFill, color: folder == nil ? .secondary : .blue, showsChevron: true)
+                chipLabel(folder?.name ?? "No Folder", symbol: .folderFill, color: folder?.color ?? .secondary, showsChevron: true)
             }
             .chipMenu()
             .help("Folder")
@@ -83,7 +83,7 @@ extension ItemEditorView {
             Button {
                 withAnimation(.snappy(duration: 0.25)) { draft.tags.removeAll { $0 == tag } }
             } label: {
-                chipLabel(tag, symbol: .tagFill, color: Chip.color(forTag: tag), trailing: .xmark)
+                chipLabel(tag, symbol: .circleFill, color: store.color(forTag: tag), trailing: .xmark)
             }
             .buttonStyle(.plain)
             .help("Remove tag \(tag)")

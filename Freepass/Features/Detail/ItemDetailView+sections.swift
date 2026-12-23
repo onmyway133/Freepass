@@ -11,8 +11,9 @@ import SwiftUI
 extension ItemDetailView {
     struct HeroHeader: View {
         let item: VaultItem
-        let folderName: String?
+        let folder: Folder?
         var vault: Vault?
+        @Environment(VaultStore.self) private var store
         @Environment(ClipboardService.self) private var clipboard
 
         var body: some View {
@@ -33,11 +34,11 @@ extension ItemDetailView {
                         if let vault {
                             HeroChip(text: vault.name, symbol: vault.icon.symbol, color: vault.tint.color)
                         }
-                        if let folderName {
-                            HeroChip(text: folderName, symbol: .folderFill, color: .blue)
+                        if let folder {
+                            HeroChip(text: folder.name, symbol: .folderFill, color: folder.color)
                         }
                         ForEach(item.tags, id: \.self) { tag in
-                            HeroChip(text: tag, symbol: .tagFill, color: Chip.color(forTag: tag))
+                            HeroChip(text: tag, symbol: .circleFill, color: store.color(forTag: tag))
                         }
                     }
                 }
@@ -49,7 +50,7 @@ extension ItemDetailView {
         }
 
         private var hasPlace: Bool {
-            vault != nil || folderName != nil || !item.tags.isEmpty
+            vault != nil || folder != nil || !item.tags.isEmpty
         }
 
         private var actions: some View {

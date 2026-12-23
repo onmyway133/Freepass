@@ -14,6 +14,7 @@ struct ItemRow: View {
     var vault: Vault?
     let isSelected: Bool
     @State private var isHovered = false
+    @Environment(VaultStore.self) private var store
 
     var body: some View {
         HStack(spacing: 12) {
@@ -89,7 +90,7 @@ struct ItemRow: View {
                 }
                 if let tag = item.tags.first {
                     Chip(text: item.tags.count > 1 ? "\(tag) +\(item.tags.count - 1)" : tag,
-                         symbol: .tagFill, color: Chip.color(forTag: tag))
+                         symbol: .circleFill, color: store.color(forTag: tag))
                 }
             }
         }
@@ -196,8 +197,14 @@ struct Chip: View {
 
     private static let palette: [Color] = [.pink, .orange, .green, .teal, .blue, .cyan, .red, .brown]
 
-    static func color(forTag tag: String) -> Color {
+    static func automaticColor(forTag tag: String) -> Color {
         palette[ItemIcon.stableIndex(for: tag.lowercased(), count: palette.count)]
+    }
+}
+
+extension VaultStore {
+    func color(forTag tag: String) -> Color {
+        tint(forTag: tag)?.color ?? Chip.automaticColor(forTag: tag)
     }
 }
 

@@ -21,7 +21,10 @@ all). Drag an item onto a vault to move it. One unlock opens every vault.
 
 Make a folder or a tag from the toolbar's New menu. In the item editor, **Add Tag** lists every
 tag: click to turn them on or off, or type a new name and press Return. Drag items onto a folder,
-a tag, or Favorites in the sidebar. Right-click a tag to delete it from every item.
+a tag, or Favorites in the sidebar.
+
+Right-click a folder or tag in the sidebar to edit or delete it. Editing changes its name and color.
+Renaming or deleting a tag changes every item that has it.
 
 Search covers titles, usernames, websites, tags, and notes, including the Secure Note on any
 item. It never searches passwords, keys, or other secret fields.

@@ -18,7 +18,7 @@ struct ItemDetailView: View {
             Section {
                 HeroHeader(
                     item: item,
-                    folderName: store.folder(id: item.folderID)?.name,
+                    folder: store.folder(id: item.folderID),
                     vault: store.vault(id: item.vaultID)
                 )
             }

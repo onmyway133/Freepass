@@ -32,6 +32,7 @@ private struct TagPickerList: View {
     @Binding var tags: [String]
     @State private var query = ""
     @State private var choices: [String]
+    @Environment(VaultStore.self) private var store
     @FocusState private var isSearching: Bool
 
     init(tags: Binding<[String]>, suggestions: [String]) {
@@ -50,7 +51,7 @@ private struct TagPickerList: View {
                         }
                     }
                     ForEach(matches, id: \.self) { tag in
-                        TagRow(title: tag, symbol: .tagFill, color: Chip.color(forTag: tag), isSelected: isOn(tag)) {
+                        TagRow(title: tag, symbol: .circleFill, color: store.color(forTag: tag), isSelected: isOn(tag)) {
                             toggle(tag)
                         }
                     }
