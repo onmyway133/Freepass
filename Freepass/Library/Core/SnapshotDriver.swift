@@ -86,9 +86,14 @@ enum SnapshotDriver {
             }),
             ("import-done", { vm.importer?.start(in: store) }),
             ("close-import", { vm.importer = nil }),
-            ("new-folder", { vm.showsNewFolder = true }),
-            ("new-tag", { vm.showsNewFolder = false; vm.showsNewTag = true }),
-            ("close-new-tag", { vm.showsNewTag = false }),
+            ("new-folder", { vm.groupEditor = .newFolder }),
+            ("close-new-folder", { vm.groupEditor = nil }),
+            ("new-tag", { vm.groupEditor = .newTag }),
+            ("close-new-tag", { vm.groupEditor = nil }),
+            ("edit-folder", { vm.groupEditor = store.folders.first.map { .folder($0) } }),
+            ("close-edit-folder", { vm.groupEditor = nil }),
+            ("edit-tag", { vm.groupEditor = .tag("dev") }),
+            ("close-edit-tag", { vm.groupEditor = nil }),
             ("login-editor", {
                 if let item = store.items.first(where: { $0.oneTimePassword != nil }) { vm.startEdit(item) }
             }),

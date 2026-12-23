@@ -22,8 +22,7 @@ final class MainViewModel {
     var selectedItemID: VaultItem.ID?
     var editor: EditorRequest?
     var pendingDelete: VaultItem?
-    var showsNewFolder = false
-    var showsNewTag = false
+    var groupEditor: GroupEditorView.Request?
     var sharing: VaultItem?
     var importer: ImportModel?
 

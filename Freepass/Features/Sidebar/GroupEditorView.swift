@@ -1,5 +1,5 @@
 //
-//  NewGroupSheet.swift
+//  GroupEditorView.swift
 //  Freepass
 //
 //  Copyright © 2026 Khoa Pham.
@@ -8,38 +8,50 @@
 import SFSafeSymbols
 import SwiftUI
 
-struct NewGroupSheet: View {
-    enum Kind {
-        case folder
-        case tag
+struct GroupEditorView: View {
+    enum Request: Identifiable, Hashable {
+        case newFolder
+        case newTag
+        case folder(Folder)
+        case tag(String)
 
-        var title: String {
+        var id: Self { self }
+
+        var isFolder: Bool {
             switch self {
-            case .folder: "New Folder"
-            case .tag: "New Tag"
+            case .newFolder, .folder: true
+            case .newTag, .tag: false
             }
         }
 
-        var symbol: SFSymbol {
+        var isNew: Bool { self == .newFolder || self == .newTag }
+
+        var title: String {
             switch self {
-            case .folder: .folderFill
-            case .tag: .tagFill
+            case .newFolder: "New Folder"
+            case .newTag: "New Tag"
+            case .folder: "Folder"
+            case .tag: "Tag"
             }
         }
 
         var message: String {
             switch self {
-            case .folder: "Group items inside a vault. An item lives in one folder."
-            case .tag: "Label items across folders and vaults. An item can have many tags."
+            case .newFolder, .folder: "Group items inside a vault. An item lives in one folder."
+            case .newTag: "Label items across folders and vaults. An item can have many tags."
+            case .tag: "Changes apply to every item with this tag."
             }
         }
     }
 
-    let kind: Kind
+    let request: Request
     @Bindable var vm: MainViewModel
     @Environment(VaultStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
+    @State private var tint: Vault.Tint?
+    @State private var isSaving = false
+    @FocusState private var isNameFocused: Bool
     @State private var vaultID: Vault.ID = Vault.defaultID
 
     var body: some View {
@@ -49,8 +61,12 @@ struct NewGroupSheet: View {
                     hero
                 }
                 Section {
-                    TextField("Name", text: $name, prompt: Text(kind == .folder ? "Projects" : "work"))
-                        .onSubmit(create)
+                    TextField("Name", text: $name, prompt: Text(request.isFolder ? "Projects" : "work"))
+                        .focused($isNameFocused)
+                        .onSubmit(save)
+                    LabeledContent("Color") {
+                        TintPicker(tint: $tint, automatic: request.isFolder ? nil : automaticColor, fallback: .blue)
+                    }
                 } footer: {
                     if let duplicate {
                         Label("“\(duplicate)” already exists.", systemSymbol: .exclamationmarkCircleFill)
@@ -67,33 +83,45 @@ struct NewGroupSheet: View {
                 Button("Cancel") { dismiss() }
                     .buttonStyle(.glass)
                     .keyboardShortcut(.cancelAction)
-                Button("Create") { create() }
+                Button(request.isNew ? "Create" : "Save") { save() }
                     .buttonStyle(.glassProminent)
                     .keyboardShortcut(.defaultAction)
-                    .disabled(trimmed.isEmpty || duplicate != nil)
+                    .disabled(trimmed.isEmpty || duplicate != nil || isSaving)
             }
             .buttonBorderShape(.capsule)
             .controlSize(.large)
             .padding(16)
         }
-        .frame(width: 440, height: 450)
+        .frame(width: 440, height: request.isNew ? 490 : 380)
         .onAppear {
             vaultID = vm.vaultID ?? Vault.defaultID
+            switch request {
+            case .newFolder, .newTag:
+                break
+            case .folder(let folder):
+                name = folder.name
+                tint = folder.tint
+                vaultID = folder.resolvedVaultID
+            case .tag(let tag):
+                name = tag
+                tint = store.tint(forTag: tag)
+            }
+            isNameFocused = true
         }
     }
 
     private var hero: some View {
         VStack(spacing: 10) {
-            IconBadge(symbol: kind.symbol, color: color, size: 64)
+            preview
                 .shadow(color: color.opacity(0.35), radius: 10, y: 4)
                 .animation(.snappy, value: color)
-            Text(trimmed.isEmpty ? kind.title : trimmed)
+            Text(trimmed.isEmpty ? request.title : trimmed)
                 .font(.title2.bold())
                 .foregroundStyle(trimmed.isEmpty ? .secondary : .primary)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
                 .contentTransition(.opacity)
-            Text(kind.message)
+            Text(request.message)
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -104,9 +132,23 @@ struct NewGroupSheet: View {
     }
 
     @ViewBuilder
+    private var preview: some View {
+        if request.isFolder {
+            IconBadge(symbol: .folderFill, color: color, size: 64)
+        } else {
+            Circle()
+                .fill(color)
+                .frame(width: 44, height: 44)
+                .frame(height: 64)
+        }
+    }
+
+    @ViewBuilder
     private var choiceSection: some View {
-        switch kind {
-        case .folder:
+        switch request {
+        case .folder, .tag:
+            EmptyView()
+        case .newFolder:
             Section("Vault") {
                 FlowLayout(spacing: 8, lineSpacing: 8) {
                     ForEach(store.vaults) { vault in
@@ -120,7 +162,7 @@ struct NewGroupSheet: View {
                 }
                 .padding(.vertical, 4)
             }
-        case .tag:
+        case .newTag:
             let tags = store.allTagNames
             if !tags.isEmpty {
                 Section("Existing Tags") {
@@ -147,42 +189,61 @@ struct NewGroupSheet: View {
     }
 
     private var color: Color {
-        switch kind {
-        case .folder: store.vault(id: vaultID)?.tint.color ?? .blue
-        case .tag: trimmed.isEmpty ? .pink : Chip.color(forTag: trimmed)
-        }
+        if let tint { return tint.color }
+        return request.isFolder ? .blue : automaticColor
+    }
+
+    private var automaticColor: Color {
+        trimmed.isEmpty ? .pink : Chip.color(forTag: trimmed)
     }
 
     private var duplicate: String? {
         guard !trimmed.isEmpty else { return nil }
-        switch kind {
-        case .folder:
-            return store.folders(in: vaultID)
-                .first { $0.name.caseInsensitiveCompare(trimmed) == .orderedSame }?.name
-        case .tag:
-            return store.allTagNames.first { $0.caseInsensitiveCompare(trimmed) == .orderedSame }
+        switch request {
+        case .newFolder:
+            return otherFolder(than: nil)
+        case .folder(let folder):
+            return folder.name.caseInsensitiveCompare(trimmed) == .orderedSame ? nil : otherFolder(than: folder)
+        case .newTag:
+            return store.otherTag(named: trimmed, than: nil)
+        case .tag(let tag):
+            return store.otherTag(named: trimmed, than: tag)
         }
     }
 
-    private func create() {
-        guard !trimmed.isEmpty, duplicate == nil else { return }
-        let name = trimmed
-        switch kind {
-        case .folder:
-            var folder = Folder(name: name)
-            if vaultID != Vault.defaultID { folder.vaultID = vaultID }
-            Task {
-                if await store.saveFolder(folder) {
-                    if vm.vaultID != nil { vm.vaultID = vaultID }
-                    vm.sidebar = .folder(folder.id)
-                }
-            }
-        case .tag:
-            Task {
-                if let tag = await store.createTag(name) { vm.sidebar = .tag(tag) }
-            }
+    private func otherFolder(than folder: Folder?) -> String? {
+        store.folders(in: vaultID)
+            .first { $0.id != folder?.id && $0.name.caseInsensitiveCompare(trimmed) == .orderedSame }?.name
+    }
+
+    private func save() {
+        guard !trimmed.isEmpty, duplicate == nil, !isSaving else { return }
+        isSaving = true
+        Task {
+            await apply(name: trimmed)
+            dismiss()
         }
-        dismiss()
+    }
+
+    private func apply(name: String) async {
+        switch request {
+        case .newFolder:
+            var folder = Folder(name: name, tint: tint)
+            if vaultID != Vault.defaultID { folder.vaultID = vaultID }
+            if await store.saveFolder(folder) {
+                if vm.vaultID != nil { vm.vaultID = vaultID }
+                vm.sidebar = .folder(folder.id)
+            }
+        case .folder(var folder):
+            folder.name = name
+            folder.tint = tint
+            await store.saveFolder(folder)
+        case .newTag:
+            if let tag = await store.createTag(name, tint: tint) { vm.sidebar = .tag(tag) }
+        case .tag(let tag):
+            let isSelected = vm.sidebar == .tag(tag)
+            if await store.updateTag(tag, to: name, tint: tint), isSelected { vm.sidebar = .tag(name) }
+        }
     }
 }
 

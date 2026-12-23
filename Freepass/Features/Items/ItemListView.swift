@@ -96,10 +96,10 @@ struct ItemListView: View {
                     Label("New Item", systemSymbol: .plusSquare)
                 }
                 Button("New Folder…", systemSymbol: .folderBadgePlus) {
-                    vm.showsNewFolder = true
+                    vm.groupEditor = .newFolder
                 }
                 Button("New Tag…", systemSymbol: .tag) {
-                    vm.showsNewTag = true
+                    vm.groupEditor = .newTag
                 }
                 Divider()
                 Button("Import from Another App…", systemSymbol: .squareAndArrowDown) {

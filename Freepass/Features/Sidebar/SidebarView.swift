@@ -11,8 +11,6 @@ import SwiftUI
 struct SidebarView: View {
     @Bindable var vm: MainViewModel
     @Environment(VaultStore.self) private var store
-    @State private var folderToRename: Folder?
-    @State private var folderName = ""
 
     var body: some View {
         List(selection: $vm.sidebar) {
@@ -24,11 +22,6 @@ struct SidebarView: View {
         }
         .listStyle(.sidebar)
         .safeAreaInset(edge: .bottom, spacing: 0) { StorageStatusView() }
-        .alert("Rename Folder", isPresented: renameBinding) {
-            TextField("Name", text: $folderName)
-            Button("Rename") { renameFolder() }
-            Button("Cancel", role: .cancel) {}
-        }
     }
 
     private var librarySection: some View {
@@ -80,11 +73,9 @@ struct SidebarView: View {
                         update(payloads) { $0.folderID = folder.id }
                     }
                     .contextMenu {
-                        Button("Rename…") {
-                            folderName = folder.name
-                            folderToRename = folder
-                        }
-                        Button("Delete Folder", role: .destructive) {
+                        Button("Edit Folder…", systemSymbol: .pencil) { vm.groupEditor = .folder(folder) }
+                        Divider()
+                        Button("Delete Folder", systemSymbol: .trash, role: .destructive) {
                             if vm.sidebar == .folder(folder.id) { vm.sidebar = .all }
                             Task { await store.deleteFolder(folder) }
                         }
@@ -106,6 +97,8 @@ struct SidebarView: View {
                             update(payloads) { $0.tags.append(entry.tag) }
                         }
                         .contextMenu {
+                            Button("Edit Tag…", systemSymbol: .pencil) { vm.groupEditor = .tag(entry.tag) }
+                            Divider()
                             Button("Delete Tag", systemSymbol: .trash, role: .destructive) {
                                 if vm.sidebar == .tag(entry.tag) { vm.sidebar = .all }
                                 Task { await store.deleteTag(entry.tag) }
@@ -148,17 +141,6 @@ struct SidebarView: View {
             }
         }
         return true
-    }
-
-    private var renameBinding: Binding<Bool> {
-        Binding(get: { folderToRename != nil }, set: { if !$0 { folderToRename = nil } })
-    }
-
-    private func renameFolder() {
-        let name = folderName.trimmingCharacters(in: .whitespaces)
-        guard var folder = folderToRename, !name.isEmpty else { return }
-        folder.name = name
-        Task { await store.saveFolder(folder) }
     }
 }
 

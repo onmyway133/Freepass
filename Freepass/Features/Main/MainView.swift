@@ -48,8 +48,7 @@ struct MainView: View {
             ImportSheet(model: model)
         }
         .overlay(alignment: .bottom) { CopyToast() }
-        .sheet(isPresented: $vm.showsNewFolder) { NewGroupSheet(kind: .folder, vm: vm) }
-        .sheet(isPresented: $vm.showsNewTag) { NewGroupSheet(kind: .tag, vm: vm) }
+        .sheet(item: $vm.groupEditor) { GroupEditorView(request: $0, vm: vm) }
 
         .confirmationDialog(
             "Delete “\(vm.pendingDelete?.title ?? "")”?",

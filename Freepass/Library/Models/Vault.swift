@@ -81,6 +81,8 @@ nonisolated struct Vault: Identifiable, Hashable, Codable, Sendable {
 
         var id: Self { self }
 
+        var title: String { rawValue.capitalized }
+
         var color: Color {
             switch self {
             case .blue: .blue
