@@ -172,6 +172,44 @@ final class VaultStore {
         }
     }
 
+    func importItems(_ plan: ImportPlan, progress: (Int) -> Void) async throws {
+        await keychain.setSyncsWithICloud(Settings.shared.syncsWithICloud)
+        for folder in plan.folders {
+            guard isLoaded else { throw CancellationError() }
+            guard await saveFolder(folder) else { throw CocoaError(.fileWriteUnknown) }
+        }
+        defer {
+            if isLoaded { scheduleReminders() }
+        }
+        var done = 0
+        while done < plan.items.count {
+            var saved: [VaultItem] = []
+            var failure: Error?
+            for var item in plan.items[done..<min(done + 50, plan.items.count)] {
+                guard isLoaded, !Task.isCancelled else {
+                    failure = CancellationError()
+                    break
+                }
+                item.tags = Self.normalizedTags(item.tags)
+                do {
+                    let data = try VaultCoding.encoder.encode(item)
+                    if !isDemo { try await keychain.save(data, id: item.id, record: .item) }
+                    saved.append(item)
+                } catch {
+                    failure = error
+                    break
+                }
+            }
+            guard isLoaded else { throw CancellationError() }
+            let known = Set(items.map(\.id))
+            items += saved.filter { !known.contains($0.id) }
+            done += saved.count
+            progress(done)
+            if let failure { throw failure }
+        }
+        await refreshStorageMode()
+    }
+
     func toggleFavorite(_ item: VaultItem) async {
         var item = item
         item.isFavorite.toggle()

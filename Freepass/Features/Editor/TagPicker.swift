@@ -140,7 +140,7 @@ private struct TagPickerList: View {
     }
 }
 
-private struct TagRow: View {
+struct TagRow: View {
     let title: String
     let symbol: SFSymbol
     let color: Color

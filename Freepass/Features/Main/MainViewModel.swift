@@ -25,6 +25,7 @@ final class MainViewModel {
     var showsNewFolder = false
     var showsNewTag = false
     var sharing: VaultItem?
+    var importer: ImportModel?
 
     enum SidebarSelection: Hashable {
         case all
@@ -100,6 +101,10 @@ final class MainViewModel {
 
     func startNew(kind: VaultItem.Kind) {
         editor = EditorRequest(item: newItem(kind: kind), isNew: true)
+    }
+
+    func startImport() {
+        importer = ImportModel(vaultID: vaultID ?? Vault.defaultID)
     }
 
     func startEdit(_ item: VaultItem) {

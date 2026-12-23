@@ -103,6 +103,13 @@ extension ItemListView {
                             }
                             .fixedSize()
                         }
+                        Button {
+                            vm.startImport()
+                        } label: {
+                            Label("Import", systemSymbol: .squareAndArrowDown)
+                                .lineLimit(1)
+                        }
+                        .fixedSize()
                     }
                     .buttonStyle(.glass)
                     .buttonBorderShape(.capsule)

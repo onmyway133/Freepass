@@ -44,6 +44,9 @@ struct MainView: View {
                 vm.editor = .init(item: item, isNew: true)
             }
         }
+        .sheet(item: $vm.importer) { model in
+            ImportSheet(model: model)
+        }
         .overlay(alignment: .bottom) { CopyToast() }
         .sheet(isPresented: $vm.showsNewFolder) { NewGroupSheet(kind: .folder, vm: vm) }
         .sheet(isPresented: $vm.showsNewTag) { NewGroupSheet(kind: .tag, vm: vm) }

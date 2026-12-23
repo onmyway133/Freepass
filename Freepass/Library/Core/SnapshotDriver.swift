@@ -75,6 +75,17 @@ enum SnapshotDriver {
                 }
             }),
             ("close-shared", { SharedItemInbox.shared.pending = nil }),
+            ("import", { vm.startImport() }),
+            ("import-review", {
+                let csv = """
+                Title,URL,Username,Password,Notes,OTPAuth
+                Mail,https://mail.example.com,khoa@example.com,demo-password,,
+                Shop,https://shop.example.com,khoa,demo-password,,
+                """
+                vm.importer?.read(Data(csv.utf8), name: "Passwords.csv")
+            }),
+            ("import-done", { vm.importer?.start(in: store) }),
+            ("close-import", { vm.importer = nil }),
             ("new-folder", { vm.showsNewFolder = true }),
             ("new-tag", { vm.showsNewFolder = false; vm.showsNewTag = true }),
             ("close-new-tag", { vm.showsNewTag = false }),

@@ -43,6 +43,9 @@ struct AppCommands: Commands {
             Button("Open Shared Item…") { openSharedItem() }
                 .keyboardShortcut("o", modifiers: .command)
                 .disabled(vm == nil)
+            Button("Import from Another App…") { vm?.startImport() }
+                .keyboardShortcut("i", modifiers: [.command, .shift])
+                .disabled(vm == nil)
             Divider()
             Button("Lock Vault") {
                 LockService.shared.lock()

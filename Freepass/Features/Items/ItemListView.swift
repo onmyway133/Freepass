@@ -101,6 +101,10 @@ struct ItemListView: View {
                 Button("New Tag…", systemSymbol: .tag) {
                     vm.showsNewTag = true
                 }
+                Divider()
+                Button("Import from Another App…", systemSymbol: .squareAndArrowDown) {
+                    vm.startImport()
+                }
             } label: {
                 Label("New", systemSymbol: .plus)
             } primaryAction: {
