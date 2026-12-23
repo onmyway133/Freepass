@@ -22,14 +22,16 @@ extension ItemEditorView {
                         displayedComponents: [.date]
                     )
                 }
-                Toggle(isOn: $draft.allowsAgentAccess) {
-                    Text("Allow agent access")
-                    Text("Command line and MCP clients can request this item. Each request still needs your Touch ID.")
+                if Edition.supportsAgents {
+                    Toggle(isOn: $draft.allowsAgentAccess) {
+                        Text("Allow agent access")
+                        Text("Command line and MCP clients can request this item. Each request still needs your Touch ID.")
+                    }
                 }
             } header: {
                 Text("Security")
             } footer: {
-                if draft.allowsAgentAccess {
+                if Edition.supportsAgents, draft.allowsAgentAccess {
                     VStack(alignment: .leading, spacing: 4) {
                         if draft.expiresAt == nil {
                             Text("Tip: set an expiry date on credentials you share with agents.")

@@ -31,7 +31,9 @@ struct SidebarView: View {
                 .dropDestination(for: ItemDragPayload.self) { payloads, _ in
                     _ = update(payloads) { $0.isFavorite = true }
                 }
-            row("Agent Access", .cpu, .cyan, count: items.filter(\.allowsAgentAccess).count, tag: .agentAccess)
+            if Edition.supportsAgents {
+                row("Agent Access", .cpu, .cyan, count: items.filter(\.allowsAgentAccess).count, tag: .agentAccess)
+            }
             let twoFactorCount = items.filter { $0.oneTimePassword != nil }.count
             if twoFactorCount > 0 {
                 row("Two-Factor", .clockBadgeCheckmark, .green, count: twoFactorCount, tag: .twoFactor)

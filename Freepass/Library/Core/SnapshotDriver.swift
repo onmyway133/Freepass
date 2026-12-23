@@ -139,6 +139,7 @@ enum SnapshotDriver {
                 save(view: SettingsSnapshot(pane: pane), size: CGSize(width: 680, height: 480),
                      to: directory.appending(path: "settings-\(pane.rawValue)-\(mode).png"))
             }
+            #if STANDALONE
             save(view: CommandReviewView(approval: AgentApproval(
                 client: "claude",
                 items: ["AI API Key"],
@@ -148,6 +149,7 @@ enum SnapshotDriver {
                     masksOutput: true
                 )
             )) { _ in }, size: CGSize(width: 540, height: 440), to: directory.appending(path: "command-review-\(mode).png"))
+            #endif
             LockService.shared.lock()
             try? await Task.sleep(for: .milliseconds(900))
             saveWindows(named: "lock", mode: mode, in: directory)
@@ -302,7 +304,9 @@ private struct SettingsSnapshot: View {
             .environment(LockService.shared)
             .environment(VaultStore.shared)
             .environment(ClipboardService.shared)
+            #if STANDALONE
             .environment(AgentServer.shared)
+            #endif
     }
 }
 #endif

@@ -17,7 +17,9 @@ struct FreepassApp: App {
                 .environment(LockService.shared)
                 .environment(VaultStore.shared)
                 .environment(ClipboardService.shared)
+                #if STANDALONE
                 .environment(AgentServer.shared)
+                #endif
                 .environment(ReminderService.shared)
         }
         .defaultSize(width: 1000, height: 640)
@@ -29,7 +31,9 @@ struct FreepassApp: App {
                 .environment(LockService.shared)
                 .environment(VaultStore.shared)
                 .environment(ClipboardService.shared)
+                #if STANDALONE
                 .environment(AgentServer.shared)
+                #endif
         }
     }
 }

@@ -111,7 +111,7 @@ extension ItemDetailView {
                         detail: expiresAt.formatted(date: .long, time: .omitted)
                     )
                 }
-                if item.allowsAgentAccess {
+                if Edition.supportsAgents, item.allowsAgentAccess {
                     card(
                         symbol: .cpu, color: .cyan,
                         title: "Agent access",

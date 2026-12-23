@@ -13,8 +13,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         LockMonitor.shared.start()
+        #if STANDALONE
         AgentServer.shared.start()
         UpdaterService.shared.start()
+        #endif
         _ = ReminderService.shared
         applyScreenCapturePolicy()
         Task.detached { SharedItemInbox.cleanUpTemporaryFiles() }
@@ -46,7 +48,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         ClipboardService.shared.clearIfOurs()
         LockService.shared.lock()
+        #if STANDALONE
         AgentServer.shared.stop()
+        #endif
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

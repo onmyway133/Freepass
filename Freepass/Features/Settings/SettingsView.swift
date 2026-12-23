@@ -16,7 +16,11 @@ struct SettingsView: View {
     }
 
     enum Pane: String, CaseIterable, Identifiable {
-        case security, reminders, clipboard, agents, about
+        case security, reminders, clipboard
+        #if STANDALONE
+        case agents
+        #endif
+        case about
 
         var id: Self { self }
 
@@ -25,7 +29,9 @@ struct SettingsView: View {
             case .security: "Security"
             case .reminders: "Reminders"
             case .clipboard: "Clipboard"
+            #if STANDALONE
             case .agents: "Agents"
+            #endif
             case .about: "About"
             }
         }
@@ -35,7 +41,9 @@ struct SettingsView: View {
             case .security: .lockShieldFill
             case .reminders: .bellBadgeFill
             case .clipboard: .documentOnClipboardFill
+            #if STANDALONE
             case .agents: .cpu
+            #endif
             case .about: .infoCircleFill
             }
         }
@@ -45,7 +53,9 @@ struct SettingsView: View {
             case .security: .blue
             case .reminders: .red
             case .clipboard: .orange
+            #if STANDALONE
             case .agents: .cyan
+            #endif
             case .about: .gray
             }
         }
@@ -69,7 +79,9 @@ struct SettingsView: View {
                 case .security: SecurityPane()
                 case .reminders: RemindersPane()
                 case .clipboard: ClipboardPane()
+                #if STANDALONE
                 case .agents: AgentsPane()
+                #endif
                 case .about: AboutPane()
                 }
             }

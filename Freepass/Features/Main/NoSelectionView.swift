@@ -27,7 +27,11 @@ struct NoSelectionView: View {
             }
             FlowLayout(spacing: 10, lineSpacing: 10, centersRows: true) {
                 stat("\(items.count)", "Items", .squareStack3dUpFill, .blue)
-                stat("\(items.filter(\.allowsAgentAccess).count)", "For agents", .cpu, .cyan)
+                if Edition.supportsAgents {
+                    stat("\(items.filter(\.allowsAgentAccess).count)", "For agents", .cpu, .cyan)
+                } else {
+                    stat("\(items.filter { $0.oneTimePassword != nil }.count)", "Two-factor", .clockBadgeCheckmark, .green)
+                }
                 stat("\(expiringCount)", "Expiring", .hourglass, expiringCount > 0 ? .red : .gray)
             }
         }

@@ -22,7 +22,7 @@ struct ItemDetailView: View {
                     vault: store.vault(id: item.vaultID)
                 )
             }
-            if item.expiresAt != nil || item.allowsAgentAccess {
+            if item.expiresAt != nil || (Edition.supportsAgents && item.allowsAgentAccess) {
                 Section {
                     StatusRows(item: item)
                 }

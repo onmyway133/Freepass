@@ -55,8 +55,8 @@ struct ShareItemSheet: View {
                     Text("Passphrase")
                 } footer: {
                     Text("The file is encrypted with this passphrase. Tell it to the other person in "
-                         + "person or by phone, not in the same message as the file. Folders, "
-                         + "favorites, and agent access aren't included.")
+                         + "person or by phone, not in the same message as the file. "
+                         + (Edition.supportsAgents ? "Folders, favorites, and agent access aren't included." : "Folders and favorites aren't included."))
                 }
                 if let errorMessage {
                     Label(errorMessage, systemSymbol: .exclamationmarkTriangleFill)

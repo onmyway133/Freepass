@@ -98,7 +98,7 @@ struct ItemRow: View {
 
     private var badges: some View {
         HStack(spacing: 6) {
-            if item.allowsAgentAccess {
+            if Edition.supportsAgents, item.allowsAgentAccess {
                 StatusDot(symbol: .cpu, color: .cyan, help: "Agents can request this with Touch ID")
             }
             ExpiryBadge(status: item.expiryStatus())

@@ -12,9 +12,11 @@ struct AppCommands: Commands {
     @FocusedValue(\.mainViewModel) private var vm
 
     var body: some Commands {
+        #if STANDALONE
         CommandGroup(after: .appInfo) {
             Button("Check for Updates…") { UpdaterService.shared.checkForUpdates() }
         }
+        #endif
         CommandGroup(replacing: .newItem) {
             Button("New Item") {
                 vm?.startNew(kind: vm?.defaultNewKind ?? .login)
