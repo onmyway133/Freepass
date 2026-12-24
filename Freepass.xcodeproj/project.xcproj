@@ -35,6 +35,17 @@
         { "path": "<PRODUCTS>/freepass", "id": "D24296F430D2908100944F74", "type": "compiled.mach-o.executable", "index": false, "target-membership": [ { "build-phase": "Freepass/copy/Embed freepass CLI", "code-sign-on-copy": true } ] },
         { "path": "<PRODUCTS>/Freepass.app", "id": "D2BEB30330DC6A1C00DCDFFF", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/Freepass.app", "id": "D251030F30DC6AB7001E8E72", "type": "wrapper.application", "index": false },
+        {
+          "path": "<PRODUCTS>/FreepassAutoFill.appex",
+          "id": "D2C127FF30DDD57800DD9C12",
+          "type": "wrapper.app-extension",
+          "index": false,
+          "target-membership": [
+            { "build-phase": "Freepass/copy/Embed AutoFill", "code-sign-on-copy": true },
+            { "build-phase": "FreepassAppStore/copy/Embed AutoFill", "code-sign-on-copy": true },
+            { "build-phase": "FreepassMobile/copy/Embed AutoFill", "code-sign-on-copy": true },
+          ],
+        },
       ],
     },
     { "kind": "folder", "path": "Freepass", "target-membership": [ "Freepass", "FreepassAppStore" ] },
@@ -44,6 +55,8 @@
     { "kind": "folder", "path": "Standalone", "target-membership": [ "Freepass" ] },
     { "kind": "folder", "path": "freepass-cli", "target-membership": [ "freepass-cli" ] },
     { "kind": "folder", "path": "FreepassMobile", "target-membership": [ "FreepassMobile" ] },
+    { "kind": "folder", "path": "FreepassVault", "target-membership": [ "Freepass", "FreepassAppStore", "FreepassAutoFill", "FreepassMobile" ] },
+    { "kind": "folder", "path": "FreepassAutoFill", "target-membership": [ "FreepassAutoFill" ] },
   ],
   "targets": [
     {
@@ -53,6 +66,7 @@
       "product-type": "application",
       "dependencies": [
         "freepass-cli",
+        "FreepassAutoFill",
       ],
       "build-phases": [
         "compile-sources",
@@ -63,6 +77,10 @@
           "name": "Embed freepass CLI",
           "bundle-base-path": "root",
           "relative-path": "Contents/Helpers",
+        }, {
+          "kind": "copy",
+          "name": "Embed AutoFill",
+          "bundle-base-path": "plugins-directory",
         },
       ],
       "package-product-members": [
@@ -139,10 +157,18 @@
       "id": "D2BEB30230DC6A1C00DCDFFF",
       "product": "id:D2BEB30330DC6A1C00DCDFFF",
       "product-type": "application",
+      "dependencies": [
+        "FreepassAutoFill",
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
         "resources",
+        {
+          "kind": "copy",
+          "name": "Embed AutoFill",
+          "bundle-base-path": "plugins-directory",
+        },
       ],
       "package-product-members": [
         {
@@ -177,10 +203,18 @@
       "id": "D251030E30DC6AB7001E8E72",
       "product": "id:D251030F30DC6AB7001E8E72",
       "product-type": "application",
+      "dependencies": [
+        "FreepassAutoFill",
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
         "resources",
+        {
+          "kind": "copy",
+          "name": "Embed AutoFill",
+          "bundle-base-path": "plugins-directory",
+        },
       ],
       "package-product-members": [
         {
@@ -216,6 +250,54 @@
         "SUPPORTS_MACCATALYST": "NO",
         "SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD": "NO",
         "SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD": "NO",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+      },
+    }, {
+      "name": "FreepassAutoFill",
+      "id": "D2C127FE30DDD57800DD9C12",
+      "product": "Products/FreepassAutoFill.appex",
+      "product-type": "app-extension",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "package-product-members": [
+        {
+          "package": "SFSafeSymbols",
+          "product-name": "SFSafeSymbols",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+      "build-settings": {
+        "CODE_SIGN_ENTITLEMENTS": "Support/FreepassAutoFill.entitlements",
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": "Support/FreepassAutoFillMac.entitlements",
+        "CURRENT_PROJECT_VERSION": "1",
+        "ENABLE_APP_SANDBOX[sdk=macosx*]": "YES",
+        "ENABLE_HARDENED_RUNTIME": "YES",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "Support/InfoAutoFill.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Freepass",
+        "INFOPLIST_KEY_ITSAppUsesNonExemptEncryption": "NO",
+        "INFOPLIST_KEY_NSFaceIDUsageDescription": "Freepass uses Face ID to unlock your passkeys.",
+        "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+          "@executable_path/../../Frameworks",
+        ],
+        "LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]": [
+          "$(inherited)",
+          "@executable_path/../Frameworks",
+          "@executable_path/../../../../Frameworks",
+        ],
+        "MARKETING_VERSION": "1.0.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.onmyway133.Freepass.AutoFill",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "auto",
+        "SKIP_INSTALL": "YES",
+        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator macosx",
+        "SUPPORTS_MACCATALYST": "NO",
         "TARGETED_DEVICE_FAMILY": "1,2",
       },
     },

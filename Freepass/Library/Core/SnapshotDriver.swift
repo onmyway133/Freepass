@@ -34,6 +34,10 @@ enum SnapshotDriver {
                 vm.selectedItemID = store.items.first { $0.kind == .note }?.id
             }),
             ("login", { vm.selectedItemID = store.items.first { $0.kind == .login }?.id }),
+            ("passkey", {
+                vm.vaultID = nil
+                vm.selectedItemID = store.items.first { !store.passkeys(for: $0).isEmpty }?.id
+            }),
             ("api", {
                 vm.vaultID = nil
                 vm.sidebar = .kind(.apiCredential)
@@ -271,7 +275,10 @@ enum SnapshotDriver {
         write(view: hosting, to: url)
     }
 
+    private static let onlyPages = UserDefaults.standard.string(forKey: "FreepassSnapshotOnly")?.split(separator: ",")
+
     private static func write(view: NSView, to url: URL) {
+        if let onlyPages, !onlyPages.contains(where: { url.lastPathComponent.hasPrefix("\($0)-") }) { return }
         view.layoutSubtreeIfNeeded()
         guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
         view.cacheDisplay(in: view.bounds, to: rep)

@@ -28,6 +28,7 @@ struct ItemDetailView: View {
                 }
             }
             fieldSections
+            PasskeySection(item: item)
             notesSection
             customFieldsSection
             Section {
@@ -134,7 +135,7 @@ struct ItemDetailView: View {
     }
 }
 
-private struct SectionTitle: View {
+struct SectionTitle: View {
     let text: String
 
     init(_ text: String) {

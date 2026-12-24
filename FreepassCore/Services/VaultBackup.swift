@@ -20,6 +20,7 @@ nonisolated struct VaultBackup: Codable, Equatable, Sendable {
     var folders: [Folder]
     var tags: [Tag]
     var items: [VaultItem]
+    var passkeys: [Passkey]?
 
     func seal(passphrase: String, iterations: Int = PassphraseSeal.iterations) throws -> Data {
         let plain = try VaultCoding.encoder.encode(self)

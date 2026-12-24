@@ -23,6 +23,7 @@ struct ItemDetail: View {
                 Section { ExpiryRow(item: item) }
             }
             fields
+            PasskeyRows(item: item)
             notes
             customFields
             Section {

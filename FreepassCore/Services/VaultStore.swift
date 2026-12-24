@@ -16,6 +16,7 @@ final class VaultStore {
     private(set) var folders: [Folder] = [] { didSet { mutationGeneration += 1 } }
     private(set) var savedTags: [Tag] = [] { didSet { mutationGeneration += 1 } }
     private(set) var vaults: [Vault] = [.personal] { didSet { mutationGeneration += 1 } }
+    private(set) var passkeys: [Passkey] = [] { didSet { mutationGeneration += 1 } }
     private(set) var isLoaded = false
     private(set) var unreadableCount = 0
     var errorMessage: String?
@@ -45,19 +46,24 @@ final class VaultStore {
             let folderData = try await keychain.loadAll(.folder)
             let vaultData = try await keychain.loadAll(.vault)
             let tagData = try await keychain.loadAll(.tag)
+            let passkeyData = try await keychain.loadAll(.passkey)
             let tags = VaultCoding.decodeAll(Tag.self, from: tagData)
             let storedVaults = VaultCoding.decodeAll(Vault.self, from: vaultData)
             let storedItems = VaultCoding.decodeAll(VaultItem.self, from: itemData)
             let storedFolders = VaultCoding.decodeAll(Folder.self, from: folderData)
+            let storedPasskeys = VaultCoding.decodeAll(Passkey.self, from: passkeyData)
+            passkeys = storedPasskeys.records
             savedTags = tags.records
             vaults = Self.ordered(storedVaults.records)
             items = storedItems.records
             folders = storedFolders.records
                 .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-            unreadableCount = tags.unreadable + storedVaults.unreadable + storedItems.unreadable + storedFolders.unreadable
+            unreadableCount = tags.unreadable + storedVaults.unreadable + storedItems.unreadable + storedFolders.unreadable + storedPasskeys.unreadable
             isLoaded = true
             await refreshStorageMode()
             scheduleReminders()
+            await applySyncChoice()
+            suggestPasskeys()
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -69,20 +75,24 @@ final class VaultStore {
         guard let itemData = try? await keychain.loadAll(.item),
               let folderData = try? await keychain.loadAll(.folder),
               let vaultData = try? await keychain.loadAll(.vault),
-              let tagData = try? await keychain.loadAll(.tag) else { return }
+              let tagData = try? await keychain.loadAll(.tag),
+              let passkeyData = try? await keychain.loadAll(.passkey) else { return }
         guard generation == mutationGeneration, isLoaded else { return }
 
         let storedTags = VaultCoding.decodeAll(Tag.self, from: tagData)
         let storedVaults = VaultCoding.decodeAll(Vault.self, from: vaultData)
         let storedItems = VaultCoding.decodeAll(VaultItem.self, from: itemData)
         let storedFolders = VaultCoding.decodeAll(Folder.self, from: folderData)
+        let storedPasskeys = VaultCoding.decodeAll(Passkey.self, from: passkeyData)
         let newVaults = Self.ordered(storedVaults.records)
         let newItems = storedItems.records
         let newFolders = storedFolders.records
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         let newTags = storedTags.records
 
-        unreadableCount = storedTags.unreadable + storedVaults.unreadable + storedItems.unreadable + storedFolders.unreadable
+        unreadableCount = storedTags.unreadable + storedVaults.unreadable + storedItems.unreadable + storedFolders.unreadable + storedPasskeys.unreadable
+        let changesPasskeys = Set(storedPasskeys.records) != Set(passkeys)
+        if changesPasskeys { passkeys = storedPasskeys.records }
         if Set(newTags) != Set(savedTags) { savedTags = newTags }
         if newVaults != vaults { vaults = newVaults }
         if newFolders != folders { folders = newFolders }
@@ -90,6 +100,7 @@ final class VaultStore {
             items = newItems
             scheduleReminders()
         }
+        if changesPasskeys { suggestPasskeys() }
     }
 
     private static func byID(_ items: [VaultItem]) -> [VaultItem.ID: VaultItem] {
@@ -106,6 +117,7 @@ final class VaultStore {
         items = []
         folders = []
         savedTags = []
+        passkeys = []
         vaults = [.personal]
         unreadableCount = 0
         isLoaded = false
@@ -115,12 +127,17 @@ final class VaultStore {
 
     func backup() -> VaultBackup? {
         guard isLoaded else { return nil }
-        return VaultBackup(vaults: vaults, folders: folders, tags: savedTags, items: items)
+        let linked = items.flatMap { passkeys(for: $0) }
+        return VaultBackup(
+            vaults: vaults, folders: folders, tags: savedTags, items: items,
+            passkeys: linked.isEmpty ? nil : linked
+        )
     }
 
     #if DEBUG
-    func loadForTesting(items: [VaultItem], folders: [Folder] = [], vaults: [Vault] = []) {
+    func loadForTesting(items: [VaultItem], folders: [Folder] = [], vaults: [Vault] = [], passkeys: [Passkey] = []) {
         self.items = items
+        self.passkeys = passkeys
         self.folders = folders
         self.vaults = Self.ordered(vaults)
         isDemo = true
@@ -146,6 +163,7 @@ final class VaultStore {
         let sample = DemoData.make()
         demoHistory = DemoData.history(for: sample.items)
         items = sample.items
+        passkeys = DemoData.passkeys(for: sample.items)
         folders = sample.folders
         savedTags = []
         unreadableCount = 0
@@ -223,6 +241,7 @@ final class VaultStore {
             demoHistory[item.id] = nil
             items.removeAll { $0.id == item.id }
             scheduleReminders()
+            for passkey in passkeys where passkey.itemID == item.id { await delete(passkey) }
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -281,6 +300,43 @@ final class VaultStore {
             savedTags.append(tag)
         }
         try await importItems(ImportPlan(items: plan.items, folders: plan.folders), progress: progress)
+        for passkey in plan.passkeys {
+            guard isLoaded else { throw CancellationError() }
+            let data = try VaultCoding.encoder.encode(passkey)
+            if !isDemo { try await keychain.save(data, id: passkey.id, record: .passkey) }
+            passkeys.append(passkey)
+        }
+        suggestPasskeys()
+    }
+
+    func passkeys(for item: VaultItem) -> [Passkey] {
+        passkeys.filter { $0.itemID == item.id }.sorted { $0.createdAt < $1.createdAt }
+    }
+
+    func passkeyWarning(for item: VaultItem) -> String {
+        passkeys(for: item).isEmpty ? "" : " Its passkey is deleted too, so make sure you can sign in another way."
+    }
+
+    func delete(_ passkey: Passkey) async {
+        do {
+            if !isDemo { try await keychain.delete(id: passkey.id, record: .passkey) }
+            passkeys.removeAll { $0.id == passkey.id }
+            suggestPasskeys()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func suggestPasskeys() {
+        guard isLoaded, !isDemo else { return }
+        let known = Set(items.map(\.id))
+        PasskeyVault.suggest(passkeys.filter { known.contains($0.itemID) })
+    }
+
+    func applySyncChoice() async {
+        guard isLoaded, !isDemo else { return }
+        await keychain.setSyncsWithICloud(Settings.shared.syncsWithICloud)
+        try? await keychain.rememberSyncChoice()
     }
 
     func toggleFavorite(_ item: VaultItem) async {
@@ -518,23 +574,5 @@ extension VaultStore {
             .filter { !$0.isDefault }
             .sorted { ($0.createdAt, $0.name) < ($1.createdAt, $1.name) }
         return [main] + others
-    }
-}
-
-nonisolated enum VaultCoding {
-    static var encoder: JSONEncoder {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys]
-        return encoder
-    }
-
-    static var decoder: JSONDecoder {
-        let decoder = JSONDecoder()
-        return decoder
-    }
-
-    static func decodeAll<Record: Decodable>(_ type: Record.Type, from data: [Data]) -> (records: [Record], unreadable: Int) {
-        let records = data.compactMap { try? decoder.decode(type, from: $0) }
-        return (records, data.count - records.count)
     }
 }

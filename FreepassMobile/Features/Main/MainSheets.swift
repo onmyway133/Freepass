@@ -52,10 +52,10 @@ struct MainSheets: ViewModifier {
                     nav.close(item.id)
                     Task { await store.delete(item) }
                 }
-            } message: { _ in
-                Text(store.storageMode == .iCloud
-                     ? "This removes it from iCloud Keychain on all your devices."
-                     : "This removes it from this device.")
+            } message: { item in
+                Text((store.storageMode == .iCloud
+                      ? "This removes it from iCloud Keychain on all your devices."
+                      : "This removes it from this device.") + store.passkeyWarning(for: item))
             }
     }
 }

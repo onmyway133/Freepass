@@ -51,6 +51,7 @@ struct RestoreForm: View {
                 LabeledContent("Vaults", value: plan.vaults.count, format: .number)
                 LabeledContent("Folders", value: plan.folders.count, format: .number)
                 LabeledContent("Saved tags", value: plan.tags.count, format: .number)
+                LabeledContent("Passkeys", value: plan.passkeys.count, format: .number)
             }
             existing(plan)
         case .restoring(let done, let total):

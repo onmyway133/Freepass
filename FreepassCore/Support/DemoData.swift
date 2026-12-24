@@ -21,6 +21,15 @@ enum DemoData {
         ]]
     }
 
+    static func passkeys(for items: [VaultItem]) -> [Passkey] {
+        guard let mail = items.first(where: { $0.title == "Mail" }) else { return [] }
+        var passkey = Passkey(
+            relyingParty: "example.com", userName: mail[.username], userHandle: Data([1]), itemID: mail.id
+        )
+        passkey.createdAt = .now.addingTimeInterval(-12 * 86_400)
+        return [passkey]
+    }
+
     static func make() -> (items: [VaultItem], folders: [Folder], vaults: [Vault]) {
         let workVault = Vault(name: "Work", icon: .briefcase, tint: .green)
         let familyVault = Vault(name: "Family", icon: .family, tint: .pink)

@@ -69,10 +69,10 @@ struct MainView: View {
                 if vm.selectedItemID == item.id { vm.selectedItemID = nil }
                 Task { await store.delete(item) }
             }
-        } message: { _ in
-            Text(store.storageMode == .iCloud
-                 ? "This removes it from iCloud Keychain on all your devices."
-                 : "This removes it from this Mac's keychain.")
+        } message: { item in
+            Text((store.storageMode == .iCloud
+                  ? "This removes it from iCloud Keychain on all your devices."
+                  : "This removes it from this Mac's keychain.") + store.passkeyWarning(for: item))
         }
         .focusedSceneValue(\.mainViewModel, vm)
         .onChange(of: reminders.pendingItemID, initial: true) { _, id in

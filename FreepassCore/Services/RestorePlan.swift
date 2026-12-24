@@ -12,11 +12,12 @@ nonisolated struct RestorePlan: Sendable {
     private(set) var folders: [Folder] = []
     private(set) var tags: [Tag] = []
     private(set) var items: [VaultItem] = []
+    private(set) var passkeys: [Passkey] = []
     private(set) var identical = 0
     private(set) var kept = 0
 
     var isEmpty: Bool {
-        vaults.isEmpty && folders.isEmpty && tags.isEmpty && items.isEmpty
+        vaults.isEmpty && folders.isEmpty && tags.isEmpty && items.isEmpty && passkeys.isEmpty
     }
 
     init(_ backup: VaultBackup, into current: VaultBackup) {
@@ -61,6 +62,11 @@ nonisolated struct RestorePlan: Sendable {
             } else if added.insert(item.id).inserted {
                 items.append(item)
             }
+        }
+
+        var passkeyIDs = Set((current.passkeys ?? []).map(\.id))
+        for passkey in backup.passkeys ?? [] where existing[passkey.itemID] != nil || added.contains(passkey.itemID) {
+            if passkeyIDs.insert(passkey.id).inserted { passkeys.append(passkey) }
         }
     }
 

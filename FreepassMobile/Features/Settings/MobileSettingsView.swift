@@ -12,11 +12,14 @@ struct MobileSettingsView: View {
     @ObservedObject private var settings: Settings = .shared
     @Environment(VaultStore.self) private var store
     @Environment(LockService.self) private var lock
+    @Environment(\.scenePhase) private var scenePhase
     @State private var choosesSharedItem = false
+    @State private var autoFill = AutoFillStatus()
 
     var body: some View {
         Form {
             security
+            passkeys
             reminders
             data
             about
@@ -25,6 +28,7 @@ struct MobileSettingsView: View {
         .frame(maxWidth: .infinity)
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Settings")
+        .onChange(of: settings.syncsWithICloud) { Task { await store.applySyncChoice() } }
         .fileImporter(isPresented: $choosesSharedItem, allowedContentTypes: [.freepassItem]) { result in
             if case .success(let url) = result { SharedItemInbox.shared.receive(url) }
         }
@@ -45,6 +49,25 @@ struct MobileSettingsView: View {
         } footer: {
             Text("Copied secrets stay on this device and never reach Universal Clipboard. Freepass hides its content in the app switcher.")
         }
+    }
+
+    private var passkeys: some View {
+        Section {
+            if autoFill.isEnabled {
+                LabeledContent {
+                    Text("On")
+                } label: {
+                    InfoRow(emoji: "locked_with_key", color: .blue, title: "Passkeys")
+                }
+            } else {
+                row("locked_with_key", .blue, "Turn on passkeys") { Task { await autoFill.turnOn() } }
+            }
+        } header: {
+            Text("AutoFill")
+        } footer: {
+            Text("Save passkeys in Freepass and use them to sign in to apps and websites.")
+        }
+        .task(id: scenePhase) { await autoFill.refresh() }
     }
 
     private var reminders: some View {

@@ -15,6 +15,8 @@ actor KeychainService {
         case vault = "com.onmyway133.Freepass.vault"
         case tag = "com.onmyway133.Freepass.tag"
         case history = "com.onmyway133.Freepass.history"
+        case passkey = "com.onmyway133.Freepass.passkey"
+        case preference = "com.onmyway133.Freepass.preference"
 
         var label: String {
             switch self {
@@ -23,6 +25,8 @@ actor KeychainService {
             case .vault: "Freepass vault"
             case .tag: "Freepass tag"
             case .history: "Freepass item history"
+            case .passkey: "Freepass passkey"
+            case .preference: "Freepass preference"
             }
         }
     }
@@ -46,6 +50,34 @@ actor KeychainService {
 
     func setSyncsWithICloud(_ value: Bool) {
         syncsWithICloud = value
+    }
+
+    func rememberSyncChoice() throws {
+        guard usesDataProtectionKeychain, storedSyncChoice() != syncsWithICloud else { return }
+        var query = baseQuery(.preference)
+        query[kSecAttrAccount] = "sync"
+        query[kSecAttrSynchronizable] = false
+        SecItemDelete(query as CFDictionary)
+        query[kSecValueData] = Data([syncsWithICloud ? 1 : 0])
+        query[kSecAttrAccessible] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        query[kSecAttrLabel] = Record.preference.label
+        let status = SecItemAdd(query as CFDictionary, nil)
+        guard status == errSecSuccess else { throw Failure.status(status) }
+    }
+
+    func restoreSyncChoice() {
+        syncsWithICloud = storedSyncChoice() ?? true
+    }
+
+    private func storedSyncChoice() -> Bool? {
+        var query = baseQuery(.preference)
+        query[kSecAttrAccount] = "sync"
+        query[kSecAttrSynchronizable] = false
+        query[kSecReturnData] = true
+        var result: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
+              let value = (result as? Data)?.first else { return nil }
+        return value == 1
     }
 
     func loadAll(_ record: Record) throws -> [Data] {

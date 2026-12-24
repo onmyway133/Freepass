@@ -11,6 +11,8 @@ import SwiftUI
 extension SettingsView {
     struct SecurityPane: View {
         @ObservedObject private var settings: Settings = .shared
+        @Environment(VaultStore.self) private var store
+        @State private var autoFill = AutoFillStatus()
 
         var body: some View {
             Form {
@@ -42,6 +44,27 @@ extension SettingsView {
                 } header: {
                     Text("Storage")
                 }
+                Section {
+                    LabeledContent {
+                        if autoFill.isEnabled {
+                            Label("On", systemSymbol: .checkmarkCircleFill)
+                                .foregroundStyle(.green)
+                        } else {
+                            Button("Turn On…") { Task { await autoFill.turnOn() } }
+                                .formButton()
+                        }
+                    } label: {
+                        Text("Passkeys")
+                        Text("Save passkeys in Freepass and use them to sign in to apps and websites.")
+                    }
+                } header: {
+                    Text("AutoFill")
+                }
+            }
+            .onChange(of: settings.syncsWithICloud) { Task { await store.applySyncChoice() } }
+            .task { await autoFill.refresh() }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                Task { await autoFill.refresh() }
             }
         }
     }
