@@ -7,6 +7,7 @@
 | Items, vaults, two-factor codes, generator | Yes | Yes | Yes |
 | Import, export, restore, sending an item | Yes | Yes | Yes |
 | iCloud Keychain sync between them | Yes | Yes | Yes |
+| Passkeys for apps and websites | Yes | Yes | Yes |
 | Agents, command line, MCP | Yes | No | No |
 | Updates | In the app | App Store | App Store |
 
@@ -29,6 +30,19 @@ copying it follows the same clipboard rules as any other secret.
 
 A software license holds the key plus extra keys, license type, version, publisher, registered
 email, order number, purchase date, price, seats, and when updates end.
+
+## Passkeys
+
+Freepass can create passkeys and sign in with them, in any app or browser that uses the system's
+AutoFill. Turn it on in Settings (under Security on the Mac). When a site offers to save a
+passkey, choose Freepass. It asks for Face ID, Touch ID, or your passcode every time.
+
+A new passkey joins the login that has the same site and username. If there isn't one, Freepass
+makes a new login for it. The login's page lists its passkeys, and you can delete them there.
+Deleting a login deletes its passkeys too.
+
+Passkeys sync like your items and are part of encrypted backups. They aren't part of an item you
+send to someone. AutoFill covers passkeys only: copy passwords and two-factor codes from the app.
 
 ## Vaults
 

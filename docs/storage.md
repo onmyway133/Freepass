@@ -15,6 +15,15 @@ Earlier versions of an item are one entry per item under `com.onmyway133.Freepas
 item's ID as the account. They're separate so that an older app, which doesn't know about them, can't
 drop them when it saves the item. They sync and are encrypted like the item itself.
 
+Each passkey is an entry of its own under `com.onmyway133.Freepass.passkey`, for the same reason, and
+points to its login by ID. The entry holds the P-256 private key. Passkeys use ES256, no attestation,
+and a signature counter that stays at zero, because a synced passkey can't keep a reliable count.
+
+The AutoFill extension makes and uses passkeys. It shares the keychain group with the app, but can't
+read the app's settings, so the app keeps the sync choice in a small entry that stays on the device
+(`com.onmyway133.Freepass.preference`). The extension checks that you're the owner before it opens
+the vault.
+
 A backup from File > Export All Data is one JSON envelope with the format name, the PBKDF2 round count, a
 random salt, and the AES-256-GCM sealed data. Everything else, including counts and the export date,
 is inside the sealed part. The unencrypted data never touches the disk.
