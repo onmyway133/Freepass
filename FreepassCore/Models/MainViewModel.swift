@@ -24,6 +24,7 @@ final class MainViewModel {
     var pendingDelete: VaultItem?
     var groupEditor: GroupRequest?
     var sharing: VaultItem?
+    var history: VaultItem?
     var importer: ImportModel?
     var exporter: ExportModel?
     var restorer: RestoreModel?

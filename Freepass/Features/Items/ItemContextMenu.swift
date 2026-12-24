@@ -64,6 +64,7 @@ struct ItemContextMenu: View {
             Task { await store.save(copy) }
         }
         Button("Edit…", systemSymbol: .pencil) { vm.startEdit(item) }
+        Button("History…", systemSymbol: .clockArrowTriangleheadCounterclockwiseRotate90) { vm.history = item }
         Divider()
         Button("Delete…", systemSymbol: .trash, role: .destructive) {
             vm.requestDelete(item)

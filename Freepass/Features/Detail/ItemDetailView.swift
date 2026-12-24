@@ -113,6 +113,12 @@ struct ItemDetailView: View {
             .keyboardShortcut("e", modifiers: .command)
             .help("Edit (⌘E)")
             Button {
+                vm.history = item
+            } label: {
+                Label("History", systemSymbol: .clockArrowTriangleheadCounterclockwiseRotate90)
+            }
+            .help("See earlier versions and go back to one")
+            Button {
                 vm.sharing = item
             } label: {
                 Label("Send Encrypted Copy", systemSymbol: .squareAndArrowUp)

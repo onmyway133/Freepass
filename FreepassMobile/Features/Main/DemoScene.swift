@@ -30,6 +30,7 @@ enum DemoScene {
         case "folder": nav.vm.groupEditor = .newFolder
         case "tag": nav.vm.groupEditor = .tag("dev")
         case "share": nav.vm.sharing = store.items.first { $0.oneTimePassword != nil }
+        case "history": nav.vm.history = store.items.first { $0.title == "Mail" }
         case "import": nav.vm.startImport()
         case "import-review":
             nav.vm.startImport()

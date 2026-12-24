@@ -37,6 +37,9 @@ struct MainView: View {
         .sheet(item: $vm.sharing) { item in
             ShareItemSheet(item: item)
         }
+        .sheet(item: $vm.history) { item in
+            HistorySheet(itemID: item.id)
+        }
         .sheet(item: $inbox.pending) { file in
             OpenSharedItemSheet(file: file) { item in
                 var item = item

@@ -14,6 +14,7 @@ actor KeychainService {
         case folder = "com.onmyway133.Freepass.folder"
         case vault = "com.onmyway133.Freepass.vault"
         case tag = "com.onmyway133.Freepass.tag"
+        case history = "com.onmyway133.Freepass.history"
 
         var label: String {
             switch self {
@@ -21,6 +22,7 @@ actor KeychainService {
             case .folder: "Freepass folder"
             case .vault: "Freepass vault"
             case .tag: "Freepass tag"
+            case .history: "Freepass item history"
             }
         }
     }
@@ -70,15 +72,28 @@ actor KeychainService {
         }
     }
 
+    func load(id: UUID, record: Record) throws -> Data? {
+        try load(account: id.uuidString, record: record)
+    }
+
+    func update(id: UUID, record: Record, _ change: @Sendable (Data?) throws -> Data) throws {
+        try save(change(load(id: id, record: record)), id: id, record: record)
+    }
+
     private func load(account: String, record: Record) throws -> Data? {
-        var query = baseQuery(record)
-        query[kSecAttrAccount] = account
-        query[kSecAttrSynchronizable] = kSecAttrSynchronizableAny
-        query[kSecReturnData] = true
-        var result: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        var data: Data?
+        let status = run {
+            var query = self.baseQuery(record)
+            query[kSecAttrAccount] = account
+            query[kSecAttrSynchronizable] = kSecAttrSynchronizableAny
+            query[kSecReturnData] = true
+            var result: CFTypeRef?
+            let status = SecItemCopyMatching(query as CFDictionary, &result)
+            data = result as? Data
+            return status
+        }
         switch status {
-        case errSecSuccess: return result as? Data
+        case errSecSuccess: return data
         case errSecItemNotFound: return nil
         default: throw Failure.status(status)
         }

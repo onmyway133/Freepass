@@ -32,6 +32,7 @@ struct MainSheets: ViewModifier {
             }
             .sheet(item: $vm.groupEditor) { GroupForm(request: $0, nav: nav) }
             .sheet(item: $vm.sharing) { ShareItemForm(item: $0) }
+            .sheet(item: $vm.history) { HistoryScreen(itemID: $0.id) }
             .sheet(item: $inbox.pending) { file in
                 OpenSharedItemForm(file: file) { item in
                     var item = item

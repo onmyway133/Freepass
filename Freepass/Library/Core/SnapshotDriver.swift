@@ -67,8 +67,10 @@ enum SnapshotDriver {
             ("share", {
                 if let item = store.items.first(where: { $0.oneTimePassword != nil }) { vm.sharing = item }
             }),
+            ("close-share", { vm.sharing = nil }),
+            ("history", { vm.history = store.items.first { $0.title == "Mail" } }),
+            ("close-history", { vm.history = nil }),
             ("open-shared", {
-                vm.sharing = nil
                 if let item = store.items.first,
                    let data = try? ItemSharing.seal(item, passphrase: "snapshot-passphrase", iterations: 1_000) {
                     SharedItemInbox.shared.pending = .init(name: ItemSharing.fileName(for: item), data: data)

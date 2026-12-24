@@ -32,6 +32,7 @@ final class VaultStore {
     }
 
     private let keychain: KeychainService
+    @ObservationIgnored private var demoHistory: [VaultItem.ID: [ItemRevision]] = [:]
 
     init(keychain: KeychainService = .shared) {
         self.keychain = keychain
@@ -109,6 +110,7 @@ final class VaultStore {
         unreadableCount = 0
         isLoaded = false
         isDemo = false
+        demoHistory = [:]
     }
 
     func backup() -> VaultBackup? {
@@ -136,11 +138,13 @@ final class VaultStore {
         guard isDemo else { return }
         isDemo = false
         isLoaded = false
+        demoHistory = [:]
         await load()
     }
 
     func loadDemo() {
         let sample = DemoData.make()
+        demoHistory = DemoData.history(for: sample.items)
         items = sample.items
         folders = sample.folders
         savedTags = []
@@ -163,6 +167,9 @@ final class VaultStore {
         do {
             await keychain.setSyncsWithICloud(Settings.shared.syncsWithICloud)
             let data = try VaultCoding.encoder.encode(item)
+            if let previous = self.item(id: item.id), !previous.differences(from: item).isEmpty {
+                try await record(previous)
+            }
             if !isDemo { try await keychain.save(data, id: item.id, record: .item) }
             if let index = items.firstIndex(where: { $0.id == item.id }) {
                 items[index] = item
@@ -178,9 +185,42 @@ final class VaultStore {
         }
     }
 
+    private func record(_ previous: VaultItem) async throws {
+        if isDemo {
+            demoHistory[previous.id] = ItemRevision.recording(previous, in: demoHistory[previous.id] ?? [])
+            return
+        }
+        try await keychain.update(id: previous.id, record: .history) { data in
+            let stored = data.flatMap { try? VaultCoding.decoder.decode([ItemRevision].self, from: $0) } ?? []
+            return try VaultCoding.encoder.encode(ItemRevision.recording(previous, in: stored))
+        }
+    }
+
+    func revisions(of id: VaultItem.ID) async throws -> [ItemRevision] {
+        if isDemo { return demoHistory[id] ?? [] }
+        guard let data = try await keychain.load(id: id, record: .history) else { return [] }
+        return try VaultCoding.decoder.decode([ItemRevision].self, from: data)
+    }
+
+    @discardableResult
+    func clearHistory(of id: VaultItem.ID) async -> Bool {
+        do {
+            if !isDemo { try await keychain.delete(id: id, record: .history) }
+            demoHistory[id] = nil
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
     func delete(_ item: VaultItem) async {
         do {
-            if !isDemo { try await keychain.delete(id: item.id, record: .item) }
+            if !isDemo {
+                try await keychain.delete(id: item.id, record: .item)
+                try? await keychain.delete(id: item.id, record: .history)
+            }
+            demoHistory[item.id] = nil
             items.removeAll { $0.id == item.id }
             scheduleReminders()
         } catch {

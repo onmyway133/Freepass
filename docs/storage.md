@@ -11,6 +11,10 @@ Folders and vaults are entries of their own (`com.onmyway133.Freepass.folder` an
 `com.onmyway133.Freepass.vault`). Tags are strings on each item; a tag made from the New menu
 or given a color gets a small entry under `com.onmyway133.Freepass.tag` with its name and color.
 
+Earlier versions of an item are one entry per item under `com.onmyway133.Freepass.history`, with the
+item's ID as the account. They're separate so that an older app, which doesn't know about them, can't
+drop them when it saves the item. They sync and are encrypted like the item itself.
+
 A backup from File > Export All Data is one JSON envelope with the format name, the PBKDF2 round count, a
 random salt, and the AES-256-GCM sealed data. Everything else, including counts and the export date,
 is inside the sealed part. The unencrypted data never touches the disk.

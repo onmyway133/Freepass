@@ -8,6 +8,19 @@
 import Foundation
 
 enum DemoData {
+    static func history(for items: [VaultItem]) -> [VaultItem.ID: [ItemRevision]] {
+        guard let mail = items.first(where: { $0.title == "Mail" }) else { return [:] }
+        var password = mail
+        password[.password] = "purple-otter-7431"
+        var username = password
+        username[.username] = "khoa.old@example.com"
+        username.notes = "Recovery phone is the old number."
+        return [mail.id: [
+            ItemRevision(replacedAt: .now.addingTimeInterval(-2 * 3_600), item: password),
+            ItemRevision(replacedAt: .now.addingTimeInterval(-40 * 86_400), item: username),
+        ]]
+    }
+
     static func make() -> (items: [VaultItem], folders: [Folder], vaults: [Vault]) {
         let workVault = Vault(name: "Work", icon: .briefcase, tint: .green)
         let familyVault = Vault(name: "Family", icon: .family, tint: .pink)

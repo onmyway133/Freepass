@@ -48,6 +48,7 @@ struct MobileItemMenu: View {
         Button("Send Encrypted Copy", systemImage: "square.and.arrow.up") { nav.vm.sharing = item }
         Button("Duplicate", systemImage: "plus.square.on.square") { duplicate() }
         Button("Edit", systemImage: "pencil") { nav.vm.startEdit(item) }
+        Button("History", systemImage: "clock.arrow.trianglehead.counterclockwise.rotate.90") { nav.vm.history = item }
         Divider()
         Button("Delete", systemImage: "trash", role: .destructive) { nav.vm.requestDelete(item) }
     }

@@ -54,6 +54,18 @@ lists what has expired, what's due in the next 30 days, and what comes later. Fr
 notification a week before (change it in Settings > Reminders) and on the day. Notifications show
 the item name and kind, never a secret.
 
+## History
+
+When you change an item's title, fields, notes, or expiry date, Freepass keeps the version before it,
+up to the last 20. Choose History in the item's toolbar (on iPhone and iPad, in its More menu) to see
+what was different, copy an old value, or restore a version. A restore can be undone the same way,
+because the version it replaces goes into the history. Folder, vault, tags, and favorite aren't part
+of it.
+
+Old passwords stay in the history until you clear it or delete the item. Backups and sent items don't
+include it. Versions 1.0.4 and earlier don't record history, and deleting an item there leaves its
+history in the keychain.
+
 ## Two-factor codes
 
 Add a **Verification Code** to a login and paste the setup key, an `otpauth://totp` link, or a
@@ -102,7 +114,7 @@ copied, but the export itself isn't encrypted, so delete it when you're done.
 
 Choose File > Export All Data to save every vault, item, folder, and tag to one encrypted
 `.freepassbackup` file. Freepass asks for Touch ID or your Mac password each time, then where to
-save it. Favorites, agent access, colors, and dates are included. App settings aren't.
+save it. Favorites, agent access, colors, and dates are included. App settings and item history aren't.
 
 Freepass suggests a five-word passphrase, and you can type your own. Keep it somewhere other than
 Freepass: without it nobody can open the file, and Freepass can't recover it. The file uses the same
