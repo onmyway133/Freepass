@@ -37,6 +37,7 @@ nonisolated enum CSVImport {
         guard !rows.isEmpty else { throw VaultImporter.Failure.unknownFormat }
         let titles = rows.removeFirst().map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         let headers = titles.map { $0.lowercased() }
+        if UplockImport.isCSV(headers) { return UplockImport.read(rows: rows, headers: headers) }
         let columns = headers.map(Column.init)
         guard columns.contains(.password) else { throw VaultImporter.Failure.unknownFormat }
 

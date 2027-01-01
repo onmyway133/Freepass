@@ -41,9 +41,13 @@ nonisolated enum VaultImporter {
                 batch.skippedAttachments = archive.names.count { $0 != "data.json" && !$0.hasSuffix("/") }
                 return batch
             }
+            if let path = UplockImport.dataPath(in: archive.names), let export = try archive.contents(of: path) {
+                return try UplockImport.read(export)
+            }
             throw Failure.unknownFormat
         }
         if let object = try? JSONSerialization.jsonObject(with: data) {
+            if let list = object as? [Any], !list.isEmpty { return try UplockImport.read(data) }
             let json = JSONValue(object)
             return json["accounts"].array.isEmpty
                 ? try BitwardenImport.read(data)
