@@ -23,7 +23,7 @@ Store, you can [build them](CONTRIBUTING.md#building).
 - Reminds you before something expires
 - Sends one item as an encrypted file
 - Exports everything to one encrypted file, and restores it
-- Imports from 1Password, Apple Passwords, Bitwarden, and CSV files
+- Imports from 1Password, Apple Passwords, Bitwarden, Uplock, and CSV files
 
 | Keys for agents | New item |
 | --- | --- |

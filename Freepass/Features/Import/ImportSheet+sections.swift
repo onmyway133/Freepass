@@ -15,6 +15,7 @@ extension ImportSheet {
                 row(.lockCircleFill, .blue, "1Password", "File > Export, then pick the 1PUX format.")
                 row(.keyFill, .gray, "Apple Passwords", "File > Export All Passwords to File.")
                 row(.shieldFill, .indigo, "Bitwarden", "Export your vault as .json or .zip, without encryption.")
+                row(.lockShieldFill, .teal, "Uplock", "File > Export Data, then pick the ZIP format.")
                 row(.tablecellsFill, .green, "Other apps and browsers", "A .csv file with a password column.")
             } footer: {
                 Text("Passkeys and attached files can't be imported. Keep the other app until you've moved those.")

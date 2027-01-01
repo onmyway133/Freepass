@@ -34,6 +34,7 @@ struct ImportForm: View {
                 InfoRow(emoji: "locked", color: .blue, title: "1Password", detail: "Export in the 1PUX format on a computer.")
                 InfoRow(emoji: "key", color: .gray, title: "Apple Passwords", detail: "Export all passwords to a CSV file.")
                 InfoRow(emoji: "shield", color: .indigo, title: "Bitwarden", detail: "Export as .json or .zip, without encryption.")
+                InfoRow(emoji: "locked_with_key", color: .teal, title: "Uplock", detail: "Export your data in the ZIP format.")
                 InfoRow(emoji: "scroll", color: .green, title: "Other apps and browsers", detail: "A .csv file with a password column.")
             } footer: {
                 Text("Passkeys and attached files can't be imported. Keep the other app until you've moved those.")

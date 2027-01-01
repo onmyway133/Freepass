@@ -114,12 +114,18 @@ Choose File > Import from Another App (⇧⌘I) and pick a file you exported fro
 | --- | --- | --- |
 | 1Password | `.1pux` | Every item kind, custom fields, tags, favorites, two-factor codes |
 | Bitwarden | `.json` or `.zip`, not encrypted | Every item kind, custom fields, folders, favorites, two-factor codes |
+| Uplock | `.zip`, or `.csv` | Every item type, custom fields, folders |
 | Apple Passwords | `.csv` | Logins, notes, two-factor codes |
 | Other apps and browsers | `.csv` with a header row and a password column | Logins. Unknown columns become hidden custom fields |
 
 You see what will be added, and choose the vault, before anything is saved. Several 1Password
 vaults become folders. Archived items get an "Archived" tag. Items already in the vault are skipped,
 so importing the same file twice is safe.
+
+From Uplock, pick ZIP if you can. Its CSV doesn't say which items are archived, how many files are
+attached, or which custom fields are secret, so Freepass hides the ones it doesn't recognize. It also names fields in the
+language Uplock runs in, and Freepass only knows the English names, so others become hidden custom
+fields. Neither format says which items are favorites.
 
 Passkeys, attached files, and old passwords aren't imported. The file is read in memory and never
 copied, but the export itself isn't encrypted, so delete it when you're done.
